@@ -1,0 +1,41 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 2,
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:clearheart_bamboo_shoot"
+    },
+    {
+      "item": "aewcys_alchemy:frostjade_orchid"
+    },
+    {
+      "item": "aewcys_alchemy:nectar_moss"
+    }
+  ],
+  "preferred_thermal": "cool",
+  "trait_requirements": [
+    {
+      "trait": "serenity",
+      "min_potency": 30.0
+    },
+    {
+      "trait": "purify",
+      "min_potency": 15.0
+    },
+    {
+      "trait": "swift",
+      "min_potency": 15.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:qingling_pill",
+    "count": 1
+  },
+  "brew_ticks": 150,
+  "flame": "any",
+  "aura_color": 65445,
+  "tribulation_strikes": 0,
+  "tribulation_damage": 0.0,
+  "tribulation_armor_wear": 0,
+  "element": "wood"
+}

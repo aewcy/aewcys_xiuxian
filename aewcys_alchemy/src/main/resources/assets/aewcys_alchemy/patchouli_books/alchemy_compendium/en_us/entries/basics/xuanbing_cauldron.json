@@ -1,0 +1,27 @@
+{
+  "name": "Xuanbing Cold-Jade Cauldron",
+  "icon": "aewcys_alchemy:xuanbing_jade_furnace",
+  "category": "aewcys_alchemy:basics",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "The $(b)Xuanbing Cold-Jade Cauldron$() ($(2)160$() integrity) specializes in safe stabilization and cold pills, at the slowest speed (90t melt, 1.65x condense).$(br2)Reverse heat logic: ignite $(b)Soul Flame$() beneath AND surround/top with $(b)Blue Ice, Packed Ice, or Powder Snow$() (score >=4) or build in a cold biome."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "aewcys_alchemy:xuanbing_jade_furnace",
+      "text": "$(b)Extreme Frost Array$(): cold biome + ice or ice score >=8 boosts tribulation resistance to -75% and eases brew time to 1.45x."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Stability & Purity Bounds",
+      "text": "$(li)Tribulation wear $(2)-65%$() (-75% Extreme Frost);$(li)$(b)Overcooling ≥2 bands off$() deals $(2)0 wear$(), downgrading to nearest cold/cool pill at $(b)0.8x$() Frost Stagnation; overheat wear halved;$(li)Valid recipes guarantee $(2)Standard$() floor up to $(6)2-Vein Tribulation (95%)$();$(li)Damaged sprout penalty halved; fierce herbs gain +3 purity."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Cold-Pill Specialization",
+      "text": "True cold recipes (net main thermal <0, e.g. Bixie Pill) or cold-core herbs tempered to <=-2 gain a linear $(b)x1.10 - x1.80$() efficacy boost across purity $(2)40-95$().$(br2)Pure yang recipes never trigger cold specialization."
+    }
+  ]
+}

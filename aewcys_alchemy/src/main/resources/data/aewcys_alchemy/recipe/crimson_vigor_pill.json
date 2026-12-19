@@ -1,0 +1,34 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 1,
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:crimson_beard_herb"
+    },
+    {
+      "item": "aewcys_alchemy:dewdrop_herb"
+    }
+  ],
+  "preferred_thermal": "overheated",
+  "trait_requirements": [
+    {
+      "trait": "sharp",
+      "min_potency": 10.0
+    },
+    {
+      "trait": "vitality",
+      "min_potency": 10.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:crimson_vigor_pill",
+    "count": 1
+  },
+  "brew_ticks": 140,
+  "flame": "ordinary",
+  "aura_color": 15095870,
+  "tribulation_strikes": 0,
+  "tribulation_damage": 0.0,
+  "tribulation_armor_wear": 0,
+  "element": "fire"
+}

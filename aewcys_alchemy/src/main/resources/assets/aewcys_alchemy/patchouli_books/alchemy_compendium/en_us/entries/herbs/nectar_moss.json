@@ -1,0 +1,54 @@
+{
+  "name": "Nectar Moss",
+  "icon": "aewcys_alchemy:nectar_moss",
+  "category": "aewcys_alchemy:herbs",
+  "sortnum": 6,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aewcys_alchemy:nectar_moss",
+      "text": "$(l)Tier$(): 1$(br2)$(l)Where$(): Swamps & Dark Forest shade; Village/Shipwreck chests$(br2)$(o)Obtain this herb to unlock medicinal traits & 3x3 array.$()"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/nectar_moss",
+      "title": "Medicinal Traits",
+      "text": "$(l)Tier$(): 1$(br)$(l)Traits$(): Primary $(7)Purify$() · Aux $(b)Spirit$()$(br)$(l)Thermal$(): $(2)Warm$()$(br)$(l)Potency$(): Mild$(br)$(l)Aux Role$(): Neutral purity boost & light guard"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/nectar_moss",
+      "title": "Cultivation",
+      "text": "$(l)Grow$(): Farmland | Hand/Spade | Base $(6)50m$()$(br2)$(l)3x3 Spring Mist$(): Water+Moss/Prismarine ($(2)x2.5$())$(li)Bare x0.5 · Wonder (Conduit/Shade) -> $(6)x5.0$()"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "advancement": "aewcys_alchemy:herbs/nectar_moss",
+      "name": "Spring-Mist Oasis (x2.5+)",
+      "show_visualize_button": true,
+      "multiblock": {
+        "symmetrical": true,
+        "mapping": {
+          "F": "minecraft:farmland[moisture=7]",
+          "W": "minecraft:water[level=0]",
+          "M": "minecraft:moss_block",
+          "P": "minecraft:prismarine",
+          "0": "aewcys_alchemy:nectar_moss[age=4]"
+        },
+        "pattern": [
+          [
+            "   ",
+            " 0 ",
+            "   "
+          ],
+          [
+            "MWM",
+            "PFP",
+            "MWM"
+          ]
+        ]
+      },
+      "text": "3x3 Water + Moss & Prismarine (5 herbs)"
+    }
+  ]
+}

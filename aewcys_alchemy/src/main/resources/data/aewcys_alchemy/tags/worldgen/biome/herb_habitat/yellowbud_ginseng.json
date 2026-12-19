@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "#c:is_old_growth",
+    "minecraft:dark_forest",
+    "#c:is_taiga"
+  ]
+}

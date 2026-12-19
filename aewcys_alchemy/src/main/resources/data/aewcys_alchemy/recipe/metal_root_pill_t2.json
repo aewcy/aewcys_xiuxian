@@ -1,0 +1,35 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 2,
+  "brew_ticks": 150,
+  "flame": "any",
+  "aura_color": 15779912,
+  "tribulation_strikes": 0,
+  "tribulation_damage": 0.0,
+  "tribulation_armor_wear": 0,
+  "preferred_thermal": "warm",
+  "element": "metal",
+  "required_element": "metal",
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:sunburst_flower"
+    },
+    {
+      "item": "aewcys_alchemy:yellowbud_ginseng"
+    }
+  ],
+  "trait_requirements": [
+    {
+      "trait": "cultivation",
+      "min_potency": 30.0
+    },
+    {
+      "trait": "insight",
+      "min_potency": 30.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:metal_root_pill_t2",
+    "count": 1
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#aewcys_alchemy:herb_habitat/azure_lotus_fruit",
+  "features": "aewcys_alchemy:herb_azure_lotus_fruit",
+  "step": "underground_decoration"
+}

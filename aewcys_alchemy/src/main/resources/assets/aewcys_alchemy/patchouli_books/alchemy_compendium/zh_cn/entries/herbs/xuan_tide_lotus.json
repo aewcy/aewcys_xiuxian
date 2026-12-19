@@ -1,0 +1,53 @@
+{
+  "name": "玄潮莲",
+  "icon": "aewcys_alchemy:xuan_tide_lotus",
+  "category": "aewcys_alchemy:herbs",
+  "sortnum": 13,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aewcys_alchemy:xuan_tide_lotus",
+      "text": "$(l)品阶$()：三品$(br2)$(l)分布$()：冰河 / 冻洋 / 雪原水面；沉船·废墟箱$(br2)$(o)获得此灵草后，解锁药性详情与百年共阵。$()"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/xuan_tide_lotus",
+      "title": "药性详情",
+      "text": "$(l)品阶$()：三品$(br)$(l)药性$()：主 $(b)聚元$() · 辅 $(7)涤秽$()$(br)$(l)寒热$()：$(9)寒$()$(br)$(l)药力$()：沛然$(br)$(l)辅料倾向$()：极寒稳成色、显著护劫"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/xuan_tide_lotus",
+      "title": "百年培育",
+      "text": "$(l)栽采$()：静水面｜玉药铲｜百年基准 $(6)1.5h$()$(br2)$(l)共阵·玄冰寒玉$()：3×3 冰/浮冰/蓝冰（$(2)×1.4~2.8$()）$(li)保底 ×0.5 · 燃炉 +0.5~1.0×$(li)奇观：暗室≤7/冷域/玄冰鼎 → $(6)×5.0$()"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "advancement": "aewcys_alchemy:herbs/xuan_tide_lotus",
+      "name": "玄冰寒玉阵（水生）· ×2.8+",
+      "show_visualize_button": true,
+      "multiblock": {
+        "symmetrical": true,
+        "mapping": {
+          "W": "minecraft:water[level=0]",
+          "B": "minecraft:blue_ice",
+          "P": "minecraft:packed_ice",
+          "0": "aewcys_alchemy:xuan_tide_lotus[age=4]"
+        },
+        "pattern": [
+          [
+            "   ",
+            " 0 ",
+            "   "
+          ],
+          [
+            "PBP",
+            "BWB",
+            "PBP"
+          ]
+        ]
+      },
+      "text": "3×3 静水围浮冰/蓝冰（7 株寒草共用）"
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "name": "Zhenyue Darkroot",
+  "icon": "aewcys_alchemy:zhenyue_darkroot",
+  "category": "aewcys_alchemy:herbs",
+  "sortnum": 30,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aewcys_alchemy:zhenyue_darkroot",
+      "text": "$(l)Tier$(): Tier 5 (Spirit)$(br2)$(l)Where$(): Deep Dark sculk edges; Ancient City chests$(br2)$(o)Obtain this herb to unlock medicinal traits & 3x3 array.$()"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/zhenyue_darkroot",
+      "title": "Medicinal Traits",
+      "text": "$(l)Tier$(): Tier 5 (Spirit)$(br)$(l)Traits$(): Primary $(6)Fortify$() / Aux $(c)Vitality$()$(br)$(l)Thermal$(): $(a)Warm$()$(br)$(l)Potency$(): Surging$(br)$(l)Aux Role$(): Fortifying heavy tribulation guard & purity"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/zhenyue_darkroot",
+      "title": "Cultivation",
+      "text": "$(l)Grow$(): Farmland/Soul Soil | Jade Spade | Base $(6)2.2h$()$(br2)$(l)3x3 Nether Sculk$(): Soul/Sculk+Lantern ($(2)x2.6$())$(li)Bare x0.5 · Wonder (Catalyst/Egg) -> $(6)x5.0$()"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "advancement": "aewcys_alchemy:herbs/zhenyue_darkroot",
+      "name": "Nether-Sculk Sanctum (x2.6+)",
+      "show_visualize_button": true,
+      "multiblock": {
+        "symmetrical": true,
+        "mapping": {
+          "S": "minecraft:soul_soil",
+          "K": "minecraft:sculk",
+          "O": "minecraft:crying_obsidian",
+          "L": "minecraft:soul_lantern",
+          "0": "aewcys_alchemy:zhenyue_darkroot[age=4]"
+        },
+        "pattern": [
+          [
+            "L  ",
+            " 0 ",
+            "  L"
+          ],
+          [
+            "OKO",
+            "KSK",
+            "OKO"
+          ]
+        ]
+      },
+      "text": "3x3 Soul Soil/Sculk/Crying Obs + Lantern (4 herbs)"
+    }
+  ]
+}

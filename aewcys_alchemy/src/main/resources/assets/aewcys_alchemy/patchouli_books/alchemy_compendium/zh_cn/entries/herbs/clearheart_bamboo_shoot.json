@@ -1,0 +1,56 @@
+{
+  "name": "清心竹芽",
+  "icon": "aewcys_alchemy:clearheart_bamboo_shoot",
+  "category": "aewcys_alchemy:herbs",
+  "sortnum": 7,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aewcys_alchemy:clearheart_bamboo_shoot",
+      "text": "$(l)品阶$()：二品$(br2)$(l)分布$()：竹林 / 丛林 / 黑森林暗处；村庄·沉船·神庙箱$(br2)$(o)获得此灵草后，解锁药性详情与百年共阵。$()"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/clearheart_bamboo_shoot",
+      "title": "药性详情",
+      "text": "$(l)品阶$()：二品$(br)$(l)药性$()：主 $(3)明心$() · 辅 $(7)涤秽$()$(br)$(l)寒热$()：$(b)冷$()$(br)$(l)药力$()：醇厚$(br)$(l)辅料倾向$()：清心稳丹、小幅护劫"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/clearheart_bamboo_shoot",
+      "title": "百年培育",
+      "text": "$(l)栽采$()：耕地｜徒手（铲留根）｜百年基准 $(6)50分$()（废丹→幽冥苔）$(br2)$(l)共阵·地脉菌石$()：3×3 菌丝/苔藓/灰化+矿石（$(2)×2.5$()）$(li)保底 ×0.5 · 燃炉 +0.5~1.0×$(li)奇观：低光≤4/菌丝+矿石 → $(6)×5.0$()"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "advancement": "aewcys_alchemy:herbs/clearheart_bamboo_shoot",
+      "name": "地脉菌石阵 · ×2.5+",
+      "show_visualize_button": true,
+      "multiblock": {
+        "symmetrical": false,
+        "mapping": {
+          "F": "minecraft:farmland[moisture=7]",
+          "M": "minecraft:mycelium",
+          "P": "minecraft:podzol",
+          "I": "minecraft:iron_block",
+          "R": "minecraft:redstone_ore",
+          "D": "minecraft:dripstone_block",
+          "0": "aewcys_alchemy:clearheart_bamboo_shoot[age=4]"
+        },
+        "pattern": [
+          [
+            "   ",
+            "R0D",
+            "   "
+          ],
+          [
+            "MPM",
+            "IFI",
+            "MPM"
+          ]
+        ]
+      },
+      "text": "3×3 菌丝/灰化土 + 铁/红石/滴水石（6 株共用）"
+    }
+  ]
+}

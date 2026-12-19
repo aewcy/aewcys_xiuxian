@@ -1,0 +1,42 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 3,
+  "brew_ticks": 200,
+  "flame": "soul",
+  "aura_color": 13145668,
+  "tribulation_strikes": 1,
+  "tribulation_damage": 4.0,
+  "tribulation_armor_wear": 6,
+  "preferred_thermal": "balanced",
+  "element": "earth",
+  "required_element": "earth",
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:purple_sun_ginseng"
+    },
+    {
+      "item": "aewcys_alchemy:dragonbeard_bloodvine"
+    },
+    {
+      "item": "aewcys_alchemy:stonemarrow_mushroom"
+    }
+  ],
+  "trait_requirements": [
+    {
+      "trait": "cultivation",
+      "min_potency": 90.0
+    },
+    {
+      "trait": "vitality",
+      "min_potency": 90.0
+    },
+    {
+      "trait": "longevity",
+      "min_potency": 45.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:earth_root_pill_t3",
+    "count": 1
+  }
+}

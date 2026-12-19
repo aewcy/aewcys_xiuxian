@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "age=0": {
+      "model": "aewcys_alchemy:block/vajra_bodhi_leaf_stage0"
+    },
+    "age=1": {
+      "model": "aewcys_alchemy:block/vajra_bodhi_leaf_stage1"
+    },
+    "age=2": {
+      "model": "aewcys_alchemy:block/vajra_bodhi_leaf_stage1"
+    },
+    "age=3": {
+      "model": "aewcys_alchemy:block/vajra_bodhi_leaf_stage1"
+    },
+    "age=4": {
+      "model": "aewcys_alchemy:block/vajra_bodhi_leaf_stage2"
+    }
+  }
+}

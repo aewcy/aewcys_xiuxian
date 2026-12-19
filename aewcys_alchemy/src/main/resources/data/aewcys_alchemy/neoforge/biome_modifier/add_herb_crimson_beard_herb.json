@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#aewcys_alchemy:herb_habitat/crimson_beard_herb",
+  "features": "aewcys_alchemy:herb_crimson_beard_herb",
+  "step": "vegetal_decoration"
+}

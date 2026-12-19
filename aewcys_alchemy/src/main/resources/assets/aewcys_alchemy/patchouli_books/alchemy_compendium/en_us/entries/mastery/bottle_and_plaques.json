@@ -1,0 +1,28 @@
+{
+  "name": "Bottles & Plaques",
+  "icon": "aewcys_alchemy:pill_bottle",
+  "category": "aewcys_alchemy:mastery",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:crafting",
+      "recipe": "aewcys_alchemy:pill_bottle",
+      "text": "Holds up to $(2)384 pills$() (6 stacks). Right-click an open cauldron to scoop all pills; right-click air for 1 (Shift for a stack)."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "aewcys_alchemy:recipe_plaque_tier1",
+      "recipe2": "aewcys_alchemy:recipe_plaque_tier2"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "aewcys_alchemy:recipe_plaque_tier3",
+      "text": "Craft Tier 1-3 blanks; buy Tier 4-5 from Wandering Traders or Clerics, then upgrade into Tier 6-7 carriers. Tier 3+ brews lose purity without a matching mounted plaque."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Plaque Two-Stage Loading",
+      "text": "$(li)$(l)Inscribe$(): right-click open cauldron with blank plaque while finished pills remain inside.$(li)$(l)Mount$(): right-click cauldron with recorded plaque for speed & purity bonus.$(li)$(l)Two-Stage Load$(): click plaque in main stage to load mains (1 / Shift-stack), then click after melting to load aux by batch.$(li)$(l)Remove$(): empty Left-Click plaque."
+    }
+  ]
+}

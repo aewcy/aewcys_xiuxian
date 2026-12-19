@@ -1,0 +1,16 @@
+{
+  "type": "aewcys_alchemy:spirit_herb_cluster",
+  "config": {
+    "herb": "aewcys_alchemy:frostjade_orchid",
+    "cluster_chance": 0.02,
+    "min_count": 2,
+    "max_count": 7,
+    "min_y": 60,
+    "max_y": 220,
+    "placement_mode": "surface",
+    "companion_filter": "none",
+    "tall_clearance": false,
+    "allow_wild_century": true,
+    "section_filter_before_roll": false
+  }
+}

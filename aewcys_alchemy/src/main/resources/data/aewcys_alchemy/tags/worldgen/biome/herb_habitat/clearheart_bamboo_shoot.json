@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:bamboo_jungle",
+    "#c:is_jungle",
+    "minecraft:dark_forest"
+  ]
+}

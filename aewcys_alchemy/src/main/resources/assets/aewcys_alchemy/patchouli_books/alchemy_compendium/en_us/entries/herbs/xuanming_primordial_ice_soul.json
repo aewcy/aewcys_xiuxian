@@ -1,0 +1,53 @@
+{
+  "name": "Xuanming Primordial Ice Soul",
+  "icon": "aewcys_alchemy:xuanming_primordial_ice_soul",
+  "category": "aewcys_alchemy:herbs",
+  "sortnum": 40,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aewcys_alchemy:xuanming_primordial_ice_soul",
+      "text": "$(l)Tier$(): Tier 7 (Immortal)$(br2)$(l)Obtain$(): $(c)Endgame chests only$() (Ancient City & Ice Box)$(br2)$(o)Obtain this herb to unlock medicinal traits & 3x3 array.$()"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/xuanming_primordial_ice_soul",
+      "title": "Medicinal Traits",
+      "text": "$(l)Tier$(): Tier 7 (Immortal)$(br)$(l)Traits$(): Primary $(b)Serenity$() / Aux $(a)Purify$()$(br)$(l)Thermal$(): $(9)Frigid$()$(br)$(l)Potency$(): Immortal$(br)$(l)Aux Role$(): Immortal primordial-cold purity & supreme guard"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/xuanming_primordial_ice_soul",
+      "title": "Cultivation",
+      "text": "$(l)Grow$(): Farmland/Soul Soil | Jade Spade | Base $(6)3.2h$()$(br2)$(l)3x3 Cold Jade$(): Ice/Blue Ice ($(2)x1.4-2.8$())$(li)Bare x0.5 · Wonder (Dark/Cold) -> $(6)x5.0$()"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "advancement": "aewcys_alchemy:herbs/xuanming_primordial_ice_soul",
+      "name": "Cold-Jade Array (x2.8+)",
+      "show_visualize_button": true,
+      "multiblock": {
+        "symmetrical": true,
+        "mapping": {
+          "S": "minecraft:soul_soil",
+          "B": "minecraft:blue_ice",
+          "P": "minecraft:packed_ice",
+          "0": "aewcys_alchemy:xuanming_primordial_ice_soul[age=4]"
+        },
+        "pattern": [
+          [
+            "   ",
+            " 0 ",
+            "   "
+          ],
+          [
+            "PBP",
+            "BSB",
+            "PBP"
+          ]
+        ]
+      },
+      "text": "3x3 Blue & Packed Ice (shared by 7 cold herbs)"
+    }
+  ]
+}

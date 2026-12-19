@@ -1,0 +1,42 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 3,
+  "brew_ticks": 200,
+  "flame": "soul",
+  "aura_color": 15779912,
+  "tribulation_strikes": 1,
+  "tribulation_damage": 4.0,
+  "tribulation_armor_wear": 6,
+  "preferred_thermal": "balanced",
+  "element": "metal",
+  "required_element": "metal",
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:darkscale_fern"
+    },
+    {
+      "item": "aewcys_alchemy:purple_sun_ginseng"
+    },
+    {
+      "item": "aewcys_alchemy:sunburst_flower"
+    }
+  ],
+  "trait_requirements": [
+    {
+      "trait": "cultivation",
+      "min_potency": 90.0
+    },
+    {
+      "trait": "fortify",
+      "min_potency": 90.0
+    },
+    {
+      "trait": "vitality",
+      "min_potency": 45.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:metal_root_pill_t3",
+    "count": 1
+  }
+}

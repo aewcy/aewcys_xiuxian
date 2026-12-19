@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "#c:is_hill",
+    "#c:is_windswept",
+    "#c:is_mountain",
+    "minecraft:meadow"
+  ]
+}

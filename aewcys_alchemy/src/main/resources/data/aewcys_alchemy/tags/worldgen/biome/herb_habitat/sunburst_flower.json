@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:sunflower_plains",
+    "#c:is_flower_forest",
+    "#c:is_savanna",
+    "minecraft:meadow"
+  ]
+}

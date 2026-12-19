@@ -1,0 +1,12 @@
+# aewcys_alchemy 3D lotus material library
+newmtl herb_mat
+Ka 1.0 1.0 1.0
+Kd 1.0 1.0 1.0
+d 1.0
+map_Kd #tex
+
+newmtl herb_glow
+Ka 1.0 1.0 1.0
+Kd 1.0 1.0 1.0
+d 1.0
+map_Kd #tex

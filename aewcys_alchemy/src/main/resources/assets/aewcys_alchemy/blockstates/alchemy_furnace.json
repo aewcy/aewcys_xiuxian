@@ -1,0 +1,1312 @@
+{
+  "variants": {
+    "facing=north,lit=false,part=0,sealed=false": {
+      "model": "aewcys_alchemy:block/alchemy_furnace"
+    },
+    "facing=north,lit=false,part=1,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=false,part=2,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=false,part=3,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=false,part=4,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=false,part=5,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=false,part=6,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=false,part=7,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=false,part=8,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=false,part=9,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=false,part=10,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=false,part=11,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=false,part=12,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=false,part=13,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=false,part=14,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=false,part=15,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=false,part=16,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=false,part=17,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=false,part=18,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=false,part=19,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=false,part=20,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=false,part=21,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=false,part=22,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=false,part=23,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=false,part=24,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=false,part=25,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=false,part=26,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=0,sealed=false": {
+      "model": "aewcys_alchemy:block/alchemy_furnace"
+    },
+    "facing=north,lit=true,part=1,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=2,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=3,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=4,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=5,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=6,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=7,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=8,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=9,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=10,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=11,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=12,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=13,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=14,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=15,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=16,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=17,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=18,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=19,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=20,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=21,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=22,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=23,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=24,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=25,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=26,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=false,part=0,sealed=true": {
+      "model": "aewcys_alchemy:block/alchemy_furnace"
+    },
+    "facing=north,lit=false,part=1,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=false,part=2,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=false,part=3,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=false,part=4,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=false,part=5,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=false,part=6,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=false,part=7,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=false,part=8,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=false,part=9,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=false,part=10,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=false,part=11,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=false,part=12,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=false,part=13,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=false,part=14,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=false,part=15,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=false,part=16,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=false,part=17,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=false,part=18,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=false,part=19,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=false,part=20,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=false,part=21,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=false,part=22,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=false,part=23,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=false,part=24,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=false,part=25,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=false,part=26,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=0,sealed=true": {
+      "model": "aewcys_alchemy:block/alchemy_furnace"
+    },
+    "facing=north,lit=true,part=1,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=2,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=3,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=4,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=5,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=6,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=7,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=8,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=9,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=10,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=11,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=12,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=13,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=14,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=15,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=16,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=17,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=18,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=19,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=20,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=21,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=22,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=23,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=24,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=25,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=north,lit=true,part=26,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=0,sealed=false": {
+      "model": "aewcys_alchemy:block/alchemy_furnace",
+      "y": 90
+    },
+    "facing=east,lit=false,part=1,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=2,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=3,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=4,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=5,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=6,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=7,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=8,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=9,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=10,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=11,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=12,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=13,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=14,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=15,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=16,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=17,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=18,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=19,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=20,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=21,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=22,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=23,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=24,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=25,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=26,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=0,sealed=false": {
+      "model": "aewcys_alchemy:block/alchemy_furnace",
+      "y": 90
+    },
+    "facing=east,lit=true,part=1,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=2,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=3,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=4,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=5,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=6,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=7,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=8,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=9,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=10,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=11,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=12,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=13,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=14,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=15,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=16,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=17,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=18,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=19,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=20,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=21,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=22,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=23,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=24,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=25,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=26,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=0,sealed=true": {
+      "model": "aewcys_alchemy:block/alchemy_furnace",
+      "y": 90
+    },
+    "facing=east,lit=false,part=1,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=2,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=3,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=4,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=5,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=6,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=7,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=8,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=9,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=10,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=11,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=12,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=13,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=14,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=15,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=16,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=17,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=18,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=19,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=20,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=21,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=22,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=23,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=24,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=25,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=false,part=26,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=0,sealed=true": {
+      "model": "aewcys_alchemy:block/alchemy_furnace",
+      "y": 90
+    },
+    "facing=east,lit=true,part=1,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=2,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=3,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=4,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=5,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=6,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=7,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=8,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=9,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=10,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=11,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=12,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=13,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=14,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=15,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=16,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=17,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=18,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=19,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=20,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=21,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=22,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=23,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=24,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=25,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=east,lit=true,part=26,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=0,sealed=false": {
+      "model": "aewcys_alchemy:block/alchemy_furnace",
+      "y": 180
+    },
+    "facing=south,lit=false,part=1,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=2,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=3,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=4,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=5,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=6,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=7,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=8,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=9,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=10,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=11,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=12,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=13,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=14,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=15,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=16,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=17,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=18,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=19,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=20,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=21,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=22,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=23,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=24,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=25,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=26,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=0,sealed=false": {
+      "model": "aewcys_alchemy:block/alchemy_furnace",
+      "y": 180
+    },
+    "facing=south,lit=true,part=1,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=2,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=3,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=4,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=5,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=6,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=7,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=8,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=9,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=10,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=11,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=12,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=13,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=14,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=15,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=16,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=17,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=18,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=19,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=20,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=21,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=22,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=23,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=24,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=25,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=26,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=0,sealed=true": {
+      "model": "aewcys_alchemy:block/alchemy_furnace",
+      "y": 180
+    },
+    "facing=south,lit=false,part=1,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=2,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=3,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=4,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=5,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=6,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=7,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=8,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=9,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=10,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=11,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=12,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=13,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=14,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=15,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=16,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=17,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=18,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=19,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=20,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=21,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=22,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=23,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=24,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=25,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=false,part=26,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=0,sealed=true": {
+      "model": "aewcys_alchemy:block/alchemy_furnace",
+      "y": 180
+    },
+    "facing=south,lit=true,part=1,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=2,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=3,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=4,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=5,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=6,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=7,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=8,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=9,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=10,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=11,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=12,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=13,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=14,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=15,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=16,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=17,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=18,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=19,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=20,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=21,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=22,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=23,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=24,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=25,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=south,lit=true,part=26,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=0,sealed=false": {
+      "model": "aewcys_alchemy:block/alchemy_furnace",
+      "y": 270
+    },
+    "facing=west,lit=false,part=1,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=2,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=3,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=4,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=5,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=6,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=7,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=8,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=9,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=10,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=11,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=12,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=13,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=14,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=15,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=16,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=17,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=18,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=19,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=20,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=21,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=22,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=23,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=24,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=25,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=26,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=0,sealed=false": {
+      "model": "aewcys_alchemy:block/alchemy_furnace",
+      "y": 270
+    },
+    "facing=west,lit=true,part=1,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=2,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=3,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=4,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=5,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=6,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=7,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=8,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=9,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=10,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=11,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=12,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=13,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=14,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=15,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=16,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=17,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=18,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=19,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=20,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=21,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=22,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=23,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=24,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=25,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=26,sealed=false": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=0,sealed=true": {
+      "model": "aewcys_alchemy:block/alchemy_furnace",
+      "y": 270
+    },
+    "facing=west,lit=false,part=1,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=2,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=3,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=4,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=5,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=6,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=7,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=8,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=9,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=10,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=11,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=12,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=13,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=14,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=15,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=16,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=17,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=18,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=19,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=20,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=21,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=22,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=23,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=24,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=25,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=false,part=26,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=0,sealed=true": {
+      "model": "aewcys_alchemy:block/alchemy_furnace",
+      "y": 270
+    },
+    "facing=west,lit=true,part=1,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=2,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=3,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=4,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=5,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=6,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=7,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=8,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=9,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=10,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=11,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=12,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=13,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=14,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=15,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=16,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=17,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=18,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=19,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=20,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=21,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=22,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=23,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=24,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=25,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    },
+    "facing=west,lit=true,part=26,sealed=true": {
+      "model": "aewcys_alchemy:block/furnace_part_empty"
+    }
+  }
+}

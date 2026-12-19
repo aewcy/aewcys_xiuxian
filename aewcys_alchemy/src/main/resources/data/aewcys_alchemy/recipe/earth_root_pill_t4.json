@@ -1,0 +1,42 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 4,
+  "brew_ticks": 260,
+  "flame": "dual",
+  "aura_color": 13145668,
+  "tribulation_strikes": 2,
+  "tribulation_damage": 6.0,
+  "tribulation_armor_wear": 10,
+  "preferred_thermal": "balanced",
+  "element": "earth",
+  "required_element": "earth",
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:nether_moss"
+    },
+    {
+      "item": "aewcys_alchemy:bloodjade_coral_zhi"
+    },
+    {
+      "item": "aewcys_alchemy:purple_sun_ginseng"
+    }
+  ],
+  "trait_requirements": [
+    {
+      "trait": "breakthrough",
+      "min_potency": 360.0
+    },
+    {
+      "trait": "vitality",
+      "min_potency": 360.0
+    },
+    {
+      "trait": "longevity",
+      "min_potency": 180.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:earth_root_pill_t4",
+    "count": 1
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "aewcys_alchemy:spirit_herb_cluster",
+  "config": {
+    "herb": "aewcys_alchemy:ironbone_vine",
+    "cluster_chance": 0.035,
+    "min_count": 2,
+    "max_count": 8,
+    "min_y": 24,
+    "max_y": 220,
+    "placement_mode": "surface_or_shallow_cave",
+    "companion_filter": "near_iron_or_stone",
+    "tall_clearance": false,
+    "allow_wild_century": true,
+    "section_filter_before_roll": false
+  }
+}

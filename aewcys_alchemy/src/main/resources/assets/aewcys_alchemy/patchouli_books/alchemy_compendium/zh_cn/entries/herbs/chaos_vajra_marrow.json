@@ -1,0 +1,54 @@
+{
+  "name": "混沌金刚髓",
+  "icon": "aewcys_alchemy:chaos_vajra_marrow",
+  "category": "aewcys_alchemy:herbs",
+  "sortnum": 42,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aewcys_alchemy:chaos_vajra_marrow",
+      "text": "$(l)品阶$()：七品（仙品）$(br2)$(l)获取$()：$(c)仅终局宝箱$()（远古城市 / 不祥宝库）$(br2)$(o)获得此灵草后，解锁药性详情与百年共阵。$()"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/chaos_vajra_marrow",
+      "title": "药性详情",
+      "text": "$(l)品阶$()：七品（仙品）$(br)$(l)药性$()：主 $(6)强筋$() · 辅 $(c)锋锐$()$(br)$(l)寒热$()：$(a)温$()$(br)$(l)药力$()：仙蕴$(br)$(l)辅料倾向$()：混沌不灭、仙品最强护劫定炉"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/chaos_vajra_marrow",
+      "title": "百年培育",
+      "text": "$(l)栽采$()：耕地 / 灵魂土｜玉药铲｜百年基准 $(6)3.2h$()$(br2)$(l)共阵·幽冥玄坛$()：3×3 灵魂土/幽匿/哭曜+魂灯（$(2)×2.6$()）$(li)保底 ×0.5 · 燃炉 +0.5~1.0×$(li)奇观：幽匿催发体/龙卵·首 → $(6)×5.0$()"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "advancement": "aewcys_alchemy:herbs/chaos_vajra_marrow",
+      "name": "幽冥玄坛阵 · ×2.6+",
+      "show_visualize_button": true,
+      "multiblock": {
+        "symmetrical": true,
+        "mapping": {
+          "S": "minecraft:soul_soil",
+          "K": "minecraft:sculk",
+          "O": "minecraft:crying_obsidian",
+          "L": "minecraft:soul_lantern",
+          "0": "aewcys_alchemy:chaos_vajra_marrow[age=4]"
+        },
+        "pattern": [
+          [
+            "L  ",
+            " 0 ",
+            "  L"
+          ],
+          [
+            "OKO",
+            "KSK",
+            "OKO"
+          ]
+        ]
+      },
+      "text": "3×3 灵魂土/幽匿/哭曜 + 魂灯（4 株共用）"
+    }
+  ]
+}

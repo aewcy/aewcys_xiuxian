@@ -1,0 +1,55 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 7,
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:primordial_creation_lotus"
+    },
+    {
+      "item": "aewcys_alchemy:undying_phoenix_plume"
+    },
+    {
+      "item": "aewcys_alchemy:xuanming_primordial_ice_soul"
+    },
+    {
+      "item": "aewcys_alchemy:ziwei_heaven_fruit"
+    },
+    {
+      "item": "aewcys_alchemy:taiyi_immortal_flower"
+    }
+  ],
+  "preferred_thermal": "balanced",
+  "trait_requirements": [
+    {
+      "trait": "heaven_seize",
+      "min_potency": 23040.0
+    },
+    {
+      "trait": "longevity",
+      "min_potency": 23040.0
+    },
+    {
+      "trait": "cultivation",
+      "min_potency": 23040.0
+    },
+    {
+      "trait": "marrow",
+      "min_potency": 23040.0
+    },
+    {
+      "trait": "serenity",
+      "min_potency": 23040.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:taiyi_immortal_pill",
+    "count": 1
+  },
+  "brew_ticks": 320,
+  "flame": "dual",
+  "aura_color": 16769146,
+  "tribulation_strikes": 8,
+  "tribulation_damage": 20.0,
+  "tribulation_armor_wear": 30,
+  "element": "primordial"
+}

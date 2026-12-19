@@ -1,0 +1,6 @@
+{
+  "parent": "aewcys_alchemy:block/herb_cross_15b",
+  "textures": {
+    "cross": "aewcys_alchemy:block/crimson_beard_herb_stage2"
+  }
+}

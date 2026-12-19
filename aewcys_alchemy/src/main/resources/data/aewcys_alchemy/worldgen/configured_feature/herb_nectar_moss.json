@@ -1,0 +1,16 @@
+{
+  "type": "aewcys_alchemy:spirit_herb_cluster",
+  "config": {
+    "herb": "aewcys_alchemy:nectar_moss",
+    "cluster_chance": 0.04,
+    "min_count": 3,
+    "max_count": 10,
+    "min_y": 56,
+    "max_y": 120,
+    "placement_mode": "surface",
+    "companion_filter": "near_water_shade",
+    "tall_clearance": false,
+    "allow_wild_century": true,
+    "section_filter_before_roll": false
+  }
+}

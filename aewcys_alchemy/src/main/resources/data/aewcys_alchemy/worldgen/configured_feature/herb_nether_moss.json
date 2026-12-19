@@ -1,0 +1,16 @@
+{
+  "type": "aewcys_alchemy:spirit_herb_cluster",
+  "config": {
+    "herb": "aewcys_alchemy:nether_moss",
+    "cluster_chance": 0.004,
+    "min_count": 1,
+    "max_count": 2,
+    "min_y": 30,
+    "max_y": 115,
+    "placement_mode": "nether_floor",
+    "companion_filter": "on_soul",
+    "tall_clearance": false,
+    "allow_wild_century": false,
+    "section_filter_before_roll": false
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "aewcys_alchemy:spirit_herb_cluster",
+  "config": {
+    "herb": "aewcys_alchemy:chixiao_phoenix_grass",
+    "cluster_chance": 0.006,
+    "min_count": 1,
+    "max_count": 3,
+    "min_y": 30,
+    "max_y": 110,
+    "placement_mode": "nether_floor",
+    "companion_filter": "near_lava",
+    "tall_clearance": false,
+    "allow_wild_century": false,
+    "section_filter_before_roll": false
+  }
+}

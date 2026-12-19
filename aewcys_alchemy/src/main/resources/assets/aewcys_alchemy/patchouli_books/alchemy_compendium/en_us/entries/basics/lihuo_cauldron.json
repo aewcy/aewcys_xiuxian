@@ -1,0 +1,27 @@
+{
+  "name": "Lihuo Cauldron & Palm Fan",
+  "icon": "aewcys_alchemy:lihuo_crimson_furnace",
+  "category": "aewcys_alchemy:basics",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "The $(6)Lihuo Crimson-Gold Cauldron$() ($(2)120$() integrity) excels at $(c)rapid mass production$():$(li)50% faster melting and 45% faster condensing;$(li)Up to 45% batch duration discount plus +1 bonus pill per 4 brewed;$(li)+4 purity for balanced/warm non-cold formulas."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "aewcys_alchemy:lihuo_crimson_furnace",
+      "text": "$(c)Ignition$(): Requires a $(6)Fire Charge$(), or Flint & Steel with Lava/Magma beneath the bottom center.$(br2)Carries an inherent $(c)+1$() heat bias. Cold recipes (net main thermal <0) or delicate 0.6x sprouts char immediately on melt (-15 integrity)."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "aewcys_alchemy:palm_fan",
+      "text": "R-Click with the $(6)Alchemy Palm Fan$() to stoke:$(li)$(2)2-4s cadence$(): escalates boost $(6)2%->4%->6%->8%$() with rising pitch & fire;$(li)$(c)<=2s rapid fan$(): spikes pressure sharply;$(li)$(7)>4s gap$(): resets boost to 2% (keeps total progress)."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Overheat Alarm & Quenching",
+      "text": "Normal flames never burn players. Only when pressure reaches $(c)>=70%$() or the cauldron is $(c)Overheated$() does the $(c)Overheat Alarm$() emit scorching heat waves (Fire Resistance protects). Overheated finish deals $(c)32$() wear.$(br2)R-Click the body/sealed window with $(b)Snowballs or Ice$() to vent pressure and gain a 12s cooling buffer."
+    }
+  ]
+}

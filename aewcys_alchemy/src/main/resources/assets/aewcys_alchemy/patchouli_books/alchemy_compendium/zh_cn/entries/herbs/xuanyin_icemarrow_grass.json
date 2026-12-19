@@ -1,0 +1,53 @@
+{
+  "name": "玄阴冰髓草",
+  "icon": "aewcys_alchemy:xuanyin_icemarrow_grass",
+  "category": "aewcys_alchemy:herbs",
+  "sortnum": 23,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aewcys_alchemy:xuanyin_icemarrow_grass",
+      "text": "$(l)品阶$()：四品（极品）$(br2)$(l)分布$()：雪域/冰原/冻洋深寒暗洞 Y≤68；远古城市$(br2)$(o)获得此灵草后，解锁药性详情与百年共阵。$()"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/xuanyin_icemarrow_grass",
+      "title": "药性详情",
+      "text": "$(l)品阶$()：四品（极品）$(br)$(l)药性$()：主 $(d)通玄$() · 辅 $(b)聚元$()$(br)$(l)寒热$()：$(9)寒$()$(br)$(l)药力$()：浓郁$(br)$(l)辅料倾向$()：极寒冰髓、强力镇火提纯护劫"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/xuanyin_icemarrow_grass",
+      "title": "百年培育",
+      "text": "$(l)栽采$()：耕地 / 灵魂土｜玉药铲｜百年基准 $(6)1.5h$()$(br2)$(l)共阵·玄冰寒玉$()：3×3 冰/浮冰/蓝冰（$(2)×1.4~2.8$()）$(li)保底 ×0.5 · 燃炉 +0.5~1.0×$(li)奇观：暗室≤7/冷域/玄冰鼎 → $(6)×5.0$()"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "advancement": "aewcys_alchemy:herbs/xuanyin_icemarrow_grass",
+      "name": "玄冰寒玉阵 · ×2.8+",
+      "show_visualize_button": true,
+      "multiblock": {
+        "symmetrical": true,
+        "mapping": {
+          "S": "minecraft:soul_soil",
+          "B": "minecraft:blue_ice",
+          "P": "minecraft:packed_ice",
+          "0": "aewcys_alchemy:xuanyin_icemarrow_grass[age=4]"
+        },
+        "pattern": [
+          [
+            "   ",
+            " 0 ",
+            "   "
+          ],
+          [
+            "PBP",
+            "BSB",
+            "PBP"
+          ]
+        ]
+      },
+      "text": "3×3 蓝冰/浮冰框（玄冰鼎 · 7 株寒草共用）"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#aewcys_alchemy:herb_habitat/nether_moss",
+  "features": "aewcys_alchemy:herb_nether_moss",
+  "step": "vegetal_decoration"
+}

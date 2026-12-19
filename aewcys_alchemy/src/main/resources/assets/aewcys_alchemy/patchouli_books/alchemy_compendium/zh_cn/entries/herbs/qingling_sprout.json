@@ -1,0 +1,54 @@
+{
+  "name": "青灵芽",
+  "icon": "aewcys_alchemy:qingling_sprout",
+  "category": "aewcys_alchemy:herbs",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aewcys_alchemy:qingling_sprout",
+      "text": "$(l)品阶$()：一品$(br2)$(l)分布$()：森林 / 桦木 / 繁花林；村庄箱$(br2)$(o)获得此灵草后，解锁药性详情与百年共阵。$()"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/qingling_sprout",
+      "title": "药性详情",
+      "text": "$(l)品阶$()：一品$(br)$(l)药性$()：主 $(e)培元$() · 辅 $(b)聚元$()$(br)$(l)寒热$()：$(b)冷$()$(br)$(l)药力$()：初成$(br)$(l)辅料倾向$()：清润稳丹、微幅护劫"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/qingling_sprout",
+      "title": "百年培育",
+      "text": "$(l)栽采$()：耕地｜徒手（铲留根）｜百年基准 $(6)50分$()$(br2)$(l)共阵·灵泉青泽$()：3×3 水源 + 苔藓/海晶（$(2)×2.5$()）$(li)保底 ×0.5 · 燃炉 +0.5~1.0×$(li)奇观：潮涌核心/海晶灯/暗处 → $(6)×5.0$()"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "advancement": "aewcys_alchemy:herbs/qingling_sprout",
+      "name": "灵泉青泽阵 · ×2.5+",
+      "show_visualize_button": true,
+      "multiblock": {
+        "symmetrical": true,
+        "mapping": {
+          "F": "minecraft:farmland[moisture=7]",
+          "W": "minecraft:water[level=0]",
+          "M": "minecraft:moss_block",
+          "P": "minecraft:prismarine",
+          "0": "aewcys_alchemy:qingling_sprout[age=4]"
+        },
+        "pattern": [
+          [
+            "   ",
+            " 0 ",
+            "   "
+          ],
+          [
+            "MWM",
+            "PFP",
+            "MWM"
+          ]
+        ]
+      },
+      "text": "3×3 静水 + 苔藓/海晶石（5 株共用）"
+    }
+  ]
+}

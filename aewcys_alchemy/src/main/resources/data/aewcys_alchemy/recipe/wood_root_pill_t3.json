@@ -1,0 +1,42 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 3,
+  "brew_ticks": 200,
+  "flame": "soul",
+  "aura_color": 4572270,
+  "tribulation_strikes": 1,
+  "tribulation_damage": 4.0,
+  "tribulation_armor_wear": 6,
+  "preferred_thermal": "cool",
+  "element": "wood",
+  "required_element": "wood",
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:azure_plume_grass"
+    },
+    {
+      "item": "aewcys_alchemy:xuan_tide_lotus"
+    },
+    {
+      "item": "aewcys_alchemy:clearheart_bamboo_shoot"
+    }
+  ],
+  "trait_requirements": [
+    {
+      "trait": "spirit",
+      "min_potency": 90.0
+    },
+    {
+      "trait": "swift",
+      "min_potency": 90.0
+    },
+    {
+      "trait": "purify",
+      "min_potency": 45.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:wood_root_pill_t3",
+    "count": 1
+  }
+}

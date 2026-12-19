@@ -1,0 +1,22 @@
+{
+  "name": "Jiuxiao Cauldron & Tribulations",
+  "icon": "aewcys_alchemy:jiuxiao_thunder_furnace",
+  "category": "aewcys_alchemy:basics",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "The $(5)Jiuxiao Cauldron$() (max batch $(6)3$()) is the only crucible that surpasses standard caps for $(5)3-Vein Dao Pills$().$(br2)Caps: Lihuo $(e)1-Vein$() / Xuanbing $(b)Std->2-Vein$() / Bagua $(6)2-Vein$() / Jiuxiao $(5)3-Vein Apex$()."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "aewcys_alchemy:jiuxiao_thunder_furnace",
+      "text": "$(5)Thunder Spires$(): $(5)Lightning Rod atop Amethyst Block$() within 5m (max 4) adds $(5)+6/+12/+18/+24$() purity for T3-7 / high-purity brews.$(br2)Plain Rods cancel Spires $(c)1-for-1$(); low-tier pills gain no bonus."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Vein Quality & 3-Act Tribulations",
+      "text": "$(li)$(e)1-Vein$(): Minor ($(2)15s$(), 3 strikes)$(li)$(6)2-Vein$(): Medium ($(2)40s$(), 8 wave strikes)$(li)$(5)3-Vein Dao$(): Grand Tribulation ($(c)70s, 18 heavy strikes$()) — keep Gold Ingots to repair!"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 5,
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:zhenyue_darkroot"
+    },
+    {
+      "item": "aewcys_alchemy:zixiao_orchid"
+    },
+    {
+      "item": "aewcys_alchemy:taiyin_purifying_lotus"
+    },
+    {
+      "item": "aewcys_alchemy:bloodjade_coral_zhi"
+    }
+  ],
+  "preferred_thermal": "balanced",
+  "trait_requirements": [
+    {
+      "trait": "vitality",
+      "min_potency": 1080.0
+    },
+    {
+      "trait": "fortify",
+      "min_potency": 1440.0
+    },
+    {
+      "trait": "spirit",
+      "min_potency": 720.0
+    },
+    {
+      "trait": "serenity",
+      "min_potency": 720.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:taixuan_revive_pill",
+    "count": 1
+  },
+  "brew_ticks": 240,
+  "flame": "dual",
+  "aura_color": 4777146,
+  "tribulation_strikes": 5,
+  "tribulation_damage": 16.0,
+  "tribulation_armor_wear": 24,
+  "element": "wood"
+}

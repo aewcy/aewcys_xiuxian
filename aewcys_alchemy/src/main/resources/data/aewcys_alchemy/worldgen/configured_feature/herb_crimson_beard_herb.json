@@ -1,0 +1,16 @@
+{
+  "type": "aewcys_alchemy:spirit_herb_cluster",
+  "config": {
+    "herb": "aewcys_alchemy:crimson_beard_herb",
+    "cluster_chance": 0.038,
+    "min_count": 3,
+    "max_count": 10,
+    "min_y": 58,
+    "max_y": 180,
+    "placement_mode": "surface",
+    "companion_filter": "near_sand",
+    "tall_clearance": false,
+    "allow_wild_century": true,
+    "section_filter_before_roll": false
+  }
+}

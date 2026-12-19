@@ -1,0 +1,56 @@
+{
+  "name": "Dragonbeard Bloodvine",
+  "icon": "aewcys_alchemy:dragonbeard_bloodvine",
+  "category": "aewcys_alchemy:herbs",
+  "sortnum": 16,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aewcys_alchemy:dragonbeard_bloodvine",
+      "text": "$(l)Tier$(): 3$(br2)$(l)Where$(): Nether Crimson Forest; Portal/Fortress/Bastion chests$(br2)$(o)Obtain this herb to unlock medicinal traits & 3x3 array.$()"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/dragonbeard_bloodvine",
+      "title": "Medicinal Traits",
+      "text": "$(l)Tier$(): 3$(br)$(l)Traits$(): Primary $(c)Vitality$() · Aux $(4)Sharp$()$(br)$(l)Thermal$(): $(c)Blazing$()$(br)$(l)Potency$(): Abundant$(br)$(l)Aux Role$(): Scorching purity boost & brew speedup"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/dragonbeard_bloodvine",
+      "title": "Cultivation",
+      "text": "$(l)Grow$(): Farmland | Jade Spade | Base $(6)1.5h$()$(br2)$(l)3x3 Flame Sun$(): Campfire/Magma+Sand/Brick ($(2)x2.5$())$(li)Bare x0.5 · Wonder (Day/Lava) -> $(6)x5.0$()"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "advancement": "aewcys_alchemy:herbs/dragonbeard_bloodvine",
+      "name": "Flame-Sun Hearth (x2.5+)",
+      "show_visualize_button": true,
+      "multiblock": {
+        "symmetrical": false,
+        "mapping": {
+          "F": "minecraft:farmland[moisture=7]",
+          "S": "minecraft:sand",
+          "N": "minecraft:nether_bricks",
+          "C": "minecraft:campfire[lit=true]",
+          "M": "minecraft:magma_block",
+          "G": "minecraft:glowstone",
+          "0": "aewcys_alchemy:dragonbeard_bloodvine[age=4]"
+        },
+        "pattern": [
+          [
+            "C G",
+            " 0 ",
+            "M C"
+          ],
+          [
+            "NSN",
+            "SFS",
+            "NSN"
+          ]
+        ]
+      },
+      "text": "3x3 Sand/Nether Brick + Campfire/Magma (8 herbs)"
+    }
+  ]
+}

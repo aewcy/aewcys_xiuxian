@@ -1,0 +1,17 @@
+{
+  "name": "Disabled State & Repair",
+  "icon": "minecraft:gold_ingot",
+  "category": "aewcys_alchemy:thermal",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Sealing $(c)2+ thermal bands off$() scatters qi into Charred waste and costs 15-18 integrity (except Xuanbing overcool downgrade).$(br2)Thermal wear $(2)never shatters$() the cauldron. At 0 integrity it becomes $(c)Disabled$(), extinguishing flames while keeping items safe."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Repairing",
+      "text": "Disabled cauldrons block ignition, sealing, insertion, and plaque loading (extracting and removing plaques still work).$(br2)Right-click anywhere on the cauldron with:$(li)$(6)Gold Ingot$(): +45$(li)$(6)Copper Ingot$(): +25$(li)$(6)Brick$(): +15"
+    }
+  ]
+}

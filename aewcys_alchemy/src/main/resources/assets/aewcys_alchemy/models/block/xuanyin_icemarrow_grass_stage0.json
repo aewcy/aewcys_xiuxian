@@ -1,0 +1,6 @@
+{
+  "parent": "aewcys_alchemy:block/herb_cross",
+  "textures": {
+    "cross": "aewcys_alchemy:block/xuanyin_icemarrow_grass_stage0"
+  }
+}

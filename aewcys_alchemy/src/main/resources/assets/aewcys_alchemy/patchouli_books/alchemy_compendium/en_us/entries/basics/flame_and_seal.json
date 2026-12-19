@@ -1,0 +1,22 @@
+{
+  "name": "Flames, Two-Stage Melt & Bottles",
+  "icon": "aewcys_alchemy:soul_flint_and_steel",
+  "category": "aewcys_alchemy:basics",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(l)1. Load Mains & Ignite$()$(br)You can load up to 5 main slots even before lighting.$(li)$(6)Flint & Steel$(): Ordinary Flame$(li)$(b)Soul Flint & Steel$(): Soul Flame$(li)Window Right-Click: 1 item; Shift: stack; empty Right-Click: extract 1"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "aewcys_alchemy:soul_flint_and_steel",
+      "text": "$(l)2. Melt → Aux Catalyst → Seal$()$(li)When lit, $(2)empty Shift+R-Click$() window to melt mains (stays open).$(li)Once melted, you $(6)must add at least 1 non-toxic auxiliary$() before sealing (sealing bare yields Charred waste).$(li)$(2)Empty Shift+R-Click$() again to seal and condense."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Water & Empty Bottles",
+      "text": "Once mains are melted, aim height selects the action:$(li)$(9)Water Bottle on liquid$() (upper/mid window): wash & clear liquid and aux.$(li)$(9)Water Bottle on hearth / body$(): extinguish fire only, keeping liquid.$(li)$(b)Empty Glass Bottle on liquid$(): scoop into a $(6)Medicinal Liquid Bottle$() (pour back into an empty cauldron anytime)."
+    }
+  ]
+}

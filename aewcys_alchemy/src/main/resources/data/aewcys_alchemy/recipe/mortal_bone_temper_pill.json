@@ -1,0 +1,34 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 1,
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:ironbone_vine"
+    },
+    {
+      "item": "aewcys_alchemy:crimson_beard_herb"
+    }
+  ],
+  "preferred_thermal": "warm",
+  "trait_requirements": [
+    {
+      "trait": "fortify",
+      "min_potency": 15.0
+    },
+    {
+      "trait": "sharp",
+      "min_potency": 10.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:mortal_bone_temper_pill",
+    "count": 1
+  },
+  "brew_ticks": 150,
+  "flame": "ordinary",
+  "aura_color": 12227428,
+  "tribulation_strikes": 0,
+  "tribulation_damage": 0.0,
+  "tribulation_armor_wear": 0,
+  "element": "metal"
+}

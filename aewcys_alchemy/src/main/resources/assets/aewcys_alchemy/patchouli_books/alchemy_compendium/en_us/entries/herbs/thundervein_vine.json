@@ -1,0 +1,59 @@
+{
+  "name": "Thundervein Vine",
+  "icon": "aewcys_alchemy:thundervein_vine",
+  "category": "aewcys_alchemy:herbs",
+  "sortnum": 20,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aewcys_alchemy:thundervein_vine",
+      "text": "$(l)Tier$(): 4$(br2)$(l)Obtain$(): Tribulation on T3 land herb; Jagged Peaks, Copper caves & Vaults$(br2)$(o)Obtain this herb to unlock medicinal traits & 3x3 array.$()"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/thundervein_vine",
+      "title": "Medicinal Traits",
+      "text": "$(l)Tier$(): 4$(br)$(l)Traits$(): Primary $(a)Swift$() · Aux $(4)Sharp$()$(br)$(l)Thermal$(): $(c)Blazing$()$(br)$(l)Potency$(): Surging$(br)$(l)Aux Role$(): Rapid brew speedup & tribulation guard"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/thundervein_vine",
+      "title": "Cultivation",
+      "text": "$(l)Grow$(): Farmland | Jade Spade | Base $(6)1.5h$()$(br2)$(l)3x3 Amethyst Storm$(): Amethyst/Copper+Rod ($(2)x2.6-2.9$())$(li)Bare x0.5 · Wonder (Storm/Sky) -> $(6)x5.0$()"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "advancement": "aewcys_alchemy:herbs/thundervein_vine",
+      "name": "Amethyst-Thunder Spires (x2.9+)",
+      "show_visualize_button": true,
+      "multiblock": {
+        "symmetrical": true,
+        "mapping": {
+          "B": "minecraft:farmland[moisture=7]",
+          "D": "minecraft:polished_deepslate",
+          "A": "minecraft:amethyst_block",
+          "R": "minecraft:lightning_rod",
+          "0": "aewcys_alchemy:thundervein_vine[age=4]"
+        },
+        "pattern": [
+          [
+            "R R",
+            "   ",
+            "R R"
+          ],
+          [
+            "A A",
+            " 0 ",
+            "A A"
+          ],
+          [
+            "DDD",
+            "DBD",
+            "DDD"
+          ]
+        ]
+      },
+      "text": "3x3 4x Amethyst-Rod Spires (6 herbs + Jiuxiao)"
+    }
+  ]
+}

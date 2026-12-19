@@ -1,0 +1,45 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 5,
+  "brew_ticks": 340,
+  "flame": "dual",
+  "aura_color": 3979496,
+  "tribulation_strikes": 3,
+  "tribulation_damage": 8.0,
+  "tribulation_armor_wear": 14,
+  "preferred_thermal": "overcooled",
+  "element": "water",
+  "required_element": "water",
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:taiyin_purifying_lotus"
+    },
+    {
+      "item": "aewcys_alchemy:starfall_flower"
+    },
+    {
+      "item": "aewcys_alchemy:xuanyin_icemarrow_grass"
+    },
+    {
+      "item": "aewcys_alchemy:xuan_tide_lotus"
+    }
+  ],
+  "trait_requirements": [
+    {
+      "trait": "purify",
+      "min_potency": 1440.0
+    },
+    {
+      "trait": "insight",
+      "min_potency": 1440.0
+    },
+    {
+      "trait": "marrow",
+      "min_potency": 720.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:water_root_pill_t5",
+    "count": 1
+  }
+}

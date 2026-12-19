@@ -1,0 +1,54 @@
+{
+  "name": "Qingling Sprout",
+  "icon": "aewcys_alchemy:qingling_sprout",
+  "category": "aewcys_alchemy:herbs",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aewcys_alchemy:qingling_sprout",
+      "text": "$(l)Tier$(): 1$(br2)$(l)Where$(): Forests, Birch & Flower Forests; Village chests$(br2)$(o)Obtain this herb to unlock medicinal traits & 3x3 array.$()"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/qingling_sprout",
+      "title": "Medicinal Traits",
+      "text": "$(l)Tier$(): 1$(br)$(l)Traits$(): Primary $(e)Cultivation$() · Aux $(b)Spirit$()$(br)$(l)Thermal$(): $(b)Cool$()$(br)$(l)Potency$(): Mild$(br)$(l)Aux Role$(): Gentle purity boost & light tribulation guard"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/qingling_sprout",
+      "title": "Cultivation",
+      "text": "$(l)Grow$(): Farmland | Hand/Spade | Base $(6)50m$()$(br2)$(l)3x3 Spring Mist$(): Water+Moss/Prismarine ($(2)x2.5$())$(li)Bare x0.5 · Wonder (Conduit/Shade) -> $(6)x5.0$()"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "advancement": "aewcys_alchemy:herbs/qingling_sprout",
+      "name": "Spring-Mist Oasis (x2.5+)",
+      "show_visualize_button": true,
+      "multiblock": {
+        "symmetrical": true,
+        "mapping": {
+          "F": "minecraft:farmland[moisture=7]",
+          "W": "minecraft:water[level=0]",
+          "M": "minecraft:moss_block",
+          "P": "minecraft:prismarine",
+          "0": "aewcys_alchemy:qingling_sprout[age=4]"
+        },
+        "pattern": [
+          [
+            "   ",
+            " 0 ",
+            "   "
+          ],
+          [
+            "MWM",
+            "PFP",
+            "MWM"
+          ]
+        ]
+      },
+      "text": "3x3 Water + Moss & Prismarine (5 herbs)"
+    }
+  ]
+}

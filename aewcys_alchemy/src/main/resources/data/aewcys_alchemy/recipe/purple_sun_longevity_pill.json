@@ -1,0 +1,41 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 3,
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:purple_sun_ginseng"
+    },
+    {
+      "item": "aewcys_alchemy:dragonbeard_bloodvine"
+    },
+    {
+      "item": "aewcys_alchemy:iceheart_snow_lotus"
+    }
+  ],
+  "preferred_thermal": "balanced",
+  "trait_requirements": [
+    {
+      "trait": "longevity",
+      "min_potency": 45.0
+    },
+    {
+      "trait": "vitality",
+      "min_potency": 90.0
+    },
+    {
+      "trait": "cultivation",
+      "min_potency": 90.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:purple_sun_longevity_pill",
+    "count": 1
+  },
+  "brew_ticks": 195,
+  "flame": "dual",
+  "aura_color": 14836870,
+  "tribulation_strikes": 2,
+  "tribulation_damage": 6.0,
+  "tribulation_armor_wear": 12,
+  "element": "earth"
+}

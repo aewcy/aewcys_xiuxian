@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>太上丹经 Wiki</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-seal" aria-hidden="true">丹</span>
+        <div class="brand-text">
+          <h1>太上丹经 Wiki</h1>
+          <p class="brand-sub" id="meta-subtitle">Minecraft 1.21.1</p>
+        </div>
+      </div>
+
+      <nav class="main-nav" role="tablist" aria-label="百科导航">
+        <button class="nav-tab active" data-tab="recipes" role="tab" aria-selected="true">
+          <span class="tab-ico">📜</span>丹方大全 <span class="nav-badge" id="badge-recipes">83</span>
+        </button>
+        <button class="nav-tab" data-tab="herbs" role="tab" aria-selected="false">
+          <span class="tab-ico">🌿</span>七阶灵草 <span class="nav-badge" id="badge-herbs">42</span>
+        </button>
+        <button class="nav-tab" data-tab="simulator" role="tab" aria-selected="false">
+          <span class="tab-ico">🔥</span>炼丹模拟器
+        </button>
+        <button class="nav-tab" data-tab="mechanics" role="tab" aria-selected="false">
+          <span class="tab-ico">🏺</span>宝鼎与机制
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="icon-btn" id="btn-theme" title="切换宣纸 / 玄墨主题">🌙 玄墨</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== TAB 1: 丹方大全 ==================== -->
+    <section id="tab-recipes" class="tab-panel active">
+      <div class="filter-card">
+        <div class="search-row">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="recipe-search" placeholder="搜丹药、主料、药性或效果..." autocomplete="off" />
+            <button class="clear-btn" id="recipe-search-clear" title="清空搜索">✕</button>
+          </div>
+          <div class="view-controls">
+            <select id="recipe-sort" class="select-input" title="排序方式">
+              <option value="category-asc">类别：低 → 高</option>
+              <option value="tier-asc">品阶：低 → 高</option>
+              <option value="tier-desc">品阶：高 → 低</option>
+              <option value="thermal-asc">寒热：寒 → 热</option>
+              <option value="thermal-desc">寒热：热 → 寒</option>
+              <option value="brew-asc">耗时：短 → 长</option>
+            </select>
+            <div class="seg-group" role="group" aria-label="药效显示切换" title="切换即时直效 / 修仙加成">
+              <button class="seg-btn" data-effmode="vanilla" id="eff-vanilla-btn">即时直效</button>
+              <button class="seg-btn active" data-effmode="xianxia" id="eff-xianxia-btn">✨ 修仙加成</button>
+            </div>
+            <div class="seg-group" role="group" aria-label="视图切换">
+              <button class="seg-btn active" data-view="table" id="view-table-btn">表格速查</button>
+              <button class="seg-btn" data-view="cards" id="view-cards-btn">丹卡视图</button>
+            </div>
+            <button class="ghost-btn" id="recipe-reset-all">重置筛选</button>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-label">类别</span>
+          <div class="chip-row" id="filter-recipe-category"></div>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-label">品阶</span>
+          <div class="chip-row" id="filter-recipe-tier"></div>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-label">五行</span>
+          <div class="chip-row" id="filter-recipe-element"></div>
+          <span class="filter-sep"></span>
+          <span class="filter-label">灵根</span>
+          <div class="chip-row" id="filter-recipe-root"></div>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-label">寒热</span>
+          <div class="chip-row" id="filter-recipe-thermal"></div>
+          <span class="filter-sep"></span>
+          <span class="filter-label">火源</span>
+          <div class="chip-row" id="filter-recipe-flame"></div>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-label">药性</span>
+          <div class="chip-row" id="filter-recipe-trait"></div>
+        </div>
+      </div>
+
+      <div class="result-bar">
+        <div class="result-count" id="recipe-result-count">共 83 味丹方</div>
+        <div class="result-tip">点丹药看详情与调温；点灵草查图鉴</div>
+      </div>
+
+      <div id="recipe-list-container"></div>
+    </section>
+
+    <!-- ==================== TAB 2: 灵草与辅料 ==================== -->
+    <section id="tab-herbs" class="tab-panel">
+      <div class="filter-card">
+        <div class="search-row">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="herb-search" placeholder="搜灵草、五行、药性或百年条件..." autocomplete="off" />
+            <button class="clear-btn" id="herb-search-clear" title="清空搜索">✕</button>
+          </div>
+          <div class="view-controls">
+            <select id="herb-sort" class="select-input">
+              <option value="default">默认（灵草优先 → 品阶）</option>
+              <option value="tier-desc">品阶：高 → 低</option>
+              <option value="thermal-asc">寒热：强寒 → 强热</option>
+              <option value="thermal-desc">寒热：强热 → 强寒</option>
+              <option value="potency-desc">药力：高 → 低</option>
+            </select>
+            <button class="ghost-btn" id="herb-reset-all">重置筛选</button>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-label">分类</span>
+          <div class="chip-row" id="filter-herb-cat"></div>
+          <span class="filter-sep"></span>
+          <span class="filter-label">品阶</span>
+          <div class="chip-row" id="filter-herb-tier"></div>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-label">寒热</span>
+          <div class="chip-row" id="filter-herb-thermal"></div>
+          <span class="filter-sep"></span>
+          <span class="filter-label">生态</span>
+          <div class="chip-row" id="filter-herb-eco"></div>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-label">五行</span>
+          <div class="chip-row" id="filter-herb-element"></div>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-label">药性</span>
+          <div class="chip-row" id="filter-herb-trait"></div>
+        </div>
+      </div>
+
+      <div class="result-bar">
+        <div class="result-count" id="herb-result-count">共 42 株灵草</div>
+        <div class="result-tip">点灵草反查可炼丹方与百年条件</div>
+      </div>
+
+      <div id="herb-grid" class="herb-grid"></div>
+    </section>
+
+    <!-- ==================== TAB 3: 炼丹炉模拟器 ==================== -->
+    <section id="tab-simulator" class="tab-panel">
+      <div class="sim-layout">
+        <!-- Left: Cauldron Config & Slots -->
+        <div class="sim-left">
+          <div class="panel-card">
+            <div class="panel-header">
+              <h2>炉鼎与阵法配置</h2>
+              <div class="panel-actions">
+                <button class="mini-btn" id="sim-demo-mutation" title="载入九转金丹+百年星陨花异变">✨ 紫霄异变</button>
+                <button class="mini-btn danger" id="sim-clear">清空</button>
+              </div>
+            </div>
+
+            <div class="sim-config-grid">
+              <div class="cfg-field">
+                <label>选用宝鼎</label>
+                <div class="cauldron-picker" id="sim-cauldron-picker"></div>
+              </div>
+
+              <div class="cfg-row-2">
+                <div class="cfg-field">
+                  <label>炉底火源</label>
+                  <div class="seg-group full" id="sim-flame-picker">
+                    <button class="seg-btn active" data-flame="ordinary">🔥 凡火 (+6)</button>
+                    <button class="seg-btn" data-flame="soul">💠 魂火 (-6)</button>
+                    <button class="seg-btn" data-flame="dual">☯ 双火 (0)</button>
+                  </div>
+                </div>
+
+                <div class="cfg-field">
+                  <label>悬炉丹方牌</label>
+                  <select id="sim-plaque" class="select-input full">
+                    <option value="0">未悬牌（难度 0~-22）</option>
+                    <option value="1">1阶 · 竹简丹方牌 (+3)</option>
+                    <option value="2">2阶 · 灵卷丹方牌 (+4)</option>
+                    <option value="3">3阶 · 青铜丹方牌 (+5)</option>
+                    <option value="4">4阶 · 玄玉丹方牌 (+6)</option>
+                    <option value="5">5阶 · 紫金道牌 (+8)</option>
+                    <option value="6">6阶 · 天品星渊太极牌 (+10)</option>
+                    <option value="7" selected>7阶 · 仙品紫金仙韵牌 (+12)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="cfg-field hidden" id="sim-jiuxiao-box">
+                <label>九霄引雷阵：<strong id="sim-spires-val">4</strong> 根（≥3阶或纯度≥85生效）</label>
+                <input type="range" id="sim-spires" min="0" max="4" value="4" />
+                <div class="range-ticks"><span>0根 (+0)</span><span>1根 (+6)</span><span>2根 (+12)</span><span>3根 (+18)</span><span>4根 (+24)</span></div>
+              </div>
+
+              <div class="cfg-field hidden" id="sim-xuanbing-box">
+                <label>玄冰寒阵状态</label>
+                <div class="seg-group full" id="sim-cold-tier-picker">
+                  <button class="seg-btn" data-cold="1">常规寒阵（-65%劫损）</button>
+                  <button class="seg-btn active" data-cold="2">极寒冰阵（-75%劫损 / 提速）</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-header">
+              <h2>丹室投料</h2>
+              <div class="panel-actions">
+                <button class="mini-btn" id="sim-all-mature">主料全成熟</button>
+                <button class="mini-btn accent" id="sim-all-century">主料全百年</button>
+              </div>
+            </div>
+
+            <div class="slot-section-title">主料槽（1~5 格 · 禁同材 · 推演 ≥丹阶-1 · 总药力 ≤4×）</div>
+            <div class="slots-grid main-slots" id="sim-main-slots"></div>
+
+            <div class="slot-section-title">辅料槽（2 格 · 须 ≥1 株调温，不限品阶）</div>
+            <div class="slots-grid aux-slots" id="sim-aux-slots"></div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-header">
+              <h2>快捷选材</h2>
+              <span class="sub-hint" id="sim-target-slot-hint">点灵草填入【主料槽】</span>
+            </div>
+            <div class="picker-toolbar">
+              <input type="text" id="sim-mat-search" class="text-input" placeholder="搜灵草或药性..." />
+              <div class="seg-group" id="sim-mat-mode">
+                <button class="seg-btn active" data-target="main">放入主料</button>
+                <button class="seg-btn" data-target="aux">放入辅料</button>
+              </div>
+            </div>
+            <div class="chip-row compact" id="sim-mat-tier-filter"></div>
+            <div class="sim-mat-list" id="sim-mat-list"></div>
+          </div>
+        </div>
+
+        <!-- Right: Live Alchemy Output -->
+        <div class="sim-right">
+          <div class="panel-card sticky-result" id="sim-output-panel"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: 宝鼎与机制 ==================== -->
+    <section id="tab-mechanics" class="tab-panel">
+      <div id="mechanics-content"></div>
+    </section>
+  </main>
+
+  <!-- ==================== DETAIL MODAL ==================== -->
+  <div class="modal-backdrop hidden" id="detail-modal" role="dialog" aria-modal="true">
+    <div class="modal-dialog">
+      <button class="modal-close" id="modal-close-btn" title="关闭 (ESC)">✕</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>太上丹经 · 离线百科</span>
+      <span id="footer-stats"></span>
+    </div>
+  </footer>
+
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

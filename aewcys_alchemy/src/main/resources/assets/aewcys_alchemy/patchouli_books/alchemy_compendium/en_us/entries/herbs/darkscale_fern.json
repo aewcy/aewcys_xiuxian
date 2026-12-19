@@ -1,0 +1,56 @@
+{
+  "name": "Darkscale Fern",
+  "icon": "aewcys_alchemy:darkscale_fern",
+  "category": "aewcys_alchemy:herbs",
+  "sortnum": 15,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aewcys_alchemy:darkscale_fern",
+      "text": "$(l)Tier$(): 3$(br2)$(l)Where$(): Deep caves Y<=16 near Lapis/Obsidian; Mineshaft/Stronghold chests$(br2)$(o)Obtain this herb to unlock medicinal traits & 3x3 array.$()"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/darkscale_fern",
+      "title": "Medicinal Traits",
+      "text": "$(l)Tier$(): 3$(br)$(l)Traits$(): Primary $(6)Fortify$() · Aux $(c)Vitality$()$(br)$(l)Thermal$(): $(2)Warm$()$(br)$(l)Potency$(): Abundant$(br)$(l)Aux Role$(): High tribulation guard & neutral purity boost"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/darkscale_fern",
+      "title": "Cultivation",
+      "text": "$(l)Grow$(): Farmland | Jade Spade | Base $(6)1.5h$()$(br2)$(l)3x3 Earth Vein$(): Mycelium/Moss+Ore ($(2)x2.5$())$(li)Bare x0.5 · Wonder (Light<=4) -> $(6)x5.0$()"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "advancement": "aewcys_alchemy:herbs/darkscale_fern",
+      "name": "Earth-Mycelium Vein (x2.5+)",
+      "show_visualize_button": true,
+      "multiblock": {
+        "symmetrical": false,
+        "mapping": {
+          "F": "minecraft:farmland[moisture=7]",
+          "M": "minecraft:mycelium",
+          "P": "minecraft:podzol",
+          "I": "minecraft:iron_block",
+          "R": "minecraft:redstone_ore",
+          "D": "minecraft:dripstone_block",
+          "0": "aewcys_alchemy:darkscale_fern[age=4]"
+        },
+        "pattern": [
+          [
+            "   ",
+            "R0D",
+            "   "
+          ],
+          [
+            "MPM",
+            "IFI",
+            "MPM"
+          ]
+        ]
+      },
+      "text": "3x3 Mycelium/Podzol + Ore/Dripstone (6 herbs)"
+    }
+  ]
+}

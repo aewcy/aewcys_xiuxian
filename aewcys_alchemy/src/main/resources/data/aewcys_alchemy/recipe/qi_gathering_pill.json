@@ -1,0 +1,34 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 1,
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:qingling_sprout"
+    },
+    {
+      "item": "aewcys_alchemy:dewdrop_herb"
+    }
+  ],
+  "preferred_thermal": "cool",
+  "trait_requirements": [
+    {
+      "trait": "cultivation",
+      "min_potency": 10.0
+    },
+    {
+      "trait": "spirit",
+      "min_potency": 10.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:qi_gathering_pill",
+    "count": 1
+  },
+  "brew_ticks": 140,
+  "flame": "any",
+  "aura_color": 6086796,
+  "tribulation_strikes": 0,
+  "tribulation_damage": 0.0,
+  "tribulation_armor_wear": 0,
+  "element": "wood"
+}

@@ -1,0 +1,56 @@
+{
+  "name": "Nine-Leaf Lingzhi",
+  "icon": "aewcys_alchemy:nine_leaf_lingzhi",
+  "category": "aewcys_alchemy:herbs",
+  "sortnum": 25,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aewcys_alchemy:nine_leaf_lingzhi",
+      "text": "$(l)Tier$(): 5$(br2)$(l)Obtain$(): Dual-Flame T4-5 brew near Century T4 herb; Mushroom/Mansion/Vault$(br2)$(o)Obtain this herb to unlock medicinal traits & 3x3 array.$()"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/nine_leaf_lingzhi",
+      "title": "Medicinal Traits",
+      "text": "$(l)Tier$(): 5$(br)$(l)Traits$(): Primary $(2)Longevity$() · Aux $(e)Cultivation$()$(br)$(l)Thermal$(): $(2)Warm$()$(br)$(l)Potency$(): Vast$(br)$(l)Aux Role$(): Top-tier purity, high guard & bonus yield"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/nine_leaf_lingzhi",
+      "title": "Cultivation",
+      "text": "$(l)Grow$(): Farmland | Jade Spade | Base $(6)2.2h$()$(br2)$(l)3x3 Earth Vein$(): Mycelium/Moss+Ore ($(2)x2.5$())$(li)Bare x0.5 · Wonder (Light<=4) -> $(6)x5.0$()"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "advancement": "aewcys_alchemy:herbs/nine_leaf_lingzhi",
+      "name": "Earth-Mycelium Vein (x2.5+)",
+      "show_visualize_button": true,
+      "multiblock": {
+        "symmetrical": false,
+        "mapping": {
+          "F": "minecraft:farmland[moisture=7]",
+          "M": "minecraft:mycelium",
+          "P": "minecraft:podzol",
+          "I": "minecraft:iron_block",
+          "R": "minecraft:redstone_ore",
+          "D": "minecraft:dripstone_block",
+          "0": "aewcys_alchemy:nine_leaf_lingzhi[age=4]"
+        },
+        "pattern": [
+          [
+            "   ",
+            "R0D",
+            "   "
+          ],
+          [
+            "MPM",
+            "IFI",
+            "MPM"
+          ]
+        ]
+      },
+      "text": "3x3 Mycelium/Podzol + Ore/Dripstone (6 herbs)"
+    }
+  ]
+}

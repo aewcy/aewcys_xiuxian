@@ -1,0 +1,45 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 5,
+  "brew_ticks": 340,
+  "flame": "dual",
+  "aura_color": 15620654,
+  "tribulation_strikes": 3,
+  "tribulation_damage": 8.0,
+  "tribulation_armor_wear": 14,
+  "preferred_thermal": "overheated",
+  "element": "fire",
+  "required_element": "fire",
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:chixiao_phoenix_grass"
+    },
+    {
+      "item": "aewcys_alchemy:nine_leaf_lingzhi"
+    },
+    {
+      "item": "aewcys_alchemy:bloodjade_coral_zhi"
+    },
+    {
+      "item": "aewcys_alchemy:azure_lotus_fruit"
+    }
+  ],
+  "trait_requirements": [
+    {
+      "trait": "longevity",
+      "min_potency": 1440.0
+    },
+    {
+      "trait": "sharp",
+      "min_potency": 1440.0
+    },
+    {
+      "trait": "cultivation",
+      "min_potency": 1080.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:fire_root_pill_t5",
+    "count": 1
+  }
+}

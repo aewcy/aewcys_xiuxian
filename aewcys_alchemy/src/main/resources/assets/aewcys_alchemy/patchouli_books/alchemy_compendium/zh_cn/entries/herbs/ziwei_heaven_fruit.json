@@ -1,0 +1,55 @@
+{
+  "name": "紫微镇天果",
+  "icon": "aewcys_alchemy:ziwei_heaven_fruit",
+  "category": "aewcys_alchemy:herbs",
+  "sortnum": 41,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aewcys_alchemy:ziwei_heaven_fruit",
+      "text": "$(l)品阶$()：七品（仙品）$(br2)$(l)获取$()：$(c)仅终局宝箱$()（末地城宝藏 / 远古城市 / 试炼宝库）$(br2)$(o)获得此灵草后，解锁药性详情与百年共阵。$()"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/ziwei_heaven_fruit",
+      "title": "药性详情",
+      "text": "$(l)品阶$()：七品（仙品）$(br)$(l)药性$()：主 $(e)培元$() · 辅 $(d)通玄$()$(br)$(l)寒热$()：$(6)热$()$(br)$(l)药力$()：仙蕴$(br)$(l)辅料倾向$()：紫微帝星、仙品提纯提速并增产"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/ziwei_heaven_fruit",
+      "title": "百年培育",
+      "text": "$(l)栽采$()：耕地｜玉药铲｜百年基准 $(6)3.2h$()$(br2)$(l)共阵·星辰问道$()：3×3 书架/紫珀+附魔台/末地烛（$(2)×2.5$()）$(li)保底 ×0.5 · 燃炉 +0.5~1.0×$(li)奇观：末地/夜高空/信标 → $(6)×5.0$()"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "advancement": "aewcys_alchemy:herbs/ziwei_heaven_fruit",
+      "name": "星辰问道坛 · ×2.5+",
+      "show_visualize_button": true,
+      "multiblock": {
+        "symmetrical": false,
+        "mapping": {
+          "F": "minecraft:farmland[moisture=7]",
+          "B": "minecraft:bookshelf",
+          "P": "minecraft:purpur_block",
+          "E": "minecraft:enchanting_table",
+          "R": "minecraft:end_rod",
+          "0": "aewcys_alchemy:ziwei_heaven_fruit[age=4]"
+        },
+        "pattern": [
+          [
+            "B E",
+            " 0 ",
+            "R B"
+          ],
+          [
+            "BPB",
+            "PFP",
+            "BPB"
+          ]
+        ]
+      },
+      "text": "3×3 书架/紫珀 + 附魔台/末地烛（6 株共用）"
+    }
+  ]
+}

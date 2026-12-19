@@ -1,0 +1,6 @@
+{
+  "parent": "aewcys_alchemy:block/herb_cross_2b",
+  "textures": {
+    "cross": "aewcys_alchemy:block/darkscale_fern_stage2"
+  }
+}

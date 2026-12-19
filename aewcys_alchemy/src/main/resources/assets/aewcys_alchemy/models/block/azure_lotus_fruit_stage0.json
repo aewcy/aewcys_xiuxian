@@ -1,0 +1,6 @@
+{
+  "parent": "aewcys_alchemy:block/herb_cross",
+  "textures": {
+    "cross": "aewcys_alchemy:block/azure_lotus_fruit_stem_stage0"
+  }
+}

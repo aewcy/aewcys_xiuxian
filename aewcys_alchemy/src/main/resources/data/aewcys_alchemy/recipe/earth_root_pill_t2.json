@@ -1,0 +1,35 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 2,
+  "brew_ticks": 150,
+  "flame": "any",
+  "aura_color": 13145668,
+  "tribulation_strikes": 0,
+  "tribulation_damage": 0.0,
+  "tribulation_armor_wear": 0,
+  "preferred_thermal": "balanced",
+  "element": "earth",
+  "required_element": "earth",
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:stonemarrow_mushroom"
+    },
+    {
+      "item": "aewcys_alchemy:tinder_blossom"
+    }
+  ],
+  "trait_requirements": [
+    {
+      "trait": "arcane",
+      "min_potency": 30.0
+    },
+    {
+      "trait": "breakthrough",
+      "min_potency": 30.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:earth_root_pill_t2",
+    "count": 1
+  }
+}

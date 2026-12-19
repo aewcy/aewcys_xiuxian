@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ATA",
+    "SPS",
+    "ANA"
+  ],
+  "key": {
+    "A": { "item": "minecraft:amethyst_shard" },
+    "T": { "item": "aewcys_alchemy:taixu_starmarrow_vine" },
+    "S": { "item": "minecraft:echo_shard" },
+    "P": { "item": "aewcys_alchemy:recipe_plaque_tier5" },
+    "N": { "item": "minecraft:nether_star" }
+  },
+  "result": {
+    "id": "aewcys_alchemy:recipe_plaque_tier6",
+    "count": 1
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "aewcys_alchemy:item/xuanming_primordial_ice_soul_century"
+  }
+}

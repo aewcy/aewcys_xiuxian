@@ -1,0 +1,35 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 1,
+  "brew_ticks": 120,
+  "flame": "any",
+  "aura_color": 15620654,
+  "tribulation_strikes": 0,
+  "tribulation_damage": 0.0,
+  "tribulation_armor_wear": 0,
+  "preferred_thermal": "warm",
+  "element": "fire",
+  "required_element": "fire",
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:crimson_beard_herb"
+    },
+    {
+      "item": "aewcys_alchemy:qingling_sprout"
+    }
+  ],
+  "trait_requirements": [
+    {
+      "trait": "cultivation",
+      "min_potency": 10.0
+    },
+    {
+      "trait": "sharp",
+      "min_potency": 10.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:fire_root_pill_t1",
+    "count": 1
+  }
+}

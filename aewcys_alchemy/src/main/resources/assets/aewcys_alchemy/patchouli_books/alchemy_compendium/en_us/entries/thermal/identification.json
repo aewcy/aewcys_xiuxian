@@ -1,0 +1,17 @@
+{
+  "name": "Herb Identification & Deduction",
+  "icon": "minecraft:sweet_berries",
+  "category": "aewcys_alchemy:thermal",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Unidentified materials show only a rough hint. Once identified, herbs display fuzzy $(2)tier, potency band, thermal band$() (no raw numbers), and $(6)Primary / Secondary medicinal traits$().$(br2)Records are saved per player and $(2)persist across death and reloads$()."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Identifying & Deducing Pills",
+      "text": "$(li)$(2)Eat$(): taste edible herbs once to identify (2s feedback).$(li)$(6)Cauldron$(): insert into a lit cauldron to identify immediately.$(br2)Beyond classic recipes, combining herbs whose $(6)traits & effective potency$() meet a pill's requirements (primary 100%, secondary 50%, boosted by Century maturity) $(2)deduces the pill freely$(); excessive unrelated traits reduce purity."
+    }
+  ]
+}

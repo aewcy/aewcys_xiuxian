@@ -1,0 +1,34 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 1,
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:gale_grass"
+    },
+    {
+      "item": "aewcys_alchemy:crimson_beard_herb"
+    }
+  ],
+  "preferred_thermal": "warm",
+  "trait_requirements": [
+    {
+      "trait": "swift",
+      "min_potency": 10.0
+    },
+    {
+      "trait": "sharp",
+      "min_potency": 10.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:gale_stride_pill",
+    "count": 1
+  },
+  "brew_ticks": 130,
+  "flame": "ordinary",
+  "aura_color": 9235168,
+  "tribulation_strikes": 0,
+  "tribulation_damage": 0.0,
+  "tribulation_armor_wear": 0,
+  "element": "wood"
+}

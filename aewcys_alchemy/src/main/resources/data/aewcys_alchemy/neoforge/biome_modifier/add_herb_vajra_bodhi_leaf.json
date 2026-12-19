@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#aewcys_alchemy:herb_habitat/vajra_bodhi_leaf",
+  "features": "aewcys_alchemy:herb_vajra_bodhi_leaf",
+  "step": "vegetal_decoration"
+}

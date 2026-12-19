@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "aewcys_alchemy:item/taiyi_immortal_flower_century"
+  }
+}

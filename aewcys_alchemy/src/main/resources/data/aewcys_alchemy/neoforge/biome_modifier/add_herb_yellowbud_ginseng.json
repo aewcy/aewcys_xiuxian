@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#aewcys_alchemy:herb_habitat/yellowbud_ginseng",
+  "features": "aewcys_alchemy:herb_yellowbud_ginseng",
+  "step": "vegetal_decoration"
+}

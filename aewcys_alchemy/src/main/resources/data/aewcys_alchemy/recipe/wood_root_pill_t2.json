@@ -1,0 +1,38 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 2,
+  "brew_ticks": 150,
+  "flame": "any",
+  "aura_color": 4572270,
+  "tribulation_strikes": 0,
+  "tribulation_damage": 0.0,
+  "tribulation_armor_wear": 0,
+  "preferred_thermal": "cool",
+  "element": "wood",
+  "required_element": "wood",
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:clearheart_bamboo_shoot"
+    },
+    {
+      "item": "aewcys_alchemy:frostjade_orchid"
+    },
+    {
+      "item": "aewcys_alchemy:qingling_sprout"
+    }
+  ],
+  "trait_requirements": [
+    {
+      "trait": "spirit",
+      "min_potency": 30.0
+    },
+    {
+      "trait": "serenity",
+      "min_potency": 30.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:wood_root_pill_t2",
+    "count": 1
+  }
+}

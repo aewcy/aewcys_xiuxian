@@ -1,0 +1,48 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 5,
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:chixiao_phoenix_grass"
+    },
+    {
+      "item": "aewcys_alchemy:zixiao_orchid"
+    },
+    {
+      "item": "aewcys_alchemy:thundervein_vine"
+    },
+    {
+      "item": "aewcys_alchemy:bloodjade_coral_zhi"
+    }
+  ],
+  "preferred_thermal": "overheated",
+  "trait_requirements": [
+    {
+      "trait": "sharp",
+      "min_potency": 1440.0
+    },
+    {
+      "trait": "arcane",
+      "min_potency": 720.0
+    },
+    {
+      "trait": "swift",
+      "min_potency": 360.0
+    },
+    {
+      "trait": "vitality",
+      "min_potency": 360.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:chixiao_skyburn_pill",
+    "count": 1
+  },
+  "brew_ticks": 230,
+  "flame": "ordinary",
+  "aura_color": 16530972,
+  "tribulation_strikes": 5,
+  "tribulation_damage": 16.0,
+  "tribulation_armor_wear": 24,
+  "element": "fire"
+}

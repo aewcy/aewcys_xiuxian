@@ -1,0 +1,16 @@
+{
+  "type": "aewcys_alchemy:spirit_herb_cluster",
+  "config": {
+    "herb": "aewcys_alchemy:thundervein_vine",
+    "cluster_chance": 0.003,
+    "min_count": 1,
+    "max_count": 2,
+    "min_y": -32,
+    "max_y": 240,
+    "placement_mode": "surface_or_cave",
+    "companion_filter": "near_copper_or_stone",
+    "tall_clearance": true,
+    "allow_wild_century": false,
+    "section_filter_before_roll": false
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "aewcys_alchemy:block/herb_cross",
+  "textures": {
+    "cross": "aewcys_alchemy:block/great_dao_bodhi_heart_stem_stage1"
+  }
+}

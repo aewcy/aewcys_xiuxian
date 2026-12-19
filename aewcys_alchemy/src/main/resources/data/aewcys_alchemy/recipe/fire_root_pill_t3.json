@@ -1,0 +1,42 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 3,
+  "brew_ticks": 200,
+  "flame": "any",
+  "aura_color": 15620654,
+  "tribulation_strikes": 1,
+  "tribulation_damage": 4.0,
+  "tribulation_armor_wear": 6,
+  "preferred_thermal": "overheated",
+  "element": "fire",
+  "required_element": "fire",
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:dragonbeard_bloodvine"
+    },
+    {
+      "item": "aewcys_alchemy:azure_plume_grass"
+    },
+    {
+      "item": "aewcys_alchemy:tinder_blossom"
+    }
+  ],
+  "trait_requirements": [
+    {
+      "trait": "swift",
+      "min_potency": 90.0
+    },
+    {
+      "trait": "vitality",
+      "min_potency": 90.0
+    },
+    {
+      "trait": "arcane",
+      "min_potency": 67.5
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:fire_root_pill_t3",
+    "count": 1
+  }
+}

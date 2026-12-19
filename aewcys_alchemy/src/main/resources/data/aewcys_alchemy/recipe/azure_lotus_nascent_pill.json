@@ -1,0 +1,41 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 4,
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:azure_lotus_fruit"
+    },
+    {
+      "item": "aewcys_alchemy:xuanyin_icemarrow_grass"
+    },
+    {
+      "item": "aewcys_alchemy:purple_sun_ginseng"
+    }
+  ],
+  "preferred_thermal": "cool",
+  "trait_requirements": [
+    {
+      "trait": "cultivation",
+      "min_potency": 450.0
+    },
+    {
+      "trait": "spirit",
+      "min_potency": 180.0
+    },
+    {
+      "trait": "longevity",
+      "min_potency": 45.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:azure_lotus_nascent_pill",
+    "count": 1
+  },
+  "brew_ticks": 200,
+  "flame": "dual",
+  "aura_color": 3990429,
+  "tribulation_strikes": 3,
+  "tribulation_damage": 10.0,
+  "tribulation_armor_wear": 18,
+  "element": "wood"
+}

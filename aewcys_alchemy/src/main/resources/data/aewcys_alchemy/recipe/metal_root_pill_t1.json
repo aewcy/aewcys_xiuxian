@@ -1,0 +1,35 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 1,
+  "brew_ticks": 120,
+  "flame": "any",
+  "aura_color": 15779912,
+  "tribulation_strikes": 0,
+  "tribulation_damage": 0.0,
+  "tribulation_armor_wear": 0,
+  "preferred_thermal": "balanced",
+  "element": "metal",
+  "required_element": "metal",
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:ironbone_vine"
+    },
+    {
+      "item": "aewcys_alchemy:nectar_moss"
+    }
+  ],
+  "trait_requirements": [
+    {
+      "trait": "fortify",
+      "min_potency": 10.0
+    },
+    {
+      "trait": "purify",
+      "min_potency": 10.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:metal_root_pill_t1",
+    "count": 1
+  }
+}

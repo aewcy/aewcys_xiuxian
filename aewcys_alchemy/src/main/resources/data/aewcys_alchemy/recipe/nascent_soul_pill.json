@@ -1,0 +1,48 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 4,
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:azure_lotus_fruit"
+    },
+    {
+      "item": "aewcys_alchemy:nether_moss"
+    },
+    {
+      "item": "aewcys_alchemy:bloodjade_coral_zhi"
+    },
+    {
+      "item": "aewcys_alchemy:vajra_bodhi_leaf"
+    }
+  ],
+  "preferred_thermal": "balanced",
+  "trait_requirements": [
+    {
+      "trait": "breakthrough",
+      "min_potency": 540.0
+    },
+    {
+      "trait": "cultivation",
+      "min_potency": 360.0
+    },
+    {
+      "trait": "vitality",
+      "min_potency": 360.0
+    },
+    {
+      "trait": "fortify",
+      "min_potency": 180.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:nascent_soul_pill",
+    "count": 1
+  },
+  "brew_ticks": 220,
+  "flame": "dual",
+  "aura_color": 5559534,
+  "tribulation_strikes": 4,
+  "tribulation_damage": 12.0,
+  "tribulation_armor_wear": 20,
+  "element": "wood"
+}

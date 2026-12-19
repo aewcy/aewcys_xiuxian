@@ -1,0 +1,45 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 5,
+  "brew_ticks": 340,
+  "flame": "dual",
+  "aura_color": 15779912,
+  "tribulation_strikes": 3,
+  "tribulation_damage": 8.0,
+  "tribulation_armor_wear": 14,
+  "preferred_thermal": "balanced",
+  "element": "metal",
+  "required_element": "metal",
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:starfall_flower"
+    },
+    {
+      "item": "aewcys_alchemy:zhenyue_darkroot"
+    },
+    {
+      "item": "aewcys_alchemy:vajra_bodhi_leaf"
+    },
+    {
+      "item": "aewcys_alchemy:nether_moss"
+    }
+  ],
+  "trait_requirements": [
+    {
+      "trait": "insight",
+      "min_potency": 1800.0
+    },
+    {
+      "trait": "fortify",
+      "min_potency": 1440.0
+    },
+    {
+      "trait": "marrow",
+      "min_potency": 720.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:metal_root_pill_t5",
+    "count": 1
+  }
+}

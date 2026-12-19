@@ -1,0 +1,23 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
+  "textures": {
+    "particle": "aewcys_alchemy:item/pill_base_cultivation"
+  },
+  "base": {
+    "parent": "minecraft:item/generated",
+    "textures": {
+      "layer0": "aewcys_alchemy:item/pill_base_cultivation",
+      "particle": "aewcys_alchemy:item/pill_base_cultivation"
+    }
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "aewcys_alchemy:item/pill_gui_aura_parent",
+      "textures": {
+        "layer0": "aewcys_alchemy:item/purple_sun_condense_pill",
+        "particle": "aewcys_alchemy:item/pill_base_cultivation"
+      }
+    }
+  }
+}

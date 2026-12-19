@@ -1,0 +1,47 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 7,
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:xuanming_primordial_ice_soul"
+    },
+    {
+      "item": "aewcys_alchemy:taiyi_immortal_flower"
+    },
+    {
+      "item": "aewcys_alchemy:jiuyou_profound_ice_lotus"
+    },
+    {
+      "item": "aewcys_alchemy:great_dao_bodhi_heart"
+    },
+    {
+      "item": "aewcys_alchemy:taixu_starmarrow_vine"
+    }
+  ],
+  "preferred_thermal": "overcooled",
+  "trait_requirements": [
+    {
+      "trait": "serenity",
+      "min_potency": 23040.0
+    },
+    {
+      "trait": "purify",
+      "min_potency": 11520.0
+    },
+    {
+      "trait": "marrow",
+      "min_potency": 28800.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:taichu_immaculate_pill",
+    "count": 1
+  },
+  "brew_ticks": 320,
+  "flame": "soul",
+  "aura_color": 15006975,
+  "tribulation_strikes": 8,
+  "tribulation_damage": 20.0,
+  "tribulation_armor_wear": 30,
+  "element": "water"
+}

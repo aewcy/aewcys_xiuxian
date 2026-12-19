@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "aewcys_alchemy:item/crimson_beard_herb_century"
+  }
+}

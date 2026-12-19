@@ -1,0 +1,51 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 7,
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:ziwei_heaven_fruit"
+    },
+    {
+      "item": "aewcys_alchemy:chaos_vajra_marrow"
+    },
+    {
+      "item": "aewcys_alchemy:solar_truefire_zhi"
+    },
+    {
+      "item": "aewcys_alchemy:taixu_starmarrow_vine"
+    },
+    {
+      "item": "aewcys_alchemy:tianyuan_daoharmony_flower"
+    }
+  ],
+  "preferred_thermal": "warm",
+  "trait_requirements": [
+    {
+      "trait": "cultivation",
+      "min_potency": 23040.0
+    },
+    {
+      "trait": "arcane",
+      "min_potency": 17280.0
+    },
+    {
+      "trait": "sharp",
+      "min_potency": 11520.0
+    },
+    {
+      "trait": "swift",
+      "min_potency": 2880.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:ziwei_star_dome_pill",
+    "count": 1
+  },
+  "brew_ticks": 330,
+  "flame": "dual",
+  "aura_color": 7095538,
+  "tribulation_strikes": 8,
+  "tribulation_damage": 20.0,
+  "tribulation_armor_wear": 30,
+  "element": "earth"
+}

@@ -1,0 +1,54 @@
+{
+  "name": "青莲道果",
+  "icon": "aewcys_alchemy:azure_lotus_fruit",
+  "category": "aewcys_alchemy:herbs",
+  "sortnum": 22,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aewcys_alchemy:azure_lotus_fruit",
+      "text": "$(l)品阶$()：四品（极品）$(br2)$(l)分布$()：繁茂洞穴近苔藓/发光浆果；矿井·神殿·府邸箱$(br2)$(o)获得此灵草后，解锁药性详情与百年共阵。$()"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/azure_lotus_fruit",
+      "title": "药性详情",
+      "text": "$(l)品阶$()：四品（极品）$(br)$(l)药性$()：主 $(e)培元$() · 辅 $(5)破障$()$(br)$(l)寒热$()：$(a)温$()$(br)$(l)药力$()：浓郁$(br)$(l)辅料倾向$()：平和道韵、大幅提纯并增产"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/azure_lotus_fruit",
+      "title": "百年培育",
+      "text": "$(l)栽采$()：耕地｜玉药铲｜百年基准 $(6)1.5h$()$(br2)$(l)共阵·灵泉青泽$()：3×3 水源 + 苔藓/海晶（$(2)×2.5$()）$(li)保底 ×0.5 · 燃炉 +0.5~1.0×$(li)奇观：潮涌核心/海晶灯/暗处 → $(6)×5.0$()"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "advancement": "aewcys_alchemy:herbs/azure_lotus_fruit",
+      "name": "灵泉青泽阵 · ×2.5+",
+      "show_visualize_button": true,
+      "multiblock": {
+        "symmetrical": true,
+        "mapping": {
+          "F": "minecraft:farmland[moisture=7]",
+          "W": "minecraft:water[level=0]",
+          "M": "minecraft:moss_block",
+          "P": "minecraft:prismarine",
+          "0": "aewcys_alchemy:azure_lotus_fruit[age=4]"
+        },
+        "pattern": [
+          [
+            "   ",
+            " 0 ",
+            "   "
+          ],
+          [
+            "MWM",
+            "PFP",
+            "MWM"
+          ]
+        ]
+      },
+      "text": "3×3 静水 + 苔藓/海晶石（5 株共用）"
+    }
+  ]
+}

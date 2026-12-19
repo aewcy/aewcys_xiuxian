@@ -1,0 +1,12 @@
+{
+  "name": "Mutated Pills",
+  "icon": "minecraft:echo_shard",
+  "category": "aewcys_alchemy:tribulation",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Adding a rare abyssal-resonant item to an aux slot during a Dual-Flame Tier 5 brew can yield a mutated pill.$(br2)$(l)Limits$():$(li)At most 1 mutated pill per batch$(li)Triggers a per-cauldron cooldown (shown on HUD)"
+    }
+  ]
+}

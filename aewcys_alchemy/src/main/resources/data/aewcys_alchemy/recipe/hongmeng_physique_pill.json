@@ -1,0 +1,51 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 7,
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:primordial_creation_lotus"
+    },
+    {
+      "item": "aewcys_alchemy:taiyi_immortal_flower"
+    },
+    {
+      "item": "aewcys_alchemy:xuanming_primordial_ice_soul"
+    },
+    {
+      "item": "aewcys_alchemy:taixu_starmarrow_vine"
+    },
+    {
+      "item": "aewcys_alchemy:jiuyou_profound_ice_lotus"
+    }
+  ],
+  "preferred_thermal": "overcooled",
+  "trait_requirements": [
+    {
+      "trait": "heaven_seize",
+      "min_potency": 23040.0
+    },
+    {
+      "trait": "marrow",
+      "min_potency": 28800.0
+    },
+    {
+      "trait": "serenity",
+      "min_potency": 23040.0
+    },
+    {
+      "trait": "purify",
+      "min_potency": 11520.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:hongmeng_physique_pill",
+    "count": 1
+  },
+  "brew_ticks": 350,
+  "flame": "dual",
+  "aura_color": 11030271,
+  "tribulation_strikes": 9,
+  "tribulation_damage": 22.0,
+  "tribulation_armor_wear": 32,
+  "element": "primordial"
+}

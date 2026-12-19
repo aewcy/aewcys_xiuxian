@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "aewcys_alchemy:item/azure_plume_grass_century"
+  }
+}

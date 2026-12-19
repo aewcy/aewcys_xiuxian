@@ -1,0 +1,44 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 6,
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:solar_truefire_zhi"
+    },
+    {
+      "item": "aewcys_alchemy:tianyuan_daoharmony_flower"
+    },
+    {
+      "item": "aewcys_alchemy:chixiao_phoenix_grass"
+    },
+    {
+      "item": "aewcys_alchemy:zhenyue_darkroot"
+    }
+  ],
+  "preferred_thermal": "overheated",
+  "trait_requirements": [
+    {
+      "trait": "arcane",
+      "min_potency": 5760.0
+    },
+    {
+      "trait": "sharp",
+      "min_potency": 4320.0
+    },
+    {
+      "trait": "fortify",
+      "min_potency": 1440.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:solar_trueflame_pill",
+    "count": 1
+  },
+  "brew_ticks": 280,
+  "flame": "dual",
+  "aura_color": 16746514,
+  "tribulation_strikes": 6,
+  "tribulation_damage": 18.0,
+  "tribulation_armor_wear": 26,
+  "element": "fire"
+}

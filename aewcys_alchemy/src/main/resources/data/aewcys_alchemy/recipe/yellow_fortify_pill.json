@@ -1,0 +1,37 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 2,
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:stonemarrow_mushroom"
+    },
+    {
+      "item": "aewcys_alchemy:sunburst_flower"
+    },
+    {
+      "item": "aewcys_alchemy:ironbone_vine"
+    }
+  ],
+  "preferred_thermal": "warm",
+  "trait_requirements": [
+    {
+      "trait": "fortify",
+      "min_potency": 22.0
+    },
+    {
+      "trait": "vitality",
+      "min_potency": 15.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:yellow_fortify_pill",
+    "count": 1
+  },
+  "brew_ticks": 160,
+  "flame": "ordinary",
+  "aura_color": 12298610,
+  "tribulation_strikes": 0,
+  "tribulation_damage": 0.0,
+  "tribulation_armor_wear": 0,
+  "element": "earth"
+}

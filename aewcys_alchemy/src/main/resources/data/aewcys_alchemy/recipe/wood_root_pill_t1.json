@@ -1,0 +1,35 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 1,
+  "brew_ticks": 120,
+  "flame": "any",
+  "aura_color": 4572270,
+  "tribulation_strikes": 0,
+  "tribulation_damage": 0.0,
+  "tribulation_armor_wear": 0,
+  "preferred_thermal": "cool",
+  "element": "wood",
+  "required_element": "wood",
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:gale_grass"
+    },
+    {
+      "item": "aewcys_alchemy:dewdrop_herb"
+    }
+  ],
+  "trait_requirements": [
+    {
+      "trait": "swift",
+      "min_potency": 10.0
+    },
+    {
+      "trait": "vitality",
+      "min_potency": 10.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:wood_root_pill_t1",
+    "count": 1
+  }
+}

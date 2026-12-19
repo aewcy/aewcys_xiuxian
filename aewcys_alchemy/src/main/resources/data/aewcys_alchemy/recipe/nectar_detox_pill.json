@@ -1,0 +1,34 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 1,
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:nectar_moss"
+    },
+    {
+      "item": "aewcys_alchemy:gale_grass"
+    }
+  ],
+  "preferred_thermal": "cool",
+  "trait_requirements": [
+    {
+      "trait": "purify",
+      "min_potency": 10.0
+    },
+    {
+      "trait": "serenity",
+      "min_potency": 5.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:nectar_detox_pill",
+    "count": 1
+  },
+  "brew_ticks": 130,
+  "flame": "any",
+  "aura_color": 6481589,
+  "tribulation_strikes": 0,
+  "tribulation_damage": 0.0,
+  "tribulation_armor_wear": 0,
+  "element": "water"
+}

@@ -1,0 +1,44 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 6,
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:jiuyou_profound_ice_lotus"
+    },
+    {
+      "item": "aewcys_alchemy:dragonblood_ageless_ginseng"
+    },
+    {
+      "item": "aewcys_alchemy:taiyin_purifying_lotus"
+    },
+    {
+      "item": "aewcys_alchemy:taixu_starmarrow_vine"
+    }
+  ],
+  "preferred_thermal": "overcooled",
+  "trait_requirements": [
+    {
+      "trait": "spirit",
+      "min_potency": 5760.0
+    },
+    {
+      "trait": "purify",
+      "min_potency": 4320.0
+    },
+    {
+      "trait": "vitality",
+      "min_potency": 2880.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:jiuyou_meridian_pill",
+    "count": 1
+  },
+  "brew_ticks": 280,
+  "flame": "soul",
+  "aura_color": 1725106,
+  "tribulation_strikes": 6,
+  "tribulation_damage": 18.0,
+  "tribulation_armor_wear": 26,
+  "element": "water"
+}

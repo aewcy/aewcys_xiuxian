@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#aewcys_alchemy:herb_habitat/starfall_flower_overworld_peak",
+  "features": "aewcys_alchemy:herb_starfall_flower_overworld_peak",
+  "step": "vegetal_decoration"
+}

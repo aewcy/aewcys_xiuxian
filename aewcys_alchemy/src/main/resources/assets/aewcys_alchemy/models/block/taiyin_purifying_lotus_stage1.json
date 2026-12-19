@@ -1,0 +1,13 @@
+{
+  "loader": "neoforge:obj",
+  "model": "aewcys_alchemy:models/block/obj/taiyin_purifying_lotus_stage1.obj",
+  "flip_v": false,
+  "automatic_culling": false,
+  "shade_quads": true,
+  "emissive_ambient": true,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "tex": "aewcys_alchemy:block/taiyin_purifying_lotus_3d",
+    "particle": "aewcys_alchemy:block/taiyin_purifying_lotus_3d"
+  }
+}

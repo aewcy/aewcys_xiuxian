@@ -1,0 +1,16 @@
+{
+  "type": "aewcys_alchemy:spirit_herb_cluster",
+  "config": {
+    "herb": "aewcys_alchemy:gale_grass",
+    "cluster_chance": 0.038,
+    "min_count": 3,
+    "max_count": 10,
+    "min_y": 90,
+    "max_y": 320,
+    "placement_mode": "surface",
+    "companion_filter": "high_light_open_sky",
+    "tall_clearance": false,
+    "allow_wild_century": true,
+    "section_filter_before_roll": false
+  }
+}

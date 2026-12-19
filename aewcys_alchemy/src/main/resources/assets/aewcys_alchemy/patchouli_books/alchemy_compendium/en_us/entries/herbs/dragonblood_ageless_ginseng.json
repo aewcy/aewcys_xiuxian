@@ -1,0 +1,54 @@
+{
+  "name": "Dragonblood Ageless Ginseng",
+  "icon": "aewcys_alchemy:dragonblood_ageless_ginseng",
+  "category": "aewcys_alchemy:herbs",
+  "sortnum": 36,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aewcys_alchemy:dragonblood_ageless_ginseng",
+      "text": "$(l)Tier$(): Tier 6 (Heaven)$(br2)$(l)Obtain$(): $(c)Chests only$() (End City Treasure, Stronghold)$(br2)$(o)Obtain this herb to unlock medicinal traits & 3x3 array.$()"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/dragonblood_ageless_ginseng",
+      "title": "Medicinal Traits",
+      "text": "$(l)Tier$(): Tier 6 (Heaven)$(br)$(l)Traits$(): Primary $(6)Longevity$() / Aux $(c)Vitality$()$(br)$(l)Thermal$(): $(a)Warm$()$(br)$(l)Potency$(): Vast$(br)$(l)Aux Role$(): Dragonblood longevity purity, guard & yield"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/dragonblood_ageless_ginseng",
+      "title": "Cultivation",
+      "text": "$(l)Grow$(): Farmland | Jade Spade | Base $(6)3.2h$() (Root crop)$(br2)$(l)3x3 Nether Sculk$(): Soul/Sculk+Lantern ($(2)x2.6$())$(li)Bare x0.5 · Wonder (Catalyst/Egg) -> $(6)x5.0$()"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "advancement": "aewcys_alchemy:herbs/dragonblood_ageless_ginseng",
+      "name": "Nether-Sculk Sanctum (x2.6+)",
+      "show_visualize_button": true,
+      "multiblock": {
+        "symmetrical": true,
+        "mapping": {
+          "S": "minecraft:farmland[moisture=7]",
+          "K": "minecraft:sculk",
+          "O": "minecraft:crying_obsidian",
+          "L": "minecraft:soul_lantern",
+          "0": "aewcys_alchemy:dragonblood_ageless_ginseng[age=4]"
+        },
+        "pattern": [
+          [
+            "L  ",
+            " 0 ",
+            "  L"
+          ],
+          [
+            "OKO",
+            "KSK",
+            "OKO"
+          ]
+        ]
+      },
+      "text": "3x3 Soul Soil/Sculk/Crying Obs + Lantern (4 herbs)"
+    }
+  ]
+}

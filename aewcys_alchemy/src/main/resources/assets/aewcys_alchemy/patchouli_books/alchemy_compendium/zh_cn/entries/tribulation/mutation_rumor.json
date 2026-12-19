@@ -1,0 +1,12 @@
+{
+  "name": "异变丹",
+  "icon": "minecraft:echo_shard",
+  "category": "aewcys_alchemy:tribulation",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "双火炼制五品丹时，在辅料位加入带深渊共鸣气息的罕见材料，可凝出异变丹。$(br2)$(l)限制$()：$(li)每锅最多出 1 颗异变丹$(li)同炉触发后进入冷却（HUD 显示倒计时）"
+    }
+  ]
+}

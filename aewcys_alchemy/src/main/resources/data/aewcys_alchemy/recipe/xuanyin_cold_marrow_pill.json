@@ -1,0 +1,41 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 4,
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:xuanyin_icemarrow_grass"
+    },
+    {
+      "item": "aewcys_alchemy:nether_moss"
+    },
+    {
+      "item": "aewcys_alchemy:xuan_tide_lotus"
+    }
+  ],
+  "preferred_thermal": "overcooled",
+  "trait_requirements": [
+    {
+      "trait": "arcane",
+      "min_potency": 360.0
+    },
+    {
+      "trait": "spirit",
+      "min_potency": 270.0
+    },
+    {
+      "trait": "serenity",
+      "min_potency": 180.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:xuanyin_cold_marrow_pill",
+    "count": 1
+  },
+  "brew_ticks": 210,
+  "flame": "soul",
+  "aura_color": 1862880,
+  "tribulation_strikes": 3,
+  "tribulation_damage": 11.0,
+  "tribulation_armor_wear": 18,
+  "element": "water"
+}

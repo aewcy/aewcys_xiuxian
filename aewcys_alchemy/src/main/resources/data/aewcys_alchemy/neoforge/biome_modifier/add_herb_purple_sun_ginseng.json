@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#aewcys_alchemy:herb_habitat/purple_sun_ginseng",
+  "features": "aewcys_alchemy:herb_purple_sun_ginseng",
+  "step": "vegetal_decoration"
+}

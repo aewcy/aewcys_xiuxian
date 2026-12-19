@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#aewcys_alchemy:herb_habitat/bloodjade_coral_zhi",
+  "features": "aewcys_alchemy:herb_bloodjade_coral_zhi",
+  "step": "vegetal_decoration"
+}

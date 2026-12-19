@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#aewcys_alchemy:herb_habitat/tinder_blossom",
+  "features": "aewcys_alchemy:herb_tinder_blossom",
+  "step": "underground_decoration"
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Batch & Grades",
+  "icon": "aewcys_alchemy:vitality_pill",
+  "category": "aewcys_alchemy:mastery",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Main slots accept $(2)42 Spirit Herbs$() (min types: $(6)2 for T1-2 / 3 for T3-4 / 4 for T5-6 / 5 for T7$()); >=4x unmatched potency chars. Generating/Primordial grants $(2)+3$() purity.$(br2)Batch up to 64; plaques pull $(2)1.0x Mature$() herbs first."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Ranks & Quality",
+      "text": "7 ranks ($(7)Mortal..Immortal$()); same grade stacks to 64:$(li)$(5)3-Vein Dao (Init/Perf/Apex)$(): 3.2-4.2x, +2 amp$(li)$(6)2-Vein$(): 2.4x, +1 amp | $(e)1-Vein$(): 1.9x$(li)$(b)Refined$() 1.55x / $(2)Fine$() 1.25x / $(f)Std$() 1.0x / $(7)Coarse$() 0.75x"
+    }
+  ]
+}

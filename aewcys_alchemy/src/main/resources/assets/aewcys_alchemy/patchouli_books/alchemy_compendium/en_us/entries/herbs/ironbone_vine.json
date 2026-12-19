@@ -1,0 +1,56 @@
+{
+  "name": "Ironbone Vine",
+  "icon": "aewcys_alchemy:ironbone_vine",
+  "category": "aewcys_alchemy:herbs",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aewcys_alchemy:ironbone_vine",
+      "text": "$(l)Tier$(): 1$(br2)$(l)Where$(): Mountains, Hills & Stony Shores; Portal/Mineshaft chests$(br2)$(o)Obtain this herb to unlock medicinal traits & 3x3 array.$()"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/ironbone_vine",
+      "title": "Medicinal Traits",
+      "text": "$(l)Tier$(): 1$(br)$(l)Traits$(): Primary $(6)Fortify$() · Aux $(c)Vitality$()$(br)$(l)Thermal$(): $(6)Hot$()$(br)$(l)Potency$(): Mild$(br)$(l)Aux Role$(): Warm purity boost & modest tribulation guard"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/ironbone_vine",
+      "title": "Cultivation",
+      "text": "$(l)Grow$(): Farmland | Hand/Spade | Base $(6)50m$()$(br2)$(l)3x3 Earth Vein$(): Mycelium/Moss+Ore ($(2)x2.5$())$(li)Bare x0.5 · Wonder (Light<=4) -> $(6)x5.0$()"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "advancement": "aewcys_alchemy:herbs/ironbone_vine",
+      "name": "Earth-Mycelium Vein (x2.5+)",
+      "show_visualize_button": true,
+      "multiblock": {
+        "symmetrical": false,
+        "mapping": {
+          "F": "minecraft:farmland[moisture=7]",
+          "M": "minecraft:mycelium",
+          "P": "minecraft:podzol",
+          "I": "minecraft:iron_block",
+          "R": "minecraft:redstone_ore",
+          "D": "minecraft:dripstone_block",
+          "0": "aewcys_alchemy:ironbone_vine[age=4]"
+        },
+        "pattern": [
+          [
+            "   ",
+            "R0D",
+            "   "
+          ],
+          [
+            "MPM",
+            "IFI",
+            "MPM"
+          ]
+        ]
+      },
+      "text": "3x3 Mycelium/Podzol + Ore/Dripstone (6 herbs)"
+    }
+  ]
+}

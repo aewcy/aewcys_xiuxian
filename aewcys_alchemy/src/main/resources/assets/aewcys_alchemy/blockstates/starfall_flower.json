@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "age=0,blooming=false": {
+      "model": "aewcys_alchemy:block/starfall_flower_stage0"
+    },
+    "age=0,blooming=true": {
+      "model": "aewcys_alchemy:block/starfall_flower_stage0"
+    },
+    "age=1,blooming=false": {
+      "model": "aewcys_alchemy:block/starfall_flower_stage1"
+    },
+    "age=1,blooming=true": {
+      "model": "aewcys_alchemy:block/starfall_flower_stage1"
+    },
+    "age=2,blooming=false": {
+      "model": "aewcys_alchemy:block/starfall_flower_stage1"
+    },
+    "age=2,blooming=true": {
+      "model": "aewcys_alchemy:block/starfall_flower_stage1"
+    },
+    "age=3,blooming=false": {
+      "model": "aewcys_alchemy:block/starfall_flower_stage1"
+    },
+    "age=3,blooming=true": {
+      "model": "aewcys_alchemy:block/starfall_flower_stage1"
+    },
+    "age=4,blooming=false": {
+      "model": "aewcys_alchemy:block/starfall_flower_stage2"
+    },
+    "age=4,blooming=true": {
+      "model": "aewcys_alchemy:block/starfall_flower_stage2"
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "name": "Xuan Tide Lotus",
+  "icon": "aewcys_alchemy:xuan_tide_lotus",
+  "category": "aewcys_alchemy:herbs",
+  "sortnum": 13,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aewcys_alchemy:xuan_tide_lotus",
+      "text": "$(l)Tier$(): 3$(br2)$(l)Where$(): Frozen Rivers/Oceans & Snowy water; Shipwreck/Ruin chests$(br2)$(o)Obtain this herb to unlock medicinal traits & 3x3 array.$()"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/xuan_tide_lotus",
+      "title": "Medicinal Traits",
+      "text": "$(l)Tier$(): 3$(br)$(l)Traits$(): Primary $(b)Spirit$() · Aux $(7)Purify$()$(br)$(l)Thermal$(): $(9)Frigid$()$(br)$(l)Potency$(): Abundant$(br)$(l)Aux Role$(): Strong cold purity boost & high guard"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/xuan_tide_lotus",
+      "title": "Cultivation",
+      "text": "$(l)Grow$(): Water | Jade Spade | Base $(6)1.5h$()$(br2)$(l)3x3 Cold Jade$(): Ice/Blue Ice ($(2)x1.4-2.8$())$(li)Bare x0.5 · Wonder (Dark/Cold) -> $(6)x5.0$()"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "advancement": "aewcys_alchemy:herbs/xuan_tide_lotus",
+      "name": "Cold-Jade Pond (x2.8+)",
+      "show_visualize_button": true,
+      "multiblock": {
+        "symmetrical": true,
+        "mapping": {
+          "W": "minecraft:water[level=0]",
+          "B": "minecraft:blue_ice",
+          "P": "minecraft:packed_ice",
+          "0": "aewcys_alchemy:xuan_tide_lotus[age=4]"
+        },
+        "pattern": [
+          [
+            "   ",
+            " 0 ",
+            "   "
+          ],
+          [
+            "PBP",
+            "BWB",
+            "PBP"
+          ]
+        ]
+      },
+      "text": "3x3 Water + Packed/Blue Ice (7 cold herbs)"
+    }
+  ]
+}

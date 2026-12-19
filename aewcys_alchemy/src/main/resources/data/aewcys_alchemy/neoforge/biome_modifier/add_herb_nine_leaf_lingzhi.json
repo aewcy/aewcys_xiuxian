@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#aewcys_alchemy:herb_habitat/nine_leaf_lingzhi",
+  "features": "aewcys_alchemy:herb_nine_leaf_lingzhi",
+  "step": "vegetal_decoration"
+}

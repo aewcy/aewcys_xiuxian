@@ -1,0 +1,44 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 6,
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:dragonblood_ageless_ginseng"
+    },
+    {
+      "item": "aewcys_alchemy:solar_truefire_zhi"
+    },
+    {
+      "item": "aewcys_alchemy:jiuyou_profound_ice_lotus"
+    },
+    {
+      "item": "aewcys_alchemy:nine_leaf_lingzhi"
+    }
+  ],
+  "preferred_thermal": "balanced",
+  "trait_requirements": [
+    {
+      "trait": "longevity",
+      "min_potency": 7200.0
+    },
+    {
+      "trait": "vitality",
+      "min_potency": 2880.0
+    },
+    {
+      "trait": "spirit",
+      "min_potency": 5760.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:dragonblood_longevity_pill",
+    "count": 1
+  },
+  "brew_ticks": 290,
+  "flame": "dual",
+  "aura_color": 12982320,
+  "tribulation_strikes": 6,
+  "tribulation_damage": 18.0,
+  "tribulation_armor_wear": 26,
+  "element": "earth"
+}

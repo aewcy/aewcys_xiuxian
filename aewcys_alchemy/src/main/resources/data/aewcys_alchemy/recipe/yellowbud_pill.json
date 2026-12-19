@@ -1,0 +1,37 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 2,
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:yellowbud_ginseng"
+    },
+    {
+      "item": "aewcys_alchemy:qingling_sprout"
+    },
+    {
+      "item": "aewcys_alchemy:dewdrop_herb"
+    }
+  ],
+  "preferred_thermal": "balanced",
+  "trait_requirements": [
+    {
+      "trait": "cultivation",
+      "min_potency": 30.0
+    },
+    {
+      "trait": "vitality",
+      "min_potency": 10.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:yellowbud_pill",
+    "count": 1
+  },
+  "brew_ticks": 150,
+  "flame": "any",
+  "aura_color": 15778374,
+  "tribulation_strikes": 0,
+  "tribulation_damage": 0.0,
+  "tribulation_armor_wear": 0,
+  "element": "earth"
+}

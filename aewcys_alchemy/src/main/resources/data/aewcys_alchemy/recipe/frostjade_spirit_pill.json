@@ -1,0 +1,34 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 2,
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:frostjade_orchid"
+    },
+    {
+      "item": "aewcys_alchemy:clearheart_bamboo_shoot"
+    }
+  ],
+  "preferred_thermal": "overcooled",
+  "trait_requirements": [
+    {
+      "trait": "spirit",
+      "min_potency": 30.0
+    },
+    {
+      "trait": "purify",
+      "min_potency": 15.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:frostjade_spirit_pill",
+    "count": 1
+  },
+  "brew_ticks": 160,
+  "flame": "soul",
+  "aura_color": 7526143,
+  "tribulation_strikes": 0,
+  "tribulation_damage": 0.0,
+  "tribulation_armor_wear": 0,
+  "element": "water"
+}

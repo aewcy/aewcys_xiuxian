@@ -1,0 +1,16 @@
+{
+  "type": "aewcys_alchemy:spirit_herb_cluster",
+  "config": {
+    "herb": "aewcys_alchemy:clearheart_bamboo_shoot",
+    "cluster_chance": 0.022,
+    "min_count": 2,
+    "max_count": 7,
+    "min_y": 56,
+    "max_y": 150,
+    "placement_mode": "surface",
+    "companion_filter": "low_light_shade",
+    "tall_clearance": false,
+    "allow_wild_century": true,
+    "section_filter_before_roll": false
+  }
+}

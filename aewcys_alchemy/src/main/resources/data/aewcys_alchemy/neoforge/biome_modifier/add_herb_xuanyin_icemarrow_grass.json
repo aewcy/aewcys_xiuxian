@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#aewcys_alchemy:herb_habitat/xuanyin_icemarrow_grass",
+  "features": "aewcys_alchemy:herb_xuanyin_icemarrow_grass",
+  "step": "underground_decoration"
+}

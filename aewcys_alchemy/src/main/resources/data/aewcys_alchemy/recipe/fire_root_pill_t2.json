@@ -1,0 +1,35 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 2,
+  "brew_ticks": 150,
+  "flame": "any",
+  "aura_color": 15620654,
+  "tribulation_strikes": 0,
+  "tribulation_damage": 0.0,
+  "tribulation_armor_wear": 0,
+  "preferred_thermal": "overheated",
+  "element": "fire",
+  "required_element": "fire",
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:tinder_blossom"
+    },
+    {
+      "item": "aewcys_alchemy:clearheart_bamboo_shoot"
+    }
+  ],
+  "trait_requirements": [
+    {
+      "trait": "arcane",
+      "min_potency": 30.0
+    },
+    {
+      "trait": "serenity",
+      "min_potency": 30.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:fire_root_pill_t2",
+    "count": 1
+  }
+}

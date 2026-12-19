@@ -1,0 +1,41 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 4,
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:thundervein_vine"
+    },
+    {
+      "item": "aewcys_alchemy:bloodjade_coral_zhi"
+    },
+    {
+      "item": "aewcys_alchemy:dragonbeard_bloodvine"
+    }
+  ],
+  "preferred_thermal": "overheated",
+  "trait_requirements": [
+    {
+      "trait": "swift",
+      "min_potency": 360.0
+    },
+    {
+      "trait": "sharp",
+      "min_potency": 180.0
+    },
+    {
+      "trait": "vitality",
+      "min_potency": 450.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:thundervein_breaker_pill",
+    "count": 1
+  },
+  "brew_ticks": 190,
+  "flame": "ordinary",
+  "aura_color": 9718002,
+  "tribulation_strikes": 3,
+  "tribulation_damage": 10.0,
+  "tribulation_armor_wear": 18,
+  "element": "metal"
+}

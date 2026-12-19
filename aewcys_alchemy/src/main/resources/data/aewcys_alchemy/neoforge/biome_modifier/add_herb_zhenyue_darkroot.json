@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#aewcys_alchemy:herb_habitat/zhenyue_darkroot",
+  "features": "aewcys_alchemy:herb_zhenyue_darkroot",
+  "step": "underground_decoration"
+}

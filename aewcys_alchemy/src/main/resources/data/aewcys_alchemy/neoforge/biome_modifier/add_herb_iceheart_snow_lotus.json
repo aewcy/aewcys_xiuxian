@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#aewcys_alchemy:herb_habitat/iceheart_snow_lotus",
+  "features": "aewcys_alchemy:herb_iceheart_snow_lotus",
+  "step": "vegetal_decoration"
+}

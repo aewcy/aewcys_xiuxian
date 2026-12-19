@@ -1,0 +1,17 @@
+{
+  "name": "Alchemy Cauldron",
+  "icon": "aewcys_alchemy:alchemy_furnace",
+  "category": "aewcys_alchemy:basics",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "The $(6)Bagua Cauldron$() takes a $(2)3x3x3$() space and has no GUI — interact directly in-world.$(br2)Use the front window to load herbs and the top signboard to mount plaques."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "aewcys_alchemy:alchemy_furnace",
+      "text": "Mine with a $(b)Diamond or Netherite Pickaxe$().$(br2)Press $(6)H$() to toggle the top status HUD."
+    }
+  ]
+}

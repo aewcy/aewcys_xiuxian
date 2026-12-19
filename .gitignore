@@ -24,3 +24,6 @@ repo/
 libs/*.jar
 *.log
 *.zip
+__pycache__/
+*.pyc
+*.pyo

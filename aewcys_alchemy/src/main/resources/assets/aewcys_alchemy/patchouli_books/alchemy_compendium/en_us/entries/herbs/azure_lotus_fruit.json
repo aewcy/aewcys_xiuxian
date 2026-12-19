@@ -1,0 +1,54 @@
+{
+  "name": "Azure Lotus Dao Fruit",
+  "icon": "aewcys_alchemy:azure_lotus_fruit",
+  "category": "aewcys_alchemy:herbs",
+  "sortnum": 22,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aewcys_alchemy:azure_lotus_fruit",
+      "text": "$(l)Tier$(): Tier 4 (Supreme)$(br2)$(l)Where$(): Lush Caves near Moss & Glow Berries; Mineshaft/Mansion chests$(br2)$(o)Obtain this herb to unlock medicinal traits & 3x3 array.$()"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/azure_lotus_fruit",
+      "title": "Medicinal Traits",
+      "text": "$(l)Tier$(): Tier 4 (Supreme)$(br)$(l)Traits$(): Primary $(e)Cultivation$() / Aux $(5)Breakthrough$()$(br)$(l)Thermal$(): $(a)Warm$()$(br)$(l)Potency$(): Rich$(br)$(l)Aux Role$(): Neutral purity boost, guard & bonus yield"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/azure_lotus_fruit",
+      "title": "Cultivation",
+      "text": "$(l)Grow$(): Farmland | Jade Spade | Base $(6)1.5h$()$(br2)$(l)3x3 Spring Mist$(): Water+Moss/Prismarine ($(2)x2.5$())$(li)Bare x0.5 · Wonder (Conduit/Shade) -> $(6)x5.0$()"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "advancement": "aewcys_alchemy:herbs/azure_lotus_fruit",
+      "name": "Spring-Mist Oasis (x2.5+)",
+      "show_visualize_button": true,
+      "multiblock": {
+        "symmetrical": true,
+        "mapping": {
+          "F": "minecraft:farmland[moisture=7]",
+          "W": "minecraft:water[level=0]",
+          "M": "minecraft:moss_block",
+          "P": "minecraft:prismarine",
+          "0": "aewcys_alchemy:azure_lotus_fruit[age=4]"
+        },
+        "pattern": [
+          [
+            "   ",
+            " 0 ",
+            "   "
+          ],
+          [
+            "MWM",
+            "PFP",
+            "MWM"
+          ]
+        ]
+      },
+      "text": "3x3 Water + Moss & Prismarine (5 herbs)"
+    }
+  ]
+}

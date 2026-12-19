@@ -1,0 +1,34 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 1,
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:qingling_sprout"
+    },
+    {
+      "item": "aewcys_alchemy:ironbone_vine"
+    }
+  ],
+  "preferred_thermal": "balanced",
+  "trait_requirements": [
+    {
+      "trait": "cultivation",
+      "min_potency": 10.0
+    },
+    {
+      "trait": "fortify",
+      "min_potency": 10.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:meridian_opening_pill",
+    "count": 1
+  },
+  "brew_ticks": 150,
+  "flame": "any",
+  "aura_color": 8308912,
+  "tribulation_strikes": 0,
+  "tribulation_damage": 0.0,
+  "tribulation_armor_wear": 0,
+  "element": "earth"
+}

@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#aewcys_alchemy:herb_habitat/clearheart_bamboo_shoot",
+  "features": "aewcys_alchemy:herb_clearheart_bamboo_shoot",
+  "step": "vegetal_decoration"
+}

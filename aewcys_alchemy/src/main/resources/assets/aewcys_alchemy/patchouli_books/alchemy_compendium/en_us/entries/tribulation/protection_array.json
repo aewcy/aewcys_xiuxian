@@ -1,0 +1,31 @@
+{
+  "name": "Lightning-Warding Array",
+  "icon": "minecraft:lightning_rod",
+  "category": "aewcys_alchemy:tribulation",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Strikes deal distance-decaying damage within 5 blocks and wear cauldron integrity.$(br2)$(l)Protection$()$(li)$(6)Lightning Rods$(): up to 4 within 5 blocks (up to 85% wear reduction)$(li)$(6)Heavy Canopy$(): Obsidian/Copper/Iron/Netherite 3-5 blocks above (+10%)$(li)$(6)Auxiliaries$(): Copper, Gold, Blue Ice, etc."
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "Corner Lightning-Rod Array",
+      "multiblock": {
+        "mapping": {
+          "0": "aewcys_alchemy:alchemy_furnace[facing=north,part=0,sealed=false,lit=false]",
+          "R": "minecraft:lightning_rod",
+          "S": "minecraft:polished_deepslate"
+        },
+        "pattern": [
+          ["R   R", "     ", "     ", "     ", "R   R"],
+          ["     ", "     ", "     ", "     ", "     "],
+          ["     ", "     ", "  0  ", "     ", "     "],
+          ["     ", "     ", "     ", "     ", "     "],
+          ["SSSSS", "SSSSS", "SSSSS", "SSSSS", "SSSSS"]
+        ]
+      },
+      "text": "4 corner Lightning Rods reach maximum rod shielding."
+    }
+  ]
+}

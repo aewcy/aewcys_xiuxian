@@ -1,0 +1,37 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 2,
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:frostjade_orchid"
+    },
+    {
+      "item": "aewcys_alchemy:gale_grass"
+    },
+    {
+      "item": "aewcys_alchemy:ironbone_vine"
+    }
+  ],
+  "preferred_thermal": "cool",
+  "trait_requirements": [
+    {
+      "trait": "swift",
+      "min_potency": 15.0
+    },
+    {
+      "trait": "fortify",
+      "min_potency": 10.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:iceheart_wind_pill",
+    "count": 1
+  },
+  "brew_ticks": 155,
+  "flame": "soul",
+  "aura_color": 8187888,
+  "tribulation_strikes": 0,
+  "tribulation_damage": 0.0,
+  "tribulation_armor_wear": 0,
+  "element": "water"
+}

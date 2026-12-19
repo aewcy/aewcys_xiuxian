@@ -1,0 +1,6 @@
+{
+  "parent": "aewcys_alchemy:block/herb_cross_2b",
+  "textures": {
+    "cross": "aewcys_alchemy:block/thundervein_vine_stage2"
+  }
+}

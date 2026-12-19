@@ -1,0 +1,41 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 4,
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:bloodjade_coral_zhi"
+    },
+    {
+      "item": "aewcys_alchemy:vajra_bodhi_leaf"
+    },
+    {
+      "item": "aewcys_alchemy:darkscale_fern"
+    }
+  ],
+  "preferred_thermal": "warm",
+  "trait_requirements": [
+    {
+      "trait": "vitality",
+      "min_potency": 360.0
+    },
+    {
+      "trait": "fortify",
+      "min_potency": 270.0
+    },
+    {
+      "trait": "longevity",
+      "min_potency": 180.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:bloodjade_bone_pill",
+    "count": 1
+  },
+  "brew_ticks": 210,
+  "flame": "ordinary",
+  "aura_color": 14692430,
+  "tribulation_strikes": 3,
+  "tribulation_damage": 10.0,
+  "tribulation_armor_wear": 18,
+  "element": "fire"
+}

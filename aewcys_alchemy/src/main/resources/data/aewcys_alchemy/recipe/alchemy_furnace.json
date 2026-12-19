@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "B B",
+    "BGB",
+    "IBI"
+  ],
+  "key": {
+    "B": { "item": "minecraft:bricks" },
+    "G": { "item": "minecraft:glass_pane" },
+    "I": { "item": "minecraft:iron_ingot" }
+  },
+  "result": {
+    "id": "aewcys_alchemy:alchemy_furnace",
+    "count": 1
+  }
+}

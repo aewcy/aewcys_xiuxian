@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#aewcys_alchemy:herb_habitat/darkscale_fern",
+  "features": "aewcys_alchemy:herb_darkscale_fern",
+  "step": "underground_decoration"
+}

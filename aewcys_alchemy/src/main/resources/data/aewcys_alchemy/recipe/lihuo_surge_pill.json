@@ -1,0 +1,34 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 2,
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:tinder_blossom"
+    },
+    {
+      "item": "aewcys_alchemy:crimson_beard_herb"
+    }
+  ],
+  "preferred_thermal": "overheated",
+  "trait_requirements": [
+    {
+      "trait": "arcane",
+      "min_potency": 30.0
+    },
+    {
+      "trait": "sharp",
+      "min_potency": 15.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:lihuo_surge_pill",
+    "count": 1
+  },
+  "brew_ticks": 150,
+  "flame": "ordinary",
+  "aura_color": 16734756,
+  "tribulation_strikes": 0,
+  "tribulation_damage": 0.0,
+  "tribulation_armor_wear": 0,
+  "element": "fire"
+}

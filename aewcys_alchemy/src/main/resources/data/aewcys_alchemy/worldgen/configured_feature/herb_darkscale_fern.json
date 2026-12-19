@@ -1,0 +1,16 @@
+{
+  "type": "aewcys_alchemy:spirit_herb_cluster",
+  "config": {
+    "herb": "aewcys_alchemy:darkscale_fern",
+    "cluster_chance": 0.045,
+    "min_count": 2,
+    "max_count": 4,
+    "min_y": -58,
+    "max_y": 16,
+    "placement_mode": "cave_floor",
+    "companion_filter": "near_lapis_or_obsidian",
+    "tall_clearance": true,
+    "allow_wild_century": true,
+    "section_filter_before_roll": true
+  }
+}

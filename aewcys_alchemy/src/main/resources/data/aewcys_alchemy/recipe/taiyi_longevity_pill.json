@@ -1,0 +1,51 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 7,
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:undying_phoenix_plume"
+    },
+    {
+      "item": "aewcys_alchemy:taiyi_immortal_flower"
+    },
+    {
+      "item": "aewcys_alchemy:xuanming_primordial_ice_soul"
+    },
+    {
+      "item": "aewcys_alchemy:dragonblood_ageless_ginseng"
+    },
+    {
+      "item": "aewcys_alchemy:great_dao_bodhi_heart"
+    }
+  ],
+  "preferred_thermal": "cool",
+  "trait_requirements": [
+    {
+      "trait": "longevity",
+      "min_potency": 28800.0
+    },
+    {
+      "trait": "marrow",
+      "min_potency": 23040.0
+    },
+    {
+      "trait": "insight",
+      "min_potency": 17280.0
+    },
+    {
+      "trait": "serenity",
+      "min_potency": 23040.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:taiyi_longevity_pill",
+    "count": 1
+  },
+  "brew_ticks": 340,
+  "flame": "dual",
+  "aura_color": 16764508,
+  "tribulation_strikes": 9,
+  "tribulation_damage": 21.0,
+  "tribulation_armor_wear": 31,
+  "element": "wood"
+}

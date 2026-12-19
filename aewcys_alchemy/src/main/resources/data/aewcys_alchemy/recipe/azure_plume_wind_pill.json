@@ -1,0 +1,37 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 3,
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:azure_plume_grass"
+    },
+    {
+      "item": "aewcys_alchemy:tinder_blossom"
+    },
+    {
+      "item": "aewcys_alchemy:gale_grass"
+    }
+  ],
+  "preferred_thermal": "warm",
+  "trait_requirements": [
+    {
+      "trait": "swift",
+      "min_potency": 90.0
+    },
+    {
+      "trait": "arcane",
+      "min_potency": 67.5
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:azure_plume_wind_pill",
+    "count": 1
+  },
+  "brew_ticks": 175,
+  "flame": "ordinary",
+  "aura_color": 3530700,
+  "tribulation_strikes": 2,
+  "tribulation_damage": 6.0,
+  "tribulation_armor_wear": 12,
+  "element": "wood"
+}

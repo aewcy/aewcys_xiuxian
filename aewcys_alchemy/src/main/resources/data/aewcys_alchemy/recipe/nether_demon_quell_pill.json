@@ -1,0 +1,45 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 4,
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:nether_moss"
+    },
+    {
+      "item": "aewcys_alchemy:vajra_bodhi_leaf"
+    },
+    {
+      "item": "aewcys_alchemy:iceheart_snow_lotus"
+    }
+  ],
+  "preferred_thermal": "overcooled",
+  "trait_requirements": [
+    {
+      "trait": "breakthrough",
+      "min_potency": 360.0
+    },
+    {
+      "trait": "serenity",
+      "min_potency": 180.0
+    },
+    {
+      "trait": "fortify",
+      "min_potency": 180.0
+    },
+    {
+      "trait": "purify",
+      "min_potency": 90.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:nether_demon_quell_pill",
+    "count": 1
+  },
+  "brew_ticks": 200,
+  "flame": "soul",
+  "aura_color": 2779304,
+  "tribulation_strikes": 3,
+  "tribulation_damage": 10.0,
+  "tribulation_armor_wear": 18,
+  "element": "earth"
+}

@@ -1,0 +1,41 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 3,
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:dragonbeard_bloodvine"
+    },
+    {
+      "item": "aewcys_alchemy:tinder_blossom"
+    },
+    {
+      "item": "aewcys_alchemy:darkscale_fern"
+    }
+  ],
+  "preferred_thermal": "overheated",
+  "trait_requirements": [
+    {
+      "trait": "vitality",
+      "min_potency": 135.0
+    },
+    {
+      "trait": "sharp",
+      "min_potency": 45.0
+    },
+    {
+      "trait": "arcane",
+      "min_potency": 22.5
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:dragonblood_restore_pill",
+    "count": 1
+  },
+  "brew_ticks": 180,
+  "flame": "ordinary",
+  "aura_color": 14623288,
+  "tribulation_strikes": 2,
+  "tribulation_damage": 6.0,
+  "tribulation_armor_wear": 12,
+  "element": "fire"
+}

@@ -1,0 +1,44 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 6,
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:taixu_starmarrow_vine"
+    },
+    {
+      "item": "aewcys_alchemy:jiuyou_profound_ice_lotus"
+    },
+    {
+      "item": "aewcys_alchemy:great_dao_bodhi_heart"
+    },
+    {
+      "item": "aewcys_alchemy:starfall_flower"
+    }
+  ],
+  "preferred_thermal": "overcooled",
+  "trait_requirements": [
+    {
+      "trait": "marrow",
+      "min_potency": 5760.0
+    },
+    {
+      "trait": "insight",
+      "min_potency": 7200.0
+    },
+    {
+      "trait": "purify",
+      "min_potency": 2880.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:taixu_spirit_wash_pill",
+    "count": 1
+  },
+  "brew_ticks": 300,
+  "flame": "dual",
+  "aura_color": 3424424,
+  "tribulation_strikes": 7,
+  "tribulation_damage": 19.0,
+  "tribulation_armor_wear": 28,
+  "element": "metal"
+}

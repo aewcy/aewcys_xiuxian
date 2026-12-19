@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#aewcys_alchemy:herb_habitat/gale_grass",
+  "features": "aewcys_alchemy:herb_gale_grass",
+  "step": "vegetal_decoration"
+}

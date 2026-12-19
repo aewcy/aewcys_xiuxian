@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "aewcys_alchemy:item/solar_truefire_zhi_century"
+  }
+}

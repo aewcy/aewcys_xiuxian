@@ -1,0 +1,31 @@
+{
+  "name": "避雷护阵",
+  "icon": "minecraft:lightning_rod",
+  "category": "aewcys_alchemy:tribulation",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "劫雷中心 5 格内有衰减伤害，并消耗炉体耐久。$(br2)$(l)防护方式$()$(li)$(6)避雷针$()：5 格内最多 4 根，最高减免 85% 炉损$(li)$(6)重质顶盖$()：炉顶上方 3~5 格铺黑曜石/铜/铁/下界合金块，再减 10%$(li)$(6)辅料$()：铜锭、金锭、蓝冰等可额外减伤"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "四角避雷护阵",
+      "multiblock": {
+        "mapping": {
+          "0": "aewcys_alchemy:alchemy_furnace[facing=north,part=0,sealed=false,lit=false]",
+          "R": "minecraft:lightning_rod",
+          "S": "minecraft:polished_deepslate"
+        },
+        "pattern": [
+          ["R   R", "     ", "     ", "     ", "R   R"],
+          ["     ", "     ", "     ", "     ", "     "],
+          ["     ", "     ", "  0  ", "     ", "     "],
+          ["     ", "     ", "     ", "     ", "     "],
+          ["SSSSS", "SSSSS", "SSSSS", "SSSSS", "SSSSS"]
+        ]
+      },
+      "text": "四角架设 4 根避雷针即可拿满避雷针减伤。"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "name": "九幽玄冰莲",
+  "icon": "aewcys_alchemy:jiuyou_profound_ice_lotus",
+  "category": "aewcys_alchemy:herbs",
+  "sortnum": 32,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aewcys_alchemy:jiuyou_profound_ice_lotus",
+      "text": "$(l)品阶$()：六品（天品）$(br2)$(l)获取$()：$(c)仅宝箱$()（远古城市 / 远古冰窖箱）$(br2)$(o)获得此灵草后，解锁药性详情与百年共阵。$()"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/jiuyou_profound_ice_lotus",
+      "title": "药性详情",
+      "text": "$(l)品阶$()：六品（天品）$(br)$(l)药性$()：主 $(b)聚元$() · 辅 $(a)涤秽$()$(br)$(l)寒热$()：$(9)寒$()$(br)$(l)药力$()：浩瀚$(br)$(l)辅料倾向$()：九幽玄冰、天品极寒顶阶提纯护劫"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/jiuyou_profound_ice_lotus",
+      "title": "百年培育",
+      "text": "$(l)栽采$()：静水面｜玉药铲｜百年基准 $(6)3.2h$()$(br2)$(l)共阵·玄冰寒玉$()：3×3 冰/浮冰/蓝冰（$(2)×1.4~2.8$()）$(li)保底 ×0.5 · 燃炉 +0.5~1.0×$(li)奇观：暗室≤7/冷域/玄冰鼎 → $(6)×5.0$()"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "advancement": "aewcys_alchemy:herbs/jiuyou_profound_ice_lotus",
+      "name": "玄冰寒玉阵（水生）· ×2.8+",
+      "show_visualize_button": true,
+      "multiblock": {
+        "symmetrical": true,
+        "mapping": {
+          "W": "minecraft:water[level=0]",
+          "B": "minecraft:blue_ice",
+          "P": "minecraft:packed_ice",
+          "0": "aewcys_alchemy:jiuyou_profound_ice_lotus[age=4]"
+        },
+        "pattern": [
+          [
+            "   ",
+            " 0 ",
+            "   "
+          ],
+          [
+            "PBP",
+            "BWB",
+            "PBP"
+          ]
+        ]
+      },
+      "text": "3×3 静水围浮冰/蓝冰（7 株寒草共用）"
+    }
+  ]
+}

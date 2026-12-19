@@ -1,0 +1,55 @@
+{
+  "name": "星陨花",
+  "icon": "aewcys_alchemy:starfall_flower",
+  "category": "aewcys_alchemy:herbs",
+  "sortnum": 26,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aewcys_alchemy:starfall_flower",
+      "text": "$(l)品阶$()：五品$(br2)$(l)分布$()：末地外岛 / 主世界峰巅 Y≥150；末地城箱$(br2)$(o)获得此灵草后，解锁药性详情与百年共阵。$()"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/starfall_flower",
+      "title": "药性详情",
+      "text": "$(l)品阶$()：五品$(br)$(l)药性$()：主 $(9)开窍$() · 辅 $(d)洗髓$()$(br)$(l)寒热$()：$(b)冷$()$(br)$(l)药力$()：浩瀚$(br)$(l)辅料倾向$()：星辉凝纯、强效护劫"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/starfall_flower",
+      "title": "百年培育",
+      "text": "$(l)栽采$()：耕地｜玉药铲｜百年基准 $(6)2.2h$()（主世界白日合拢）$(br2)$(l)共阵·星辰问道$()：3×3 书架/紫珀+附魔台/末地烛（$(2)×2.5$()）$(li)保底 ×0.5 · 燃炉 +0.5~1.0×$(li)奇观：末地/夜高空/信标 → $(6)×5.0$()"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "advancement": "aewcys_alchemy:herbs/starfall_flower",
+      "name": "星辰问道坛 · ×2.5+",
+      "show_visualize_button": true,
+      "multiblock": {
+        "symmetrical": false,
+        "mapping": {
+          "F": "minecraft:farmland[moisture=7]",
+          "B": "minecraft:bookshelf",
+          "P": "minecraft:purpur_block",
+          "E": "minecraft:enchanting_table",
+          "R": "minecraft:end_rod",
+          "0": "aewcys_alchemy:starfall_flower[age=4,blooming=true]"
+        },
+        "pattern": [
+          [
+            "B E",
+            " 0 ",
+            "R B"
+          ],
+          [
+            "BPB",
+            "PFP",
+            "BPB"
+          ]
+        ]
+      },
+      "text": "3×3 书架/紫珀 + 附魔台/末地烛（6 株共用）"
+    }
+  ]
+}

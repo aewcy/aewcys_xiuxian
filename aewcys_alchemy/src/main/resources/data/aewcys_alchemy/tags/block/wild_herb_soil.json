@@ -1,0 +1,31 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:dirt",
+    "#minecraft:sand",
+    "#minecraft:terracotta",
+    "#minecraft:base_stone_overworld",
+    "#minecraft:base_stone_nether",
+    "#minecraft:ice",
+    "#minecraft:nylium",
+    "minecraft:gravel",
+    "minecraft:suspicious_gravel",
+    "minecraft:clay",
+    "minecraft:mud",
+    "minecraft:moss_block",
+    "minecraft:snow_block",
+    "minecraft:powder_snow",
+    "minecraft:dripstone_block",
+    "minecraft:calcite",
+    "minecraft:smooth_basalt",
+    "minecraft:amethyst_block",
+    "minecraft:budding_amethyst",
+    "minecraft:sculk",
+    "minecraft:obsidian",
+    "minecraft:crying_obsidian",
+    "minecraft:soul_sand",
+    "minecraft:soul_soil",
+    "minecraft:magma_block",
+    "minecraft:end_stone"
+  ]
+}

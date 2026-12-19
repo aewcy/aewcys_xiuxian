@@ -1,0 +1,51 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 7,
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:undying_phoenix_plume"
+    },
+    {
+      "item": "aewcys_alchemy:chaos_vajra_marrow"
+    },
+    {
+      "item": "aewcys_alchemy:solar_truefire_zhi"
+    },
+    {
+      "item": "aewcys_alchemy:dragonblood_ageless_ginseng"
+    },
+    {
+      "item": "aewcys_alchemy:tianyuan_daoharmony_flower"
+    }
+  ],
+  "preferred_thermal": "overheated",
+  "trait_requirements": [
+    {
+      "trait": "longevity",
+      "min_potency": 28800.0
+    },
+    {
+      "trait": "vitality",
+      "min_potency": 11520.0
+    },
+    {
+      "trait": "arcane",
+      "min_potency": 5760.0
+    },
+    {
+      "trait": "fortify",
+      "min_potency": 23040.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:nirvana_undying_pill",
+    "count": 1
+  },
+  "brew_ticks": 320,
+  "flame": "dual",
+  "aura_color": 16729130,
+  "tribulation_strikes": 8,
+  "tribulation_damage": 20.0,
+  "tribulation_armor_wear": 30,
+  "element": "fire"
+}

@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#aewcys_alchemy:herb_habitat/taiyin_purifying_lotus",
+  "features": "aewcys_alchemy:herb_taiyin_purifying_lotus",
+  "step": "vegetal_decoration"
+}

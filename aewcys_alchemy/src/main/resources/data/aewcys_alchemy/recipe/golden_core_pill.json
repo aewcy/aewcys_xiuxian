@@ -1,0 +1,48 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 3,
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:purple_sun_ginseng"
+    },
+    {
+      "item": "aewcys_alchemy:darkscale_fern"
+    },
+    {
+      "item": "aewcys_alchemy:stonemarrow_mushroom"
+    },
+    {
+      "item": "aewcys_alchemy:iceheart_snow_lotus"
+    }
+  ],
+  "preferred_thermal": "balanced",
+  "trait_requirements": [
+    {
+      "trait": "cultivation",
+      "min_potency": 90.0
+    },
+    {
+      "trait": "fortify",
+      "min_potency": 90.0
+    },
+    {
+      "trait": "breakthrough",
+      "min_potency": 22.5
+    },
+    {
+      "trait": "serenity",
+      "min_potency": 45.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:golden_core_pill",
+    "count": 1
+  },
+  "brew_ticks": 210,
+  "flame": "dual",
+  "aura_color": 16764976,
+  "tribulation_strikes": 2,
+  "tribulation_damage": 6.0,
+  "tribulation_armor_wear": 12,
+  "element": "metal"
+}

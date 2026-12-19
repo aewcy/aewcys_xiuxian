@@ -1,0 +1,16 @@
+{
+  "type": "aewcys_alchemy:spirit_herb_cluster",
+  "config": {
+    "herb": "aewcys_alchemy:xuan_tide_lotus",
+    "cluster_chance": 0.012,
+    "min_count": 2,
+    "max_count": 5,
+    "min_y": 60,
+    "max_y": 80,
+    "placement_mode": "aquatic_surface",
+    "companion_filter": "near_ice",
+    "tall_clearance": false,
+    "allow_wild_century": true,
+    "section_filter_before_roll": false
+  }
+}

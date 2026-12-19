@@ -1,0 +1,35 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 1,
+  "brew_ticks": 120,
+  "flame": "any",
+  "aura_color": 13145668,
+  "tribulation_strikes": 0,
+  "tribulation_damage": 0.0,
+  "tribulation_armor_wear": 0,
+  "preferred_thermal": "balanced",
+  "element": "earth",
+  "required_element": "earth",
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:nectar_moss"
+    },
+    {
+      "item": "aewcys_alchemy:crimson_beard_herb"
+    }
+  ],
+  "trait_requirements": [
+    {
+      "trait": "purify",
+      "min_potency": 10.0
+    },
+    {
+      "trait": "sharp",
+      "min_potency": 10.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:earth_root_pill_t1",
+    "count": 1
+  }
+}

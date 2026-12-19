@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#aewcys_alchemy:herb_habitat/thundervein_vine",
+  "features": "aewcys_alchemy:herb_thundervein_vine",
+  "step": "vegetal_decoration"
+}

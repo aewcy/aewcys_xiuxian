@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "#c:is_plateau",
+    "#c:is_savanna",
+    "minecraft:windswept_savanna"
+  ]
+}

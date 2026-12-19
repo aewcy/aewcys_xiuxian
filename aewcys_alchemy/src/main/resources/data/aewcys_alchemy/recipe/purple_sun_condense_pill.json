@@ -1,0 +1,37 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 3,
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:purple_sun_ginseng"
+    },
+    {
+      "item": "aewcys_alchemy:yellowbud_ginseng"
+    },
+    {
+      "item": "aewcys_alchemy:xuan_tide_lotus"
+    }
+  ],
+  "preferred_thermal": "balanced",
+  "trait_requirements": [
+    {
+      "trait": "cultivation",
+      "min_potency": 112.5
+    },
+    {
+      "trait": "spirit",
+      "min_potency": 90.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:purple_sun_condense_pill",
+    "count": 1
+  },
+  "brew_ticks": 180,
+  "flame": "any",
+  "aura_color": 13521580,
+  "tribulation_strikes": 2,
+  "tribulation_damage": 6.0,
+  "tribulation_armor_wear": 12,
+  "element": "earth"
+}

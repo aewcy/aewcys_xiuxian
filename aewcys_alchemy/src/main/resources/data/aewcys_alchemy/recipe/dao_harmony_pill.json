@@ -1,0 +1,48 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 6,
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:tianyuan_daoharmony_flower"
+    },
+    {
+      "item": "aewcys_alchemy:great_dao_bodhi_heart"
+    },
+    {
+      "item": "aewcys_alchemy:taixu_starmarrow_vine"
+    },
+    {
+      "item": "aewcys_alchemy:dragonblood_ageless_ginseng"
+    }
+  ],
+  "preferred_thermal": "balanced",
+  "trait_requirements": [
+    {
+      "trait": "breakthrough",
+      "min_potency": 5760.0
+    },
+    {
+      "trait": "cultivation",
+      "min_potency": 2880.0
+    },
+    {
+      "trait": "insight",
+      "min_potency": 5760.0
+    },
+    {
+      "trait": "longevity",
+      "min_potency": 5760.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:dao_harmony_pill",
+    "count": 1
+  },
+  "brew_ticks": 290,
+  "flame": "dual",
+  "aura_color": 8174847,
+  "tribulation_strikes": 7,
+  "tribulation_damage": 19.0,
+  "tribulation_armor_wear": 28,
+  "element": "primordial"
+}

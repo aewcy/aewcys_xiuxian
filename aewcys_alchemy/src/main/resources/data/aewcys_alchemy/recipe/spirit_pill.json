@@ -1,0 +1,41 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 4,
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:xuanyin_icemarrow_grass"
+    },
+    {
+      "item": "aewcys_alchemy:thundervein_vine"
+    },
+    {
+      "item": "aewcys_alchemy:azure_lotus_fruit"
+    }
+  ],
+  "preferred_thermal": "balanced",
+  "trait_requirements": [
+    {
+      "trait": "arcane",
+      "min_potency": 360.0
+    },
+    {
+      "trait": "swift",
+      "min_potency": 360.0
+    },
+    {
+      "trait": "cultivation",
+      "min_potency": 360.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:spirit_pill",
+    "count": 1
+  },
+  "brew_ticks": 200,
+  "flame": "dual",
+  "aura_color": 5636095,
+  "tribulation_strikes": 3,
+  "tribulation_damage": 10.0,
+  "tribulation_armor_wear": 18,
+  "element": "metal"
+}

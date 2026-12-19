@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "#c:is_mountain/peak",
+    "#c:is_mountain/slope",
+    "#c:is_windswept"
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#aewcys_alchemy:herb_habitat/qingling_sprout",
+  "features": "aewcys_alchemy:herb_qingling_sprout",
+  "step": "vegetal_decoration"
+}

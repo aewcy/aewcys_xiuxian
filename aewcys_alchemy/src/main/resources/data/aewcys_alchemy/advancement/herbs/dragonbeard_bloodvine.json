@@ -1,0 +1,14 @@
+{
+  "criteria": {
+    "obtained": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "aewcys_alchemy:dragonbeard_bloodvine"
+          }
+        ]
+      }
+    }
+  }
+}

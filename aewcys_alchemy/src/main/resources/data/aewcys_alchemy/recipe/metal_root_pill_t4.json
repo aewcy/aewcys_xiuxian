@@ -1,0 +1,42 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 4,
+  "brew_ticks": 260,
+  "flame": "dual",
+  "aura_color": 15779912,
+  "tribulation_strikes": 2,
+  "tribulation_damage": 6.0,
+  "tribulation_armor_wear": 10,
+  "preferred_thermal": "balanced",
+  "element": "metal",
+  "required_element": "metal",
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:vajra_bodhi_leaf"
+    },
+    {
+      "item": "aewcys_alchemy:nether_moss"
+    },
+    {
+      "item": "aewcys_alchemy:darkscale_fern"
+    }
+  ],
+  "trait_requirements": [
+    {
+      "trait": "breakthrough",
+      "min_potency": 360.0
+    },
+    {
+      "trait": "insight",
+      "min_potency": 360.0
+    },
+    {
+      "trait": "fortify",
+      "min_potency": 270.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:metal_root_pill_t4",
+    "count": 1
+  }
+}

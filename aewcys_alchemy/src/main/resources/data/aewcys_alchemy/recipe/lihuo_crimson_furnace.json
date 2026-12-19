@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GBG",
+    "PCP",
+    "OMO"
+  ],
+  "key": {
+    "G": { "item": "minecraft:gold_ingot" },
+    "B": { "item": "minecraft:blaze_rod" },
+    "P": { "item": "minecraft:polished_blackstone_bricks" },
+    "C": { "item": "minecraft:glass_pane" },
+    "O": { "item": "minecraft:obsidian" },
+    "M": { "item": "minecraft:magma_block" }
+  },
+  "result": {
+    "id": "aewcys_alchemy:lihuo_crimson_furnace",
+    "count": 1
+  }
+}

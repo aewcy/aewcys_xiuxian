@@ -1,0 +1,13 @@
+{
+  "name": "book.aewcys_alchemy.compendium.name",
+  "subtitle": "book.aewcys_alchemy.compendium.subtitle",
+  "landing_text": "book.aewcys_alchemy.compendium.landing",
+  "creative_tab": "aewcys_alchemy:aewcys_alchemy_tab",
+  "book_texture": "patchouli:textures/gui/book_cyan.png",
+  "model": "patchouli:book_cyan",
+  "filler_texture": "patchouli:textures/gui/page_filler.png",
+  "show_progress": true,
+  "use_resource_pack": true,
+  "i18n": false,
+  "version": 1
+}

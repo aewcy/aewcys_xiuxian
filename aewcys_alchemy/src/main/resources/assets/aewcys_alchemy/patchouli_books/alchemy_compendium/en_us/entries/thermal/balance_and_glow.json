@@ -1,0 +1,17 @@
+{
+  "name": "Thermal Zones & Glow",
+  "icon": "minecraft:blue_ice",
+  "category": "aewcys_alchemy:thermal",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Thermal evaluation activates after melting mains (Yin inward vs Yang outward):$(li)Each slot counts once, ignoring stack size; after melting, $(6)at least 1 non-toxic auxiliary is mandatory$() before sealing$(li)Flame shift: $(6)Ordinary +6$(), $(b)Soul -6$(), $(d)Dual neutral$()$(br2)The top HUD marks exact $(2)★$() alignment or hints the preferred zone."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Five Zones & Fatal Line",
+      "text": "From coldest to hottest:$(li)$(9)Frigid$() · $(b)Cool$() · $(2)Warm$() · $(6)Hot$() · $(c)Blazing$()$(br2)Exact match awards $(2)+12$() purity & unlocks Tribulation veins; 1 band off deducts 15 purity (capped at Refined); 2+ bands off scatters qi into $(c)Charred waste$() and wears the cauldron."
+    }
+  ]
+}

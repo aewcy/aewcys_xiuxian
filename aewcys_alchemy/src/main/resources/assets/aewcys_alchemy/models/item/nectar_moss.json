@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "aewcys_alchemy:item/nectar_moss"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "aewcys_alchemy:maturity": 1.0
+      },
+      "model": "aewcys_alchemy:item/nectar_moss_century"
+    }
+  ]
+}

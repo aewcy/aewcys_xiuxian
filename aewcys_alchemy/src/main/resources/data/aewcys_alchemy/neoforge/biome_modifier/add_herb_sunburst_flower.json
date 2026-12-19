@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#aewcys_alchemy:herb_habitat/sunburst_flower",
+  "features": "aewcys_alchemy:herb_sunburst_flower",
+  "step": "vegetal_decoration"
+}

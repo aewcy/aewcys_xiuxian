@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#aewcys_alchemy:herb_habitat/starfall_flower_end",
+  "features": "aewcys_alchemy:herb_starfall_flower_end",
+  "step": "vegetal_decoration"
+}

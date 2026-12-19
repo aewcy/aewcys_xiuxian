@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LSL",
+    "AFA",
+    "CNC"
+  ],
+  "key": {
+    "L": { "item": "minecraft:lightning_rod" },
+    "S": { "item": "aewcys_alchemy:starfall_flower" },
+    "A": { "item": "minecraft:amethyst_block" },
+    "F": { "item": "aewcys_alchemy:alchemy_furnace" },
+    "C": { "item": "minecraft:crying_obsidian" },
+    "N": { "item": "minecraft:netherite_ingot" }
+  },
+  "result": {
+    "id": "aewcys_alchemy:jiuxiao_thunder_furnace",
+    "count": 1
+  }
+}

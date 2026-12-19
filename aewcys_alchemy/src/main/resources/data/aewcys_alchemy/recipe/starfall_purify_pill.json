@@ -1,0 +1,48 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 5,
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:starfall_flower"
+    },
+    {
+      "item": "aewcys_alchemy:taiyin_purifying_lotus"
+    },
+    {
+      "item": "aewcys_alchemy:zixiao_orchid"
+    },
+    {
+      "item": "aewcys_alchemy:xuanyin_icemarrow_grass"
+    }
+  ],
+  "preferred_thermal": "overcooled",
+  "trait_requirements": [
+    {
+      "trait": "insight",
+      "min_potency": 1440.0
+    },
+    {
+      "trait": "marrow",
+      "min_potency": 720.0
+    },
+    {
+      "trait": "spirit",
+      "min_potency": 720.0
+    },
+    {
+      "trait": "purify",
+      "min_potency": 1440.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:starfall_purify_pill",
+    "count": 1
+  },
+  "brew_ticks": 250,
+  "flame": "dual",
+  "aura_color": 4479164,
+  "tribulation_strikes": 5,
+  "tribulation_damage": 16.0,
+  "tribulation_armor_wear": 24,
+  "element": "metal"
+}

@@ -1,0 +1,16 @@
+{
+  "type": "aewcys_alchemy:spirit_herb_cluster",
+  "config": {
+    "herb": "aewcys_alchemy:azure_lotus_fruit",
+    "cluster_chance": 0.012,
+    "min_count": 2,
+    "max_count": 5,
+    "min_y": -56,
+    "max_y": 96,
+    "placement_mode": "cave_floor",
+    "companion_filter": "near_moss_or_glow",
+    "tall_clearance": false,
+    "allow_wild_century": false,
+    "section_filter_before_roll": false
+  }
+}

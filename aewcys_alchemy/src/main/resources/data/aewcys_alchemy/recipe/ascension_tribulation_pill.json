@@ -1,0 +1,51 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 7,
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:primordial_creation_lotus"
+    },
+    {
+      "item": "aewcys_alchemy:chaos_vajra_marrow"
+    },
+    {
+      "item": "aewcys_alchemy:ziwei_heaven_fruit"
+    },
+    {
+      "item": "aewcys_alchemy:taiyi_immortal_flower"
+    },
+    {
+      "item": "aewcys_alchemy:tianyuan_daoharmony_flower"
+    }
+  ],
+  "preferred_thermal": "balanced",
+  "trait_requirements": [
+    {
+      "trait": "heaven_seize",
+      "min_potency": 23040.0
+    },
+    {
+      "trait": "breakthrough",
+      "min_potency": 17280.0
+    },
+    {
+      "trait": "fortify",
+      "min_potency": 23040.0
+    },
+    {
+      "trait": "cultivation",
+      "min_potency": 23040.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:ascension_tribulation_pill",
+    "count": 1
+  },
+  "brew_ticks": 340,
+  "flame": "dual",
+  "aura_color": 12218623,
+  "tribulation_strikes": 9,
+  "tribulation_damage": 22.0,
+  "tribulation_armor_wear": 32,
+  "element": "primordial"
+}

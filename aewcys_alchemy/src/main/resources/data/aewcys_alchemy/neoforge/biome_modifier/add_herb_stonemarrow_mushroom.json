@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#aewcys_alchemy:herb_habitat/stonemarrow_mushroom",
+  "features": "aewcys_alchemy:herb_stonemarrow_mushroom",
+  "step": "underground_decoration"
+}

@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#aewcys_alchemy:herb_habitat/ironbone_vine",
+  "features": "aewcys_alchemy:herb_ironbone_vine",
+  "step": "vegetal_decoration"
+}

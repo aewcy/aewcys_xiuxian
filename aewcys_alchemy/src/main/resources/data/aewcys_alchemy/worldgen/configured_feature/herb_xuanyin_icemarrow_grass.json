@@ -1,0 +1,16 @@
+{
+  "type": "aewcys_alchemy:spirit_herb_cluster",
+  "config": {
+    "herb": "aewcys_alchemy:xuanyin_icemarrow_grass",
+    "cluster_chance": 0.01,
+    "min_count": 2,
+    "max_count": 4,
+    "min_y": -56,
+    "max_y": 68,
+    "placement_mode": "cave_floor",
+    "companion_filter": "deep_ice_cave",
+    "tall_clearance": false,
+    "allow_wild_century": false,
+    "section_filter_before_roll": false
+  }
+}

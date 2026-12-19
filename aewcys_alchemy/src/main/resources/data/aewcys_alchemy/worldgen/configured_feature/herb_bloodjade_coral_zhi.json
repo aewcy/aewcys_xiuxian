@@ -1,0 +1,16 @@
+{
+  "type": "aewcys_alchemy:spirit_herb_cluster",
+  "config": {
+    "herb": "aewcys_alchemy:bloodjade_coral_zhi",
+    "cluster_chance": 0.008,
+    "min_count": 2,
+    "max_count": 5,
+    "min_y": 62,
+    "max_y": 76,
+    "placement_mode": "surface",
+    "companion_filter": "near_water",
+    "tall_clearance": false,
+    "allow_wild_century": false,
+    "section_filter_before_roll": false
+  }
+}

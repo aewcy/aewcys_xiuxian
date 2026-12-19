@@ -1,0 +1,12 @@
+{
+  "name": "Tribulation & Sky Vortex",
+  "icon": "aewcys_alchemy:bixie_pill",
+  "category": "aewcys_alchemy:tribulation",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Purity $(6)>=91%$() triggers tribulations:$(li)$(b)Minor (91-94%)$(): $(2)15s$(), 3 strikes, 5m vortex$(li)$(6)Medium (95-97%)$(): $(2)40s$(), 8 strikes, 10m vortex$(li)$(5)Grand (98-120%, Jiuxiao)$(): $(c)70s$(), 18 heavy strikes, 20m vortex$(br2)$(c)Note$(): Only tribulation lightning shatters cauldrons at 0 integrity; weather clears ~10s after."
+    }
+  ]
+}

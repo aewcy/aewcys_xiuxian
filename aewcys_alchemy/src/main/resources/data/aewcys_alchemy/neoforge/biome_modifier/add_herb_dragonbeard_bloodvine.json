@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#aewcys_alchemy:herb_habitat/dragonbeard_bloodvine",
+  "features": "aewcys_alchemy:herb_dragonbeard_bloodvine",
+  "step": "vegetal_decoration"
+}

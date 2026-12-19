@@ -1,0 +1,42 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 4,
+  "brew_ticks": 260,
+  "flame": "dual",
+  "aura_color": 15620654,
+  "tribulation_strikes": 2,
+  "tribulation_damage": 6.0,
+  "tribulation_armor_wear": 10,
+  "preferred_thermal": "warm",
+  "element": "fire",
+  "required_element": "fire",
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:bloodjade_coral_zhi"
+    },
+    {
+      "item": "aewcys_alchemy:azure_lotus_fruit"
+    },
+    {
+      "item": "aewcys_alchemy:dragonbeard_bloodvine"
+    }
+  ],
+  "trait_requirements": [
+    {
+      "trait": "vitality",
+      "min_potency": 450.0
+    },
+    {
+      "trait": "cultivation",
+      "min_potency": 360.0
+    },
+    {
+      "trait": "breakthrough",
+      "min_potency": 180.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:fire_root_pill_t4",
+    "count": 1
+  }
+}

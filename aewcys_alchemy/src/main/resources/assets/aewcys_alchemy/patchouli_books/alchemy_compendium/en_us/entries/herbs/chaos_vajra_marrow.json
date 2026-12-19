@@ -1,0 +1,54 @@
+{
+  "name": "Chaos Vajra Marrow",
+  "icon": "aewcys_alchemy:chaos_vajra_marrow",
+  "category": "aewcys_alchemy:herbs",
+  "sortnum": 42,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aewcys_alchemy:chaos_vajra_marrow",
+      "text": "$(l)Tier$(): Tier 7 (Immortal)$(br2)$(l)Obtain$(): $(c)Endgame chests only$() (Ancient City, Ominous Vault)$(br2)$(o)Obtain this herb to unlock medicinal traits & 3x3 array.$()"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/chaos_vajra_marrow",
+      "title": "Medicinal Traits",
+      "text": "$(l)Tier$(): Tier 7 (Immortal)$(br)$(l)Traits$(): Primary $(6)Fortify$() / Aux $(c)Sharp$()$(br)$(l)Thermal$(): $(a)Warm$()$(br)$(l)Potency$(): Immortal$(br)$(l)Aux Role$(): Chaos vajra maximum tribulation guard & purity"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/chaos_vajra_marrow",
+      "title": "Cultivation",
+      "text": "$(l)Grow$(): Farmland/Soul Soil | Jade Spade | Base $(6)3.2h$()$(br2)$(l)3x3 Nether Sculk$(): Soul/Sculk+Lantern ($(2)x2.6$())$(li)Bare x0.5 · Wonder (Catalyst/Egg) -> $(6)x5.0$()"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "advancement": "aewcys_alchemy:herbs/chaos_vajra_marrow",
+      "name": "Nether-Sculk Sanctum (x2.6+)",
+      "show_visualize_button": true,
+      "multiblock": {
+        "symmetrical": true,
+        "mapping": {
+          "S": "minecraft:soul_soil",
+          "K": "minecraft:sculk",
+          "O": "minecraft:crying_obsidian",
+          "L": "minecraft:soul_lantern",
+          "0": "aewcys_alchemy:chaos_vajra_marrow[age=4]"
+        },
+        "pattern": [
+          [
+            "L  ",
+            " 0 ",
+            "  L"
+          ],
+          [
+            "OKO",
+            "KSK",
+            "OKO"
+          ]
+        ]
+      },
+      "text": "3x3 Soul Soil/Sculk/Crying Obs + Lantern (4 herbs)"
+    }
+  ]
+}

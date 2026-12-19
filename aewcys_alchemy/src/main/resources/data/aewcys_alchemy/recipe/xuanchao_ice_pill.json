@@ -1,0 +1,37 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 3,
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:xuan_tide_lotus"
+    },
+    {
+      "item": "aewcys_alchemy:iceheart_snow_lotus"
+    },
+    {
+      "item": "aewcys_alchemy:frostjade_orchid"
+    }
+  ],
+  "preferred_thermal": "overcooled",
+  "trait_requirements": [
+    {
+      "trait": "spirit",
+      "min_potency": 112.5
+    },
+    {
+      "trait": "purify",
+      "min_potency": 112.5
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:xuanchao_ice_pill",
+    "count": 1
+  },
+  "brew_ticks": 185,
+  "flame": "soul",
+  "aura_color": 2799103,
+  "tribulation_strikes": 2,
+  "tribulation_damage": 6.0,
+  "tribulation_armor_wear": 12,
+  "element": "water"
+}

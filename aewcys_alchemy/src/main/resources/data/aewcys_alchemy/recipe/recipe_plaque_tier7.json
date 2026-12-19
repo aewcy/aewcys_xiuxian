@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GFG",
+    "DPD",
+    "GCG"
+  ],
+  "key": {
+    "G": { "item": "minecraft:gold_ingot" },
+    "F": { "item": "aewcys_alchemy:taiyi_immortal_flower" },
+    "D": { "item": "minecraft:dragon_breath" },
+    "P": { "item": "aewcys_alchemy:recipe_plaque_tier6" },
+    "C": { "item": "aewcys_alchemy:primordial_creation_lotus" }
+  },
+  "result": {
+    "id": "aewcys_alchemy:recipe_plaque_tier7",
+    "count": 1
+  }
+}

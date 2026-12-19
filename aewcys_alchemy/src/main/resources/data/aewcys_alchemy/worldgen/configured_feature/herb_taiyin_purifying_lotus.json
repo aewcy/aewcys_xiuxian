@@ -1,0 +1,16 @@
+{
+  "type": "aewcys_alchemy:spirit_herb_cluster",
+  "config": {
+    "herb": "aewcys_alchemy:taiyin_purifying_lotus",
+    "cluster_chance": 0.005,
+    "min_count": 1,
+    "max_count": 3,
+    "min_y": 60,
+    "max_y": 76,
+    "placement_mode": "aquatic_surface",
+    "companion_filter": "near_ice",
+    "tall_clearance": false,
+    "allow_wild_century": false,
+    "section_filter_before_roll": false
+  }
+}

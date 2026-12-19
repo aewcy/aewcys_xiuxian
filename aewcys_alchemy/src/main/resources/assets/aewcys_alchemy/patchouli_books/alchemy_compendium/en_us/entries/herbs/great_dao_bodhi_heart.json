@@ -1,0 +1,55 @@
+{
+  "name": "Great Dao Bodhi Heart",
+  "icon": "aewcys_alchemy:great_dao_bodhi_heart",
+  "category": "aewcys_alchemy:herbs",
+  "sortnum": 34,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aewcys_alchemy:great_dao_bodhi_heart",
+      "text": "$(l)Tier$(): Tier 6 (Heaven)$(br2)$(l)Obtain$(): $(c)Chests only$() (Stronghold, Ancient City, Trial Vaults)$(br2)$(o)Obtain this herb to unlock medicinal traits & 3x3 array.$()"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/great_dao_bodhi_heart",
+      "title": "Medicinal Traits",
+      "text": "$(l)Tier$(): Tier 6 (Heaven)$(br)$(l)Traits$(): Primary $(e)Insight$() / Aux $(b)Serenity$()$(br)$(l)Thermal$(): $(a)Warm$()$(br)$(l)Potency$(): Vast$(br)$(l)Aux Role$(): Dao-heart neutral top purity & heavy guard"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/great_dao_bodhi_heart",
+      "title": "Cultivation",
+      "text": "$(l)Grow$(): Farmland | Jade Spade | Base $(6)3.2h$()$(br2)$(l)3x3 Star Bodhi$(): Bookshelf/Purpur+Rod ($(2)x2.5$())$(li)Bare x0.5 · Wonder (End/Night/Beacon) -> $(6)x5.0$()"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "advancement": "aewcys_alchemy:herbs/great_dao_bodhi_heart",
+      "name": "Star-Bodhi Altar (x2.5+)",
+      "show_visualize_button": true,
+      "multiblock": {
+        "symmetrical": false,
+        "mapping": {
+          "F": "minecraft:farmland[moisture=7]",
+          "B": "minecraft:bookshelf",
+          "P": "minecraft:purpur_block",
+          "E": "minecraft:enchanting_table",
+          "R": "minecraft:end_rod",
+          "0": "aewcys_alchemy:great_dao_bodhi_heart[age=4]"
+        },
+        "pattern": [
+          [
+            "B E",
+            " 0 ",
+            "R B"
+          ],
+          [
+            "BPB",
+            "PFP",
+            "BPB"
+          ]
+        ]
+      },
+      "text": "3x3 Bookshelf/Purpur + Enchanting/End Rod (6 herbs)"
+    }
+  ]
+}

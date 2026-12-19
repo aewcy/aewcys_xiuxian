@@ -1,0 +1,42 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 4,
+  "brew_ticks": 260,
+  "flame": "dual",
+  "aura_color": 3979496,
+  "tribulation_strikes": 2,
+  "tribulation_damage": 6.0,
+  "tribulation_armor_wear": 10,
+  "preferred_thermal": "overcooled",
+  "element": "water",
+  "required_element": "water",
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:xuanyin_icemarrow_grass"
+    },
+    {
+      "item": "aewcys_alchemy:thundervein_vine"
+    },
+    {
+      "item": "aewcys_alchemy:xuan_tide_lotus"
+    }
+  ],
+  "trait_requirements": [
+    {
+      "trait": "arcane",
+      "min_potency": 360.0
+    },
+    {
+      "trait": "swift",
+      "min_potency": 360.0
+    },
+    {
+      "trait": "spirit",
+      "min_potency": 270.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:water_root_pill_t4",
+    "count": 1
+  }
+}

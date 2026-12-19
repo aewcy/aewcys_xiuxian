@@ -1,0 +1,44 @@
+{
+  "type": "aewcys_alchemy:alchemy",
+  "tier": 6,
+  "ingredients": [
+    {
+      "item": "aewcys_alchemy:taixu_starmarrow_vine"
+    },
+    {
+      "item": "aewcys_alchemy:jiuyou_profound_ice_lotus"
+    },
+    {
+      "item": "aewcys_alchemy:solar_truefire_zhi"
+    },
+    {
+      "item": "aewcys_alchemy:starfall_flower"
+    }
+  ],
+  "preferred_thermal": "cool",
+  "trait_requirements": [
+    {
+      "trait": "marrow",
+      "min_potency": 5760.0
+    },
+    {
+      "trait": "swift",
+      "min_potency": 2880.0
+    },
+    {
+      "trait": "arcane",
+      "min_potency": 5760.0
+    }
+  ],
+  "result": {
+    "id": "aewcys_alchemy:taixu_star_pill",
+    "count": 1
+  },
+  "brew_ticks": 280,
+  "flame": "dual",
+  "aura_color": 8177919,
+  "tribulation_strikes": 6,
+  "tribulation_damage": 18.0,
+  "tribulation_armor_wear": 26,
+  "element": "metal"
+}

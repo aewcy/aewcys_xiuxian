@@ -1,0 +1,22 @@
+{
+  "name": "引火、两段融炼与水/空瓶",
+  "icon": "aewcys_alchemy:soul_flint_and_steel",
+  "category": "aewcys_alchemy:basics",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(l)1. 投主料与引火$()$(br)未点火即可先放主料（最多 5 槽）。$(li)$(6)打火石$()：凡火（橙焰）$(li)$(b)灵魂打火石$()：魂火（蓝焰）$(li)视窗右键放 1 个，Shift+右键放整组；空手右键取 1 个"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "aewcys_alchemy:soul_flint_and_steel",
+      "text": "$(l)2. 融主料 → 必投药引 → 封窗$()$(li)点火后$(2)空手 Shift+右键$()视窗：融化主料（保持开窗）。$(li)化液后须投入$(6)至少 1 味非毒药引$()调温收束，方可凝丹（强行不投辅料直接封窗必成焦糊废丹）。$(li)再次$(2)空手 Shift+右键$()视窗封窗凝丹。"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "水瓶与空瓶分区",
+      "text": "主料融成药液后，对准不同高度有不同效果：$(li)$(9)水瓶对准药液$()（视窗中上部）：冲刷清空药液与辅料，返还空瓶。$(li)$(9)水瓶对准底火 / 炉身$()：仅熄灭炉火，保留药液。$(li)$(b)空玻璃瓶对准药液$()：盛出$(6)药液瓶$()带走，对空宝鼎视窗右键可倒回继续炼。"
+    }
+  ]
+}

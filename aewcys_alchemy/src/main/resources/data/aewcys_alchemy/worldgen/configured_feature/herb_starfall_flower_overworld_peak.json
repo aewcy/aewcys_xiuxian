@@ -1,0 +1,16 @@
+{
+  "type": "aewcys_alchemy:spirit_herb_cluster",
+  "config": {
+    "herb": "aewcys_alchemy:starfall_flower",
+    "cluster_chance": 0.002,
+    "min_count": 1,
+    "max_count": 2,
+    "min_y": 150,
+    "max_y": 320,
+    "placement_mode": "surface",
+    "companion_filter": "high_light_open_sky",
+    "tall_clearance": false,
+    "allow_wild_century": false,
+    "section_filter_before_roll": false
+  }
+}

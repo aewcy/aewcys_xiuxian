@@ -1,0 +1,7 @@
+{
+  "criteria": {
+    "identified": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

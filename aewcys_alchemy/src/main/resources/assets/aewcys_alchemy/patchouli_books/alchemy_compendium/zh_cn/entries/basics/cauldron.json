@@ -1,0 +1,17 @@
+{
+  "name": "八卦炼丹宝鼎",
+  "icon": "aewcys_alchemy:alchemy_furnace",
+  "category": "aewcys_alchemy:basics",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(6)八卦炼丹宝鼎$()占 $(2)3×3×3$() 空间，无界面，直接右键交互。$(br2)正面为投料视窗，上方额匾可挂丹方牌。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "aewcys_alchemy:alchemy_furnace",
+      "text": "用$(b)钻石镐或下界合金镐$()采集回收。$(br2)按 $(6)H$() 键开关顶部状态提示。"
+    }
+  ]
+}

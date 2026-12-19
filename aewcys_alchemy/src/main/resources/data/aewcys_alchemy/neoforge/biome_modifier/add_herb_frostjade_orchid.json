@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#aewcys_alchemy:herb_habitat/frostjade_orchid",
+  "features": "aewcys_alchemy:herb_frostjade_orchid",
+  "step": "vegetal_decoration"
+}

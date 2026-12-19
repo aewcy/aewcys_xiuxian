@@ -1,0 +1,59 @@
+{
+  "name": "化神紫霄兰",
+  "icon": "aewcys_alchemy:zixiao_orchid",
+  "category": "aewcys_alchemy:herbs",
+  "sortnum": 29,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aewcys_alchemy:zixiao_orchid",
+      "text": "$(l)品阶$()：五品（灵品）$(br2)$(l)分布$()：地下紫晶洞旁；神殿·府邸·要塞·试炼·远古箱$(br2)$(o)获得此灵草后，解锁药性详情与百年共阵。$()"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/zixiao_orchid",
+      "title": "药性详情",
+      "text": "$(l)品阶$()：五品（灵品）$(br)$(l)药性$()：主 $(5)破障$() · 辅 $(b)聚元$()$(br)$(l)寒热$()：$(6)热$()$(br)$(l)药力$()：磅礴$(br)$(l)辅料倾向$()：紫霄引灵、高提纯提速并护劫"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/zixiao_orchid",
+      "title": "百年培育",
+      "text": "$(l)栽采$()：耕地｜玉药铲｜百年基准 $(6)2.2h$()$(br2)$(l)共阵·紫晶风雷$()：3×3 紫晶块/铜块+避雷针（$(2)×2.6~2.9$()）$(li)保底 ×0.5 · 燃炉 +0.5~1.0×$(li)奇观：Y≥120/雷暴/母岩 → $(6)×5.0$()"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "advancement": "aewcys_alchemy:herbs/zixiao_orchid",
+      "name": "紫晶风雷阵 · ×2.9+",
+      "show_visualize_button": true,
+      "multiblock": {
+        "symmetrical": true,
+        "mapping": {
+          "B": "minecraft:farmland[moisture=7]",
+          "D": "minecraft:polished_deepslate",
+          "A": "minecraft:amethyst_block",
+          "R": "minecraft:lightning_rod",
+          "0": "aewcys_alchemy:zixiao_orchid[age=4]"
+        },
+        "pattern": [
+          [
+            "R R",
+            "   ",
+            "R R"
+          ],
+          [
+            "A A",
+            " 0 ",
+            "A A"
+          ],
+          [
+            "DDD",
+            "DBD",
+            "DDD"
+          ]
+        ]
+      },
+      "text": "3×3 四角紫晶引雷柱（九霄鼎 · 6 株共用）"
+    }
+  ]
+}

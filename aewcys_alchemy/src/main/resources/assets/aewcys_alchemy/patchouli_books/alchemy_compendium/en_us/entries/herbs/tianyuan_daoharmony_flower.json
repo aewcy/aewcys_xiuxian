@@ -1,0 +1,59 @@
+{
+  "name": "Tianyuan Dao-Harmony Flower",
+  "icon": "aewcys_alchemy:tianyuan_daoharmony_flower",
+  "category": "aewcys_alchemy:herbs",
+  "sortnum": 35,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aewcys_alchemy:tianyuan_daoharmony_flower",
+      "text": "$(l)Tier$(): Tier 6 (Heaven)$(br2)$(l)Obtain$(): $(c)Chests only$() (Trial/Ominous Vaults, End City Treasure)$(br2)$(o)Obtain this herb to unlock medicinal traits & 3x3 array.$()"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/tianyuan_daoharmony_flower",
+      "title": "Medicinal Traits",
+      "text": "$(l)Tier$(): Tier 6 (Heaven)$(br)$(l)Traits$(): Primary $(5)Breakthrough$() / Aux $(e)Cultivation$()$(br)$(l)Thermal$(): $(6)Hot$()$(br)$(l)Potency$(): Vast$(br)$(l)Aux Role$(): Heavenly breakthrough purity, speed & guard"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/tianyuan_daoharmony_flower",
+      "title": "Cultivation",
+      "text": "$(l)Grow$(): Farmland | Jade Spade | Base $(6)3.2h$()$(br2)$(l)3x3 Amethyst Storm$(): Amethyst/Copper+Rod ($(2)x2.6-2.9$())$(li)Bare x0.5 · Wonder (Storm/Sky) -> $(6)x5.0$()"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "advancement": "aewcys_alchemy:herbs/tianyuan_daoharmony_flower",
+      "name": "Amethyst-Thunder Spires (x2.9+)",
+      "show_visualize_button": true,
+      "multiblock": {
+        "symmetrical": true,
+        "mapping": {
+          "B": "minecraft:farmland[moisture=7]",
+          "D": "minecraft:polished_deepslate",
+          "A": "minecraft:amethyst_block",
+          "R": "minecraft:lightning_rod",
+          "0": "aewcys_alchemy:tianyuan_daoharmony_flower[age=4]"
+        },
+        "pattern": [
+          [
+            "R R",
+            "   ",
+            "R R"
+          ],
+          [
+            "A A",
+            " 0 ",
+            "A A"
+          ],
+          [
+            "DDD",
+            "DBD",
+            "DDD"
+          ]
+        ]
+      },
+      "text": "3x3 4x Amethyst-Rod Spires (6 herbs + Jiuxiao)"
+    }
+  ]
+}

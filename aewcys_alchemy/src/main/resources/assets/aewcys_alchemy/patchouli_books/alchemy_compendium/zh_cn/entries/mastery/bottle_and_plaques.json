@@ -1,0 +1,28 @@
+{
+  "name": "丹药瓶与丹方牌",
+  "icon": "aewcys_alchemy:pill_bottle",
+  "category": "aewcys_alchemy:mastery",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:crafting",
+      "recipe": "aewcys_alchemy:pill_bottle",
+      "text": "$(6)丹药瓶$()最多装 $(2)384 颗$()（6 组）。开窗右键宝鼎全收；右键空气取 1 颗，Shift + 右键取 1 组。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "aewcys_alchemy:recipe_plaque_tier1",
+      "recipe2": "aewcys_alchemy:recipe_plaque_tier2"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "aewcys_alchemy:recipe_plaque_tier3",
+      "text": "1~3 品空白牌可合成，4~5 品向游商或牧师交易获得，6~7 品需以五品牌配终局仙材升炼。炼制 3 品及以上丹药未挂对应丹牌会降纯度。"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "铭刻与分步装料",
+      "text": "$(li)$(l)铭刻$()：成品留炉且开窗时，持空白牌右键。$(li)$(l)挂牌$()：持已铭刻牌右键宝鼎，炼制同阶提速加纯度。$(li)$(l)分步装料$()：主药期点牌只装主药（右 1 / Shift 满组），融液后点牌再按批次填辅料（严防主辅混槽）。$(li)$(l)取牌$()：空手左键牌面取下。"
+    }
+  ]
+}

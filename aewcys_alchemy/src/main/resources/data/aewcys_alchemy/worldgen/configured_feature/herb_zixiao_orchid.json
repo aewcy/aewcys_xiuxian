@@ -1,0 +1,16 @@
+{
+  "type": "aewcys_alchemy:spirit_herb_cluster",
+  "config": {
+    "herb": "aewcys_alchemy:zixiao_orchid",
+    "cluster_chance": 0.06,
+    "min_count": 1,
+    "max_count": 3,
+    "min_y": -58,
+    "max_y": 48,
+    "placement_mode": "cave_floor",
+    "companion_filter": "near_amethyst",
+    "tall_clearance": false,
+    "allow_wild_century": false,
+    "section_filter_before_roll": true
+  }
+}

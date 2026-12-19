@@ -1,0 +1,54 @@
+{
+  "name": "Bloodjade Coral Zhi",
+  "icon": "aewcys_alchemy:bloodjade_coral_zhi",
+  "category": "aewcys_alchemy:herbs",
+  "sortnum": 21,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aewcys_alchemy:bloodjade_coral_zhi",
+      "text": "$(l)Tier$(): Tier 4 (Supreme)$(br2)$(l)Where$(): Warm/Lukewarm Ocean shores; Ocean Ruin & Treasure chests$(br2)$(o)Obtain this herb to unlock medicinal traits & 3x3 array.$()"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/bloodjade_coral_zhi",
+      "title": "Medicinal Traits",
+      "text": "$(l)Tier$(): Tier 4 (Supreme)$(br)$(l)Traits$(): Primary $(c)Vitality$() / Aux $(6)Longevity$()$(br)$(l)Thermal$(): $(6)Hot$()$(br)$(l)Potency$(): Rich$(br)$(l)Aux Role$(): Warm vital purity boost & strong guard"
+    },
+    {
+      "type": "patchouli:text",
+      "advancement": "aewcys_alchemy:herbs/bloodjade_coral_zhi",
+      "title": "Cultivation",
+      "text": "$(l)Grow$(): Farmland | Jade Spade | Base $(6)1.5h$()$(br2)$(l)3x3 Spring Mist$(): Water+Moss/Prismarine ($(2)x2.5$())$(li)Bare x0.5 · Wonder (Conduit/Shade) -> $(6)x5.0$()"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "advancement": "aewcys_alchemy:herbs/bloodjade_coral_zhi",
+      "name": "Spring-Mist Oasis (x2.5+)",
+      "show_visualize_button": true,
+      "multiblock": {
+        "symmetrical": true,
+        "mapping": {
+          "F": "minecraft:farmland[moisture=7]",
+          "W": "minecraft:water[level=0]",
+          "M": "minecraft:moss_block",
+          "P": "minecraft:prismarine",
+          "0": "aewcys_alchemy:bloodjade_coral_zhi[age=4]"
+        },
+        "pattern": [
+          [
+            "   ",
+            " 0 ",
+            "   "
+          ],
+          [
+            "MWM",
+            "PFP",
+            "MWM"
+          ]
+        ]
+      },
+      "text": "3x3 Water + Moss & Prismarine (5 herbs)"
+    }
+  ]
+}

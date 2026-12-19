@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "aewcys_alchemy:item/palm_fan"
+  }
+}
