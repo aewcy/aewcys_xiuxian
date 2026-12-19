@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "aewcys_immortality:item/debug_realm_jade"
+  }
+}

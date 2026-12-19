@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " S ",
+    " E ",
+    " P "
+  ],
+  "key": {
+    "S": { "item": "minecraft:string" },
+    "E": { "item": "minecraft:emerald" },
+    "P": { "item": "minecraft:paper" }
+  },
+  "result": {
+    "id": "aewcys_immortality:guiding_jade_slip",
+    "count": 1
+  }
+}

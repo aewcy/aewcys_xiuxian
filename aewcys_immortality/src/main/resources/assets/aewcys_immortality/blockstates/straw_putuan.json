@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "aewcys_immortality:block/straw_putuan"
+    },
+    "facing=east": {
+      "model": "aewcys_immortality:block/straw_putuan",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "aewcys_immortality:block/straw_putuan",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "aewcys_immortality:block/straw_putuan",
+      "y": 270
+    }
+  }
+}

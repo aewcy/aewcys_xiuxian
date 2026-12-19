@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " G ",
+    "GAG",
+    " L "
+  ],
+  "key": {
+    "G": { "item": "minecraft:glass" },
+    "A": { "item": "minecraft:amethyst_shard" },
+    "L": { "item": "minecraft:lapis_lazuli" }
+  },
+  "result": {
+    "id": "aewcys_immortality:spirit_testing_orb",
+    "count": 1
+  }
+}

@@ -1,0 +1,26 @@
+### Gradle ###
+.gradle/
+build/
+!**/gradle/wrapper/gradle-wrapper.jar
+
+### IDE / OS ###
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+.run/
+.vscode/
+.DS_Store
+
+### Minecraft / Local Runtime ###
+run/
+run-gametest/
+local/
+local_dev/
+local_run/
+release/
+repo/
+libs/*.jar
+*.log
+*.zip

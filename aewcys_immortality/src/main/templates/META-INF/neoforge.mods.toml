@@ -1,0 +1,35 @@
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+description='''
+A modular Xianxia cultivation core for NeoForge 1.21.1: dual opening modes, Spirit Testing Orb, 1000-point Five-Element Spirit Roots, 7-tier realms, forced lifespan & reincarnation, progressive HUD, and optional integration with aewcys_alchemy.
+'''
+
+[[mixins]]
+    config = "${mod_id}.mixins.json"
+
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    versionRange="[${neo_version},)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="aewcys_alchemy"
+    type="optional"
+    versionRange="[0.1.0,)"
+    ordering="NONE"
+    side="BOTH"

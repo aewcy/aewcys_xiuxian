@@ -1,0 +1,6 @@
+# Material library converted from straw_meditation_cushion.bbmodel
+newmtl straw
+Ka 0.0 0.0 0.0
+Kd 1.0 1.0 1.0
+Ks 0.0 0.0 0.0
+map_Kd aewcys_immortality:block/straw_weave_vanilla

@@ -1,0 +1,36 @@
+{
+  "flight.wind_loop": {
+    "sounds": [
+      {
+        "name": "aewcys_immortality:flight/wind_loop",
+        "stream": true
+      }
+    ]
+  },
+  "flight.escape_charge": {
+    "subtitle": "subtitle.aewcys_immortality.escape_charge",
+    "sounds": [
+      "aewcys_immortality:flight/escape_charge"
+    ]
+  },
+  "flight.escape_transform": {
+    "subtitle": "subtitle.aewcys_immortality.escape_transform",
+    "sounds": [
+      "aewcys_immortality:flight/escape_transform"
+    ]
+  },
+  "flight.sonic_boom": {
+    "subtitle": "subtitle.aewcys_immortality.sonic_boom",
+    "sounds": [
+      "aewcys_immortality:flight/sonic_boom"
+    ]
+  },
+  "flight.supersonic_loop": {
+    "sounds": [
+      {
+        "name": "aewcys_immortality:flight/supersonic_loop",
+        "stream": true
+      }
+    ]
+  }
+}
