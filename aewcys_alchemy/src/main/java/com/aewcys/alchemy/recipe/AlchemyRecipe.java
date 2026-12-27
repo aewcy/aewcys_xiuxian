@@ -381,7 +381,7 @@ public record AlchemyRecipe(
             return Optional.empty();
         }
 
-        // Intuitive Five-Element Origin Resonance rule for all 35 Spirit-Root pills:
+        // Intuitive Five-Element Origin Resonance rule for all 25 Spirit-Root pills:
         // target element must lead concrete weights AND (target + generating-mother + primordial) >= 75% of total potency
         if (reqElem.isConcreteElement()) {
             if (!hasRequiredElementItem && !hasPrimordial) {

@@ -795,123 +795,129 @@ public final class AewcysAlchemyRegistries {
                                 java.util.List.of("aewcys_alchemy:primordial_creation_lotus", "aewcys_alchemy:undying_phoenix_plume", "aewcys_alchemy:xuanming_primordial_ice_soul", "aewcys_alchemy:ziwei_heaven_fruit", "aewcys_alchemy:taiyi_immortal_flower"),
                                 true, true, 98, true, 5));
 
-                        // Pills grouped by category, ordered low -> high tier within each category
+                        // Pills grouped by category, ordered low -> high tier within each category (Standard 60 quality so creative pills stack with brewed Standard pills)
                         // 1) 疗伤回血 (1 -> 3 -> 5 -> 6 -> 7)
-                        output.accept(VITALITY_PILL.get());
-                        output.accept(DRAGONBLOOD_RESTORE_PILL.get());
-                        output.accept(TAIXUAN_REVIVE_PILL.get());
-                        output.accept(JIUYOU_MERIDIAN_PILL.get());
-                        output.accept(NIRVANA_UNDYING_PILL.get());
+                        acceptStandardPill(output, VITALITY_PILL);
+                        acceptStandardPill(output, DRAGONBLOOD_RESTORE_PILL);
+                        acceptStandardPill(output, TAIXUAN_REVIVE_PILL);
+                        acceptStandardPill(output, JIUYOU_MERIDIAN_PILL);
+                        acceptStandardPill(output, NIRVANA_UNDYING_PILL);
 
                         // 2) 清毒净煞 (1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7)
-                        output.accept(NECTAR_DETOX_PILL.get());
-                        output.accept(QINGLING_PILL.get());
-                        output.accept(BIXIE_PILL.get());
-                        output.accept(NETHER_DEMON_QUELL_PILL.get());
-                        output.accept(TAIYIN_DUST_CLEANSE_PILL.get());
-                        output.accept(GREAT_DAO_MIND_PILL.get());
-                        output.accept(TAICHU_IMMACULATE_PILL.get());
+                        acceptStandardPill(output, NECTAR_DETOX_PILL);
+                        acceptStandardPill(output, QINGLING_PILL);
+                        acceptStandardPill(output, BIXIE_PILL);
+                        acceptStandardPill(output, NETHER_DEMON_QUELL_PILL);
+                        acceptStandardPill(output, TAIYIN_DUST_CLEANSE_PILL);
+                        acceptStandardPill(output, GREAT_DAO_MIND_PILL);
+                        acceptStandardPill(output, TAICHU_IMMACULATE_PILL);
 
                         // 3) 破境核心 (1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7)
-                        output.accept(MERIDIAN_OPENING_PILL.get());
-                        output.accept(FOUNDATION_PILL.get());
-                        output.accept(GOLDEN_CORE_PILL.get());
-                        output.accept(NASCENT_SOUL_PILL.get());
-                        output.accept(DEITY_TRANSFORM_PILL.get());
-                        output.accept(DAO_HARMONY_PILL.get());
-                        output.accept(ASCENSION_TRIBULATION_PILL.get());
+                        acceptStandardPill(output, MERIDIAN_OPENING_PILL);
+                        acceptStandardPill(output, FOUNDATION_PILL);
+                        acceptStandardPill(output, GOLDEN_CORE_PILL);
+                        acceptStandardPill(output, NASCENT_SOUL_PILL);
+                        acceptStandardPill(output, DEITY_TRANSFORM_PILL);
+                        acceptStandardPill(output, DAO_HARMONY_PILL);
+                        acceptStandardPill(output, ASCENSION_TRIBULATION_PILL);
 
                         // 4) 修为积累 (1 -> 2 -> 3 -> 4 -> 6 -> 7)
-                        output.accept(QI_GATHERING_PILL.get());
-                        output.accept(YELLOWBUD_PILL.get());
-                        output.accept(PURPLE_SUN_CONDENSE_PILL.get());
-                        output.accept(AZURE_LOTUS_NASCENT_PILL.get());
-                        output.accept(TIANYUAN_HARMONY_QI_PILL.get());
-                        output.accept(ZIWEI_CREATION_PILL.get());
+                        acceptStandardPill(output, QI_GATHERING_PILL);
+                        acceptStandardPill(output, YELLOWBUD_PILL);
+                        acceptStandardPill(output, PURPLE_SUN_CONDENSE_PILL);
+                        acceptStandardPill(output, AZURE_LOTUS_NASCENT_PILL);
+                        acceptStandardPill(output, TIANYUAN_HARMONY_QI_PILL);
+                        acceptStandardPill(output, ZIWEI_CREATION_PILL);
 
                         // 5) 灵力滋养 (1 -> 2 -> 3 -> 4)
-                        output.accept(CONDENSED_WATER_PILL.get());
-                        output.accept(FROSTJADE_SPIRIT_PILL.get());
-                        output.accept(XUANCHAO_ICE_PILL.get());
-                        output.accept(SPIRIT_PILL.get());
-                        output.accept(XUANYIN_COLD_MARROW_PILL.get());
+                        acceptStandardPill(output, CONDENSED_WATER_PILL);
+                        acceptStandardPill(output, FROSTJADE_SPIRIT_PILL);
+                        acceptStandardPill(output, XUANCHAO_ICE_PILL);
+                        acceptStandardPill(output, SPIRIT_PILL);
+                        acceptStandardPill(output, XUANYIN_COLD_MARROW_PILL);
 
                         // 6) 锻体护道 (1 -> 2 -> 3 -> 4 -> 5 -> 7)
-                        output.accept(MORTAL_BONE_TEMPER_PILL.get());
-                        output.accept(YELLOW_FORTIFY_PILL.get());
-                        output.accept(DARKSCALE_TEMPER_PILL.get());
-                        output.accept(BLOODJADE_BONE_PILL.get());
-                        output.accept(ZHENYUE_IMMORTAL_BODY_PILL.get());
-                        output.accept(CHAOS_SAINT_BODY_PILL.get());
+                        acceptStandardPill(output, MORTAL_BONE_TEMPER_PILL);
+                        acceptStandardPill(output, YELLOW_FORTIFY_PILL);
+                        acceptStandardPill(output, DARKSCALE_TEMPER_PILL);
+                        acceptStandardPill(output, BLOODJADE_BONE_PILL);
+                        acceptStandardPill(output, ZHENYUE_IMMORTAL_BODY_PILL);
+                        acceptStandardPill(output, CHAOS_SAINT_BODY_PILL);
 
                         // 7) 攻伐爆发 (1 -> 2 -> 4 -> 5 -> 6 -> 7)
-                        output.accept(CRIMSON_VIGOR_PILL.get());
-                        output.accept(LIHUO_SURGE_PILL.get());
-                        output.accept(THUNDERVEIN_BREAKER_PILL.get());
-                        output.accept(CHIXIAO_SKYBURN_PILL.get());
-                        output.accept(SOLAR_TRUEFLAME_PILL.get());
-                        output.accept(ZIWEI_STAR_DOME_PILL.get());
+                        acceptStandardPill(output, CRIMSON_VIGOR_PILL);
+                        acceptStandardPill(output, LIHUO_SURGE_PILL);
+                        acceptStandardPill(output, THUNDERVEIN_BREAKER_PILL);
+                        acceptStandardPill(output, CHIXIAO_SKYBURN_PILL);
+                        acceptStandardPill(output, SOLAR_TRUEFLAME_PILL);
+                        acceptStandardPill(output, ZIWEI_STAR_DOME_PILL);
 
                         // 8) 御风遁速 (1 -> 2 -> 3 -> 6)
-                        output.accept(GALE_STRIDE_PILL.get());
-                        output.accept(ICEHEART_WIND_PILL.get());
-                        output.accept(AZURE_PLUME_WIND_PILL.get());
-                        output.accept(TAIXU_STAR_PILL.get());
+                        acceptStandardPill(output, GALE_STRIDE_PILL);
+                        acceptStandardPill(output, ICEHEART_WIND_PILL);
+                        acceptStandardPill(output, AZURE_PLUME_WIND_PILL);
+                        acceptStandardPill(output, TAIXU_STAR_PILL);
 
                         // 9) 悟道开窍 (2 -> 4)
-                        output.accept(ENLIGHTENMENT_PILL.get());
-                        output.accept(BODHI_ENLIGHTENMENT_PILL.get());
+                        acceptStandardPill(output, ENLIGHTENMENT_PILL);
+                        acceptStandardPill(output, BODHI_ENLIGHTENMENT_PILL);
 
                         // 10) 延年益寿 (3 -> 5 -> 6 -> 7)
-                        output.accept(PURPLE_SUN_LONGEVITY_PILL.get());
-                        output.accept(NINE_LEAF_LONGEVITY_PILL.get());
-                        output.accept(DRAGONBLOOD_LONGEVITY_PILL.get());
-                        output.accept(TAIYI_LONGEVITY_PILL.get());
+                        acceptStandardPill(output, PURPLE_SUN_LONGEVITY_PILL);
+                        acceptStandardPill(output, NINE_LEAF_LONGEVITY_PILL);
+                        acceptStandardPill(output, DRAGONBLOOD_LONGEVITY_PILL);
+                        acceptStandardPill(output, TAIYI_LONGEVITY_PILL);
 
                         // 11) 洗髓易体 (5 -> 6 -> 7)
-                        output.accept(STARFALL_PURIFY_PILL.get());
-                        output.accept(TAIXU_SPIRIT_WASH_PILL.get());
-                        output.accept(HONGMENG_PHYSIQUE_PILL.get());
+                        acceptStandardPill(output, STARFALL_PURIFY_PILL);
+                        acceptStandardPill(output, TAIXU_SPIRIT_WASH_PILL);
+                        acceptStandardPill(output, HONGMENG_PHYSIQUE_PILL);
 
                         // 12) 全能奇丹 (5 -> 6 异变 -> 7)
-                        output.accept(NINE_TURN_PILL.get());
-                        output.accept(VIOLET_HEAVEN_PILL.get());
-                        output.accept(TAIYI_IMMORTAL_PILL.get());
+                        acceptStandardPill(output, NINE_TURN_PILL);
+                        acceptStandardPill(output, VIOLET_HEAVEN_PILL);
+                        acceptStandardPill(output, TAIYI_IMMORTAL_PILL);
 
                         // 13) 五行灵根丹 (25 味：按金/木/水/火/土各 1 -> 5 阶)
-                        output.accept(METAL_ROOT_PILL_T1.get());
-                        output.accept(METAL_ROOT_PILL_T2.get());
-                        output.accept(METAL_ROOT_PILL_T3.get());
-                        output.accept(METAL_ROOT_PILL_T4.get());
-                        output.accept(METAL_ROOT_PILL_T5.get());
+                        acceptStandardPill(output, METAL_ROOT_PILL_T1);
+                        acceptStandardPill(output, METAL_ROOT_PILL_T2);
+                        acceptStandardPill(output, METAL_ROOT_PILL_T3);
+                        acceptStandardPill(output, METAL_ROOT_PILL_T4);
+                        acceptStandardPill(output, METAL_ROOT_PILL_T5);
 
-                        output.accept(WOOD_ROOT_PILL_T1.get());
-                        output.accept(WOOD_ROOT_PILL_T2.get());
-                        output.accept(WOOD_ROOT_PILL_T3.get());
-                        output.accept(WOOD_ROOT_PILL_T4.get());
-                        output.accept(WOOD_ROOT_PILL_T5.get());
+                        acceptStandardPill(output, WOOD_ROOT_PILL_T1);
+                        acceptStandardPill(output, WOOD_ROOT_PILL_T2);
+                        acceptStandardPill(output, WOOD_ROOT_PILL_T3);
+                        acceptStandardPill(output, WOOD_ROOT_PILL_T4);
+                        acceptStandardPill(output, WOOD_ROOT_PILL_T5);
 
-                        output.accept(WATER_ROOT_PILL_T1.get());
-                        output.accept(WATER_ROOT_PILL_T2.get());
-                        output.accept(WATER_ROOT_PILL_T3.get());
-                        output.accept(WATER_ROOT_PILL_T4.get());
-                        output.accept(WATER_ROOT_PILL_T5.get());
+                        acceptStandardPill(output, WATER_ROOT_PILL_T1);
+                        acceptStandardPill(output, WATER_ROOT_PILL_T2);
+                        acceptStandardPill(output, WATER_ROOT_PILL_T3);
+                        acceptStandardPill(output, WATER_ROOT_PILL_T4);
+                        acceptStandardPill(output, WATER_ROOT_PILL_T5);
 
-                        output.accept(FIRE_ROOT_PILL_T1.get());
-                        output.accept(FIRE_ROOT_PILL_T2.get());
-                        output.accept(FIRE_ROOT_PILL_T3.get());
-                        output.accept(FIRE_ROOT_PILL_T4.get());
-                        output.accept(FIRE_ROOT_PILL_T5.get());
+                        acceptStandardPill(output, FIRE_ROOT_PILL_T1);
+                        acceptStandardPill(output, FIRE_ROOT_PILL_T2);
+                        acceptStandardPill(output, FIRE_ROOT_PILL_T3);
+                        acceptStandardPill(output, FIRE_ROOT_PILL_T4);
+                        acceptStandardPill(output, FIRE_ROOT_PILL_T5);
 
-                        output.accept(EARTH_ROOT_PILL_T1.get());
-                        output.accept(EARTH_ROOT_PILL_T2.get());
-                        output.accept(EARTH_ROOT_PILL_T3.get());
-                        output.accept(EARTH_ROOT_PILL_T4.get());
-                        output.accept(EARTH_ROOT_PILL_T5.get());
+                        acceptStandardPill(output, EARTH_ROOT_PILL_T1);
+                        acceptStandardPill(output, EARTH_ROOT_PILL_T2);
+                        acceptStandardPill(output, EARTH_ROOT_PILL_T3);
+                        acceptStandardPill(output, EARTH_ROOT_PILL_T4);
+                        acceptStandardPill(output, EARTH_ROOT_PILL_T5);
 
                         output.accept(CHARRED_PILL.get());
                     })
                     .build());
+
+    private static void acceptStandardPill(CreativeModeTab.Output output, DeferredItem<PillItem> pillHolder) {
+        ItemStack stack = new ItemStack(pillHolder.get());
+        stack.set(PILL_QUALITY.get(), PillQualityData.DEFAULT);
+        output.accept(stack);
+    }
 
     private AewcysAlchemyRegistries() {
     }

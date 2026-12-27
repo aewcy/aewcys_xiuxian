@@ -147,7 +147,8 @@ public final class ImmortalitySoftBridge {
     }
 
     public static void applyPillEffects(ServerPlayer player, PillItem.PillKind kind, PillQualityData quality, float scale) {
-        applyPillEffects(player, kind, quality, scale, true, scale);
+        applyPillEffects(player, kind, quality, scale, true, scale,
+                Math.max(scale, quality != null ? quality.efficacyMultiplier() : scale));
     }
 
     public static void applyPillEffects(
@@ -157,6 +158,19 @@ public final class ImmortalitySoftBridge {
             float scale,
             boolean grantPermanentBonus,
             float bonusScale
+    ) {
+        applyPillEffects(player, kind, quality, scale, grantPermanentBonus, bonusScale,
+                Math.max(scale, quality != null ? quality.efficacyMultiplier() : scale));
+    }
+
+    public static void applyPillEffects(
+            ServerPlayer player,
+            PillItem.PillKind kind,
+            PillQualityData quality,
+            float scale,
+            boolean grantPermanentBonus,
+            float bonusScale,
+            float traitScale
     ) {
         ensureInit();
         if (!available || player == null || kind == null) {
@@ -300,7 +314,7 @@ public final class ImmortalitySoftBridge {
             }
 
             if (tier >= 6) {
-                mhGrantHeavenImmortalTrait.invokeExact(player, tier, scale);
+                mhGrantHeavenImmortalTrait.invokeExact(player, tier, traitScale);
             }
         } catch (Throwable t) {
             AewcysAlchemyMod.LOGGER.warn("Error applying aewcys_immortality pill effect for {}", kind, t);

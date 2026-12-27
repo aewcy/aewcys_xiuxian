@@ -17,8 +17,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -31,10 +29,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Dual-channel anti-JEI herb identification:
- * 1) Tasting channel: finishing any edible item configured in {@code herb_properties} unlocks it
- *    with a brief 2-second sensory effect (never overrides vanilla right-click interactions).
- * 2) Cauldron practice channel: immediate player-driven unlock when inserting items into an ignited
+ * Three-channel anti-JEI herb identification:
+ * 1) Obtain channel: inventory pickup unlocks base herb stats and Compendium pages 2-4 via advancement sync.
+ * 2) Tasting channel: finishing any edible item configured in {@code herb_properties} unlocks base/Century
+ *    properties with pure particle & audio sensory cues (zero vanilla potion HUD clutter).
+ * 3) Cauldron practice channel: immediate player-driven unlock when inserting items into an ignited
  *    cauldron or when igniting a cauldron that already holds items.
  */
 @EventBusSubscriber(modid = AewcysAlchemyMod.MODID)
@@ -367,17 +366,18 @@ public final class HerbIdentificationHandler {
 
         if (props.toxic()) {
             sl.sendParticles(ParticleTypes.SMOKE, x, y, z, 10, 0.25, 0.2, 0.25, 0.02);
+            sl.playSound(null, player.blockPosition(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.35f, 1.35f);
             return;
         }
         if (props.thermal() <= -6) {
-            player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 0, false, true, true));
             sl.sendParticles(ParticleTypes.SNOWFLAKE, x, y, z, 12, 0.3, 0.25, 0.3, 0.02);
+            sl.playSound(null, player.blockPosition(), SoundEvents.POWDER_SNOW_STEP, SoundSource.PLAYERS, 0.65f, 1.3f);
         } else if (props.thermal() >= 6) {
-            player.addEffect(new MobEffectInstance(MobEffects.GLOWING, 40, 0, false, true, true));
             sl.sendParticles(ParticleTypes.FLAME, x, y, z, 10, 0.25, 0.25, 0.25, 0.02);
+            sl.playSound(null, player.blockPosition(), SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 0.28f, 1.45f);
         } else {
-            player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 40, 0, false, true, true));
             sl.sendParticles(ParticleTypes.END_ROD, x, y, z, 8, 0.25, 0.25, 0.25, 0.02);
+            sl.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.45f, 1.25f);
         }
     }
 }

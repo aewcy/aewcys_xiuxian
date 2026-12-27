@@ -17,6 +17,7 @@ import com.aewcys.alchemy.block.entity.AlchemyFurnaceBlockEntity;
 import com.aewcys.alchemy.block.entity.TribulationSchedule;
 import com.aewcys.alchemy.block.entity.behavior.JiuxiaoCauldronBehavior;
 import com.aewcys.alchemy.block.entity.behavior.XuanbingCauldronBehavior;
+import com.aewcys.alchemy.client.ClientKnownHerbsCache;
 import com.aewcys.alchemy.compat.ImmortalitySoftBridge;
 import com.aewcys.alchemy.compat.PatchouliCompat;
 import com.aewcys.alchemy.event.ExplorationAndTradeHandler;
@@ -3861,6 +3862,219 @@ public class AlchemyFurnaceGameTests {
             }
             helper.assertTrue(count == 42, "Expected 42 Patchouli herb entries for " + lang + ", verified=" + count);
         }
+
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3", timeoutTicks = 40)
+    public static void herbTastingZeroVanillaEffectsAndAntiSpoilerInspectAndShiftTooltip(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Item.TooltipContext ctx = Item.TooltipContext.of(level);
+
+        // 1) Tasting herbs (cold / warm / neutral) must unlock KNOWN_HERBS with zero vanilla MobEffects
+        Player taster = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack coldHerb = new ItemStack(AewcysAlchemyRegistries.FROSTJADE_ORCHID.get());
+        ItemStack warmHerb = new ItemStack(AewcysAlchemyRegistries.TINDER_BLOSSOM.get());
+        ItemStack neutralHerb = new ItemStack(AewcysAlchemyRegistries.DEWDROP_HERB.get());
+        for (ItemStack sample : List.of(coldHerb, warmHerb, neutralHerb)) {
+            NeoForge.EVENT_BUS.post(new LivingEntityUseItemEvent.Finish(taster, sample, 0, sample.copy()));
+        }
+        helper.assertTrue(HerbIdentificationHandler.isKnownBy(taster, coldHerb)
+                        && HerbIdentificationHandler.isKnownBy(taster, warmHerb)
+                        && HerbIdentificationHandler.isKnownBy(taster, neutralHerb),
+                "Tasting all 3 thermal herb types must unlock them in KNOWN_HERBS");
+        helper.assertTrue(taster.getActiveEffects().isEmpty(),
+                "Tasting herbs must NOT apply any vanilla MobEffects (got " + taster.getActiveEffects().size() + ")");
+
+        // 2) Shift tooltip must hide century array condition while unidentified, then reveal once known
+        TooltipFlag shiftFlag = new TooltipFlag() {
+            @Override
+            public boolean isAdvanced() {
+                return false;
+            }
+
+            @Override
+            public boolean isCreative() {
+                return false;
+            }
+
+            @Override
+            public boolean hasShiftDown() {
+                return true;
+            }
+        };
+        try {
+            ClientKnownHerbsCache.clear();
+            List<Component> hiddenLines = new java.util.ArrayList<>();
+            AewcysAlchemyRegistries.FROSTJADE_ORCHID.get().appendHoverText(coldHerb, ctx, hiddenLines, shiftFlag);
+            boolean hasLockedHint = hiddenLines.stream().anyMatch(c ->
+                    c.getContents() instanceof TranslatableContents tc
+                            && "tooltip.aewcys_alchemy.herb_century_array_locked".equals(tc.getKey()));
+            boolean leakedCondition = hiddenLines.stream().anyMatch(c ->
+                    c.getContents() instanceof TranslatableContents tc
+                            && tc.getKey().startsWith("tooltip.aewcys_alchemy.century_cond."));
+            helper.assertTrue(hasLockedHint && !leakedCondition,
+                    "Shift tooltip on unidentified herb must hide 3x3 century array key behind lock hint");
+
+            ResourceLocation frostId = BuiltInRegistries.ITEM.getKey(AewcysAlchemyRegistries.FROSTJADE_ORCHID.get());
+            ClientKnownHerbsCache.replaceAll(List.of(frostId));
+            List<Component> knownLines = new java.util.ArrayList<>();
+            AewcysAlchemyRegistries.FROSTJADE_ORCHID.get().appendHoverText(coldHerb, ctx, knownLines, shiftFlag);
+            boolean revealedCondition = knownLines.stream().anyMatch(c ->
+                    c.getContents() instanceof TranslatableContents tc
+                            && "tooltip.aewcys_alchemy.century_cond.cold_jade_array".equals(tc.getKey()));
+            helper.assertTrue(revealedCondition,
+                    "Shift tooltip must reveal century array condition once herb is identified");
+        } finally {
+            ClientKnownHerbsCache.clear();
+        }
+
+        // 3) Empty-hand inspecting planted herb hides growth multiplier until identified
+        helper.setBlock(new BlockPos(1, 0, 1), Blocks.FARMLAND.defaultBlockState());
+        BlockPos herbPos = new BlockPos(1, 1, 1);
+        helper.setBlock(herbPos, AewcysAlchemyRegistries.DEWDROP_HERB_BLOCK.get()
+                .defaultBlockState().setValue(SpiritHerbBlock.AGE, 1));
+        java.util.List<String> msgKeys = new java.util.ArrayList<>();
+        Player inspector = new Player(level, helper.absolutePos(herbPos), 0.0f,
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "herb_inspector")) {
+            @Override
+            public boolean isSpectator() {
+                return false;
+            }
+
+            @Override
+            public boolean isCreative() {
+                return false;
+            }
+
+            @Override
+            public void displayClientMessage(Component chatComponent, boolean actionBar) {
+                if (chatComponent.getContents() instanceof TranslatableContents tc) {
+                    msgKeys.add(tc.getKey());
+                }
+            }
+        };
+        BlockPos absHerb = helper.absolutePos(herbPos);
+        BlockHitResult herbHit = new BlockHitResult(Vec3.atCenterOf(absHerb), Direction.UP, absHerb, false);
+        helper.getBlockState(herbPos).useWithoutItem(level, inspector, herbHit);
+        helper.assertTrue(msgKeys.size() == 1 && "message.aewcys_alchemy.herb_inspect_unidentified".equals(msgKeys.get(0)),
+                "Unidentified empty-hand herb inspect must hide multiplier (got " + msgKeys + ")");
+
+        ResourceLocation dewId = BuiltInRegistries.ITEM.getKey(AewcysAlchemyRegistries.DEWDROP_HERB.get());
+        inspector.setData(AewcysAlchemyRegistries.KNOWN_HERBS.get(),
+                inspector.getData(AewcysAlchemyRegistries.KNOWN_HERBS.get()).withAdded(dewId));
+        helper.getBlockState(herbPos).useWithoutItem(level, inspector, herbHit);
+        helper.assertTrue(msgKeys.size() == 2 && "message.aewcys_alchemy.herb_inspect_growing".equals(msgKeys.get(1)),
+                "Identified empty-hand herb inspect must reveal exact multiplier (got " + msgKeys + ")");
+
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3", timeoutTicks = 120)
+    public static void updateTagPrivacyCreativeStandardStackingAndWeatherRecovery(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        AlchemyFurnaceBlockEntity furnace = setupCauldron(helper);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+
+        // 1) Brew Standard (purity ~51..54 -> quantized 60) Vitality Pill in Bagua cauldron
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.FLINT_AND_STEEL));
+        simulatePlayerUse(helper, player, MASTER_POS.north(), frontWindowHit(helper));
+        shiftInsert(helper, player, AewcysAlchemyRegistries.DEWDROP_HERB.get(), 1);
+        shiftInsert(helper, player, AewcysAlchemyRegistries.IRONBONE_VINE.get(), 1);
+        meltMainsToAux(helper, furnace, player);
+        // Dewdrop(0) + Ironbone(+8) + Ordinary(+6) + NectarMoss(0) + ClearheartBamboo(-8) = +6 WARM (-15) -> ~54 (STANDARD)
+        shiftInsert(helper, player, AewcysAlchemyRegistries.NECTAR_MOSS.get(), 1);
+        shiftInsert(helper, player, AewcysAlchemyRegistries.CLEARHEART_BAMBOO_SHOOT.get(), 1);
+        toggleSeal(helper, player);
+        BlockPos masterAbs = helper.absolutePos(MASTER_POS);
+        int safety = 0;
+        while (furnace.getOutputs().isEmpty() && safety++ < 260) {
+            AlchemyFurnaceBlockEntity.serverTick(level, masterAbs, helper.getBlockState(MASTER_POS), furnace);
+        }
+        helper.assertTrue(furnace.getOutputs().size() == 1, "Vitality pill must finish condensing");
+        ItemStack brewedPill = furnace.getOutputs().get(0);
+        PillQualityData brewedQuality = brewedPill.get(AewcysAlchemyRegistries.PILL_QUALITY.get());
+        helper.assertTrue(brewedPill.is(AewcysAlchemyRegistries.VITALITY_PILL.get())
+                        && brewedQuality != null
+                        && brewedQuality.qualityTier() == PillQualityData.QualityTier.STANDARD,
+                "Brewed Vitality pill must be STANDARD (60) (got " + brewedPill + " / " + brewedQuality + ")");
+
+        // Verify network getUpdateTag omits last-brew recipe ingredients & operator UUID, while full save keeps them
+        net.minecraft.nbt.CompoundTag clientTag = furnace.getUpdateTag(level.registryAccess());
+        helper.assertTrue(!clientTag.contains("LastBrewIngredientIds")
+                        && !clientTag.contains("LastBrewRecipeId")
+                        && !clientTag.contains("LastBrewResultId")
+                        && !clientTag.contains("LastOperator"),
+                "Client BlockEntity update tag must NOT leak server-only lastBrew recipe ingredients or operator UUID");
+        net.minecraft.nbt.CompoundTag diskTag = furnace.saveWithoutMetadata(level.registryAccess());
+        helper.assertTrue(diskTag.contains("LastBrewIngredientIds") && diskTag.contains("LastBrewRecipeId"),
+                "Disk persistence saveWithoutMetadata must still retain lastBrew snapshot for plaque inscription");
+
+        // 2) Creative Tab functional pills must carry STANDARD (60) quality and stack with brewed STANDARD pills
+        var tab = AewcysAlchemyRegistries.AEWCYS_ALCHEMY_TAB.get();
+        tab.buildContents(new net.minecraft.world.item.CreativeModeTab.ItemDisplayParameters(
+                level.enabledFeatures(), true, level.registryAccess()));
+        int standardCount = 0;
+        ItemStack creativeVitality = ItemStack.EMPTY;
+        ItemStack creativeCharred = ItemStack.EMPTY;
+        for (ItemStack display : tab.getDisplayItems()) {
+            if (display.getItem() instanceof PillItem pi) {
+                if (pi.getPillKind() == PillItem.PillKind.CHARRED) {
+                    creativeCharred = display;
+                    helper.assertTrue(display.get(AewcysAlchemyRegistries.PILL_QUALITY.get()) == null,
+                            "Creative Charred Pill must omit PILL_QUALITY to stack with brewed charred pills");
+                } else {
+                    standardCount++;
+                    PillQualityData q = display.get(AewcysAlchemyRegistries.PILL_QUALITY.get());
+                    helper.assertTrue(q != null && PillQualityData.DEFAULT.equals(q),
+                            "Creative functional pill " + pi + " must carry STANDARD (60) PILL_QUALITY");
+                    if (pi.getPillKind() == PillItem.PillKind.VITALITY) {
+                        creativeVitality = display;
+                    }
+                }
+            }
+        }
+        helper.assertTrue(standardCount == 83 && !creativeCharred.isEmpty() && !creativeVitality.isEmpty(),
+                "Creative tab must hold 83 Standard functional pills + 1 Charred pill (got " + standardCount + ")");
+        helper.assertTrue(ItemStack.isSameItemSameComponents(creativeVitality, brewedPill),
+                "Creative Vitality Pill must stack identically with brewed STANDARD Vitality Pill");
+        helper.assertTrue(ItemStack.isSameItemSameComponents(creativeCharred, new ItemStack(AewcysAlchemyRegistries.CHARRED_PILL.get())),
+                "Creative Charred Pill must stack identically with brewed Charred Pill");
+
+        // 3) TribulationWeatherManager SavedData persistence + orphan storm recovery after simulated restart
+        TribulationWeatherManager.clearForBatchSetup(level);
+        level.setWeatherParameters(12000, 0, false, false);
+        BlockPos fakeCauldronPos = helper.absolutePos(MASTER_POS);
+        TribulationWeatherManager.reportStormDemand(level, fakeCauldronPos, TribulationWeatherManager.StormDemand.THUNDER);
+        helper.assertTrue(level.getLevelData().isRaining() && level.getLevelData().isThundering(),
+                "Storm demand must immediately activate world rain & thunder");
+
+        // Simulate server restart: drop in-memory manager maps while SavedData persists on disk, then trigger LevelLoad + 42 ticks
+        TribulationWeatherManager.onLevelUnload(new net.neoforged.neoforge.event.level.LevelEvent.Unload(level));
+        TribulationWeatherManager.onLevelLoad(new net.neoforged.neoforge.event.level.LevelEvent.Load(level));
+        for (int t = 0; t < 45; t++) {
+            TribulationWeatherManager.onLevelTick(new net.neoforged.neoforge.event.tick.LevelTickEvent.Post(() -> true, level));
+        }
+        helper.assertTrue(!level.getLevelData().isRaining() && !level.getLevelData().isThundering(),
+                "Persisted storm SavedData must cleanly restore pre-storm clear weather after server restart without active cauldrons");
+
+        // 4) Tier 6/7 top-up trait scale defaults to highest consumed multiplier while main effects keep differential delta
+        ResourceLocation saintId = BuiltInRegistries.ITEM.getKey(AewcysAlchemyRegistries.CHAOS_SAINT_BODY_PILL.get());
+        PillUsageData usageSeq = PillUsageData.EMPTY;
+        var d1 = usageSeq.recordConsumption(saintId, 2, 4.20f);
+        usageSeq = d1.updated();
+        var d2 = usageSeq.recordConsumption(saintId, 2, 1.00f);
+        usageSeq = d2.updated();
+        helper.assertTrue(Math.abs(usageSeq.maxMultiplierFor(saintId) - 4.20f) < 0.001f
+                        && Math.abs(usageSeq.minMultiplierFor(saintId) - 1.00f) < 0.001f,
+                "PillUsageData must retain [1.00, 4.20] bounds cleanly");
+        var topUp = usageSeq.recordConsumption(saintId, 2, 2.40f);
+        float expectedDelta = (2.40f - 1.00f) / 2.40f;
+        float resolvedTrait = topUp.updated().resolveTraitScale(saintId, 2.40f);
+        helper.assertTrue(topUp.allowed() && topUp.toppedUp()
+                        && Math.abs(topUp.effectiveScaleRatio() - expectedDelta) < 0.005f
+                        && Math.abs(resolvedTrait - 4.20f) < 0.001f,
+                "Top-up replacement must apply differential main delta while preserving highest consumed multiplier (4.20f) for Tier 6/7 resonance trait (got trait=" + resolvedTrait + ")");
 
         helper.succeed();
     }

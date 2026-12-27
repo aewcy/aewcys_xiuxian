@@ -2,9 +2,12 @@ package com.aewcys.alchemy.event;
 
 import com.aewcys.alchemy.AewcysAlchemyMod;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.storage.ServerLevelData;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -18,11 +21,15 @@ import java.util.Map;
 /**
  * Coordinates real world weather transitions across one or more Tribulation-active cauldrons
  * per dimension, holding a ~10-second (200-tick) fade buffer before restoring pre-brew weather.
+ * Persists active pre-storm snapshots in {@link SavedData} so forced storm weather recovers
+ * cleanly if a server restarts mid-tribulation.
  */
 @EventBusSubscriber(modid = AewcysAlchemyMod.MODID)
 public final class TribulationWeatherManager {
     public static final int LEASE_TIMEOUT_TICKS = 10;
     public static final int RESTORE_GRACE_TICKS = 200;
+    private static final int RECOVERY_GRACE_TICKS = 40;
+    private static final String SAVED_DATA_NAME = AewcysAlchemyMod.MODID + "_tribulation_weather";
 
     public enum StormDemand {
         NONE,
@@ -53,7 +60,73 @@ public final class TribulationWeatherManager {
         int graceRemainingTicks = 0;
     }
 
+    private static final class StormSavedData extends SavedData {
+        static final SavedData.Factory<StormSavedData> FACTORY = new SavedData.Factory<>(
+                StormSavedData::new,
+                StormSavedData::load
+        );
+
+        boolean activeOverride = false;
+        boolean wasRaining = false;
+        boolean wasThundering = false;
+        int clearTime = 12000;
+        int rainTime = 0;
+        int thunderTime = 0;
+
+        static StormSavedData load(CompoundTag tag, HolderLookup.Provider registries) {
+            StormSavedData data = new StormSavedData();
+            data.activeOverride = tag.getBoolean("ActiveOverride");
+            data.wasRaining = tag.getBoolean("WasRaining");
+            data.wasThundering = tag.getBoolean("WasThundering");
+            data.clearTime = tag.contains("ClearTime") ? tag.getInt("ClearTime") : 12000;
+            data.rainTime = tag.getInt("RainTime");
+            data.thunderTime = tag.getInt("ThunderTime");
+            return data;
+        }
+
+        @Override
+        public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+            tag.putBoolean("ActiveOverride", activeOverride);
+            if (activeOverride) {
+                tag.putBoolean("WasRaining", wasRaining);
+                tag.putBoolean("WasThundering", wasThundering);
+                tag.putInt("ClearTime", clearTime);
+                tag.putInt("RainTime", rainTime);
+                tag.putInt("ThunderTime", thunderTime);
+            }
+            return tag;
+        }
+
+        void setActiveSnapshot(WeatherSnapshot snap) {
+            this.activeOverride = true;
+            this.wasRaining = snap.wasRaining();
+            this.wasThundering = snap.wasThundering();
+            this.clearTime = snap.clearTime();
+            this.rainTime = snap.rainTime();
+            this.thunderTime = snap.thunderTime();
+            setDirty();
+        }
+
+        void clearOverride() {
+            if (!activeOverride) {
+                return;
+            }
+            this.activeOverride = false;
+            this.wasRaining = false;
+            this.wasThundering = false;
+            this.clearTime = 12000;
+            this.rainTime = 0;
+            this.thunderTime = 0;
+            setDirty();
+        }
+
+        WeatherSnapshot toSnapshot() {
+            return new WeatherSnapshot(wasRaining, wasThundering, clearTime, rainTime, thunderTime);
+        }
+    }
+
     private static final Map<ResourceKey<Level>, DimensionStormState> STATES = new HashMap<>();
+    private static final Map<ResourceKey<Level>, Integer> PENDING_RESTORE = new HashMap<>();
 
     private TribulationWeatherManager() {
     }
@@ -63,9 +136,16 @@ public final class TribulationWeatherManager {
             releaseStormDemand(level, pos);
             return;
         }
+        PENDING_RESTORE.remove(level.dimension());
         DimensionStormState state = STATES.computeIfAbsent(level.dimension(), k -> new DimensionStormState());
         if (!state.active && state.graceRemainingTicks <= 0) {
-            state.snapshot = WeatherSnapshot.capture(level);
+            StormSavedData saved = level.getDataStorage().computeIfAbsent(StormSavedData.FACTORY, SAVED_DATA_NAME);
+            if (saved.activeOverride) {
+                state.snapshot = saved.toSnapshot();
+            } else {
+                state.snapshot = WeatherSnapshot.capture(level);
+                saved.setActiveSnapshot(state.snapshot);
+            }
         }
         state.leases.put(pos.immutable(), new Lease(demand, level.getGameTime() + LEASE_TIMEOUT_TICKS));
         state.active = true;
@@ -97,9 +177,25 @@ public final class TribulationWeatherManager {
 
     public static void clearForBatchSetup(ServerLevel level) {
         STATES.remove(level.dimension());
+        PENDING_RESTORE.remove(level.dimension());
+        StormSavedData saved = level.getDataStorage().get(StormSavedData.FACTORY, SAVED_DATA_NAME);
+        if (saved != null) {
+            saved.clearOverride();
+        }
         level.setWeatherParameters(12000, 0, false, false);
         level.setRainLevel(0.0f);
         level.setThunderLevel(0.0f);
+    }
+
+    @SubscribeEvent
+    public static void onLevelLoad(LevelEvent.Load event) {
+        if (!(event.getLevel() instanceof ServerLevel sl)) {
+            return;
+        }
+        StormSavedData saved = sl.getDataStorage().get(StormSavedData.FACTORY, SAVED_DATA_NAME);
+        if (saved != null && saved.activeOverride) {
+            PENDING_RESTORE.put(sl.dimension(), RECOVERY_GRACE_TICKS);
+        }
     }
 
     @SubscribeEvent
@@ -109,8 +205,22 @@ public final class TribulationWeatherManager {
         }
         DimensionStormState state = STATES.get(level.dimension());
         if (state == null) {
+            Integer wait = PENDING_RESTORE.get(level.dimension());
+            if (wait != null) {
+                if (wait > 1) {
+                    PENDING_RESTORE.put(level.dimension(), wait - 1);
+                } else {
+                    PENDING_RESTORE.remove(level.dimension());
+                    StormSavedData saved = level.getDataStorage().get(StormSavedData.FACTORY, SAVED_DATA_NAME);
+                    if (saved != null && saved.activeOverride) {
+                        restorePreStormWeather(level, saved.toSnapshot());
+                        saved.clearOverride();
+                    }
+                }
+            }
             return;
         }
+        PENDING_RESTORE.remove(level.dimension());
 
         long now = level.getGameTime();
         Iterator<Map.Entry<BlockPos, Lease>> it = state.leases.entrySet().iterator();
@@ -146,9 +256,17 @@ public final class TribulationWeatherManager {
                 }
             } else {
                 restorePreStormWeather(level, state.snapshot);
+                StormSavedData saved = level.getDataStorage().get(StormSavedData.FACTORY, SAVED_DATA_NAME);
+                if (saved != null) {
+                    saved.clearOverride();
+                }
                 STATES.remove(level.dimension());
             }
         } else if (state.leases.isEmpty()) {
+            StormSavedData saved = level.getDataStorage().get(StormSavedData.FACTORY, SAVED_DATA_NAME);
+            if (saved != null) {
+                saved.clearOverride();
+            }
             STATES.remove(level.dimension());
         }
     }
@@ -157,6 +275,7 @@ public final class TribulationWeatherManager {
     public static void onLevelUnload(LevelEvent.Unload event) {
         if (event.getLevel() instanceof ServerLevel sl) {
             STATES.remove(sl.dimension());
+            PENDING_RESTORE.remove(sl.dimension());
         }
     }
 

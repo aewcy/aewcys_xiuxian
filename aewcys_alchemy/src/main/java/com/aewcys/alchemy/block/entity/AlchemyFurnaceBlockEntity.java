@@ -3679,6 +3679,27 @@ public class AlchemyFurnaceBlockEntity extends BlockEntity {
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
+        saveSharedState(tag, registries);
+
+        tag.putString("LastBrewRecipeId", lastBrewRecipeId);
+        tag.putString("LastBrewResultId", lastBrewResultId);
+        tag.putInt("LastBrewTier", lastBrewTier);
+        tag.putInt("LastBrewMainCount", lastBrewMainCount);
+        ListTag lastIngs = new ListTag();
+        for (String id : lastBrewIngredientIds) {
+            lastIngs.add(StringTag.valueOf(id));
+        }
+        tag.put("LastBrewIngredientIds", lastIngs);
+        tag.putBoolean("LastBrewOrdFlame", lastBrewOrdFlame);
+        tag.putBoolean("LastBrewSoulFlame", lastBrewSoulFlame);
+        tag.putInt("LastBrewPurity", lastBrewPurity);
+        tag.putBoolean("LastBrewTribulation", lastBrewTribulation);
+        if (lastOperatorUuid != null) {
+            tag.putUUID("LastOperator", lastOperatorUuid);
+        }
+    }
+
+    private void saveSharedState(CompoundTag tag, HolderLookup.Provider registries) {
         ContainerHelper.saveAllItems(tag, ingredients, registries);
         ListTag outList = new ListTag();
         for (ItemStack s : outputs) {
@@ -3735,23 +3756,6 @@ public class AlchemyFurnaceBlockEntity extends BlockEntity {
         tag.putBoolean("TurbidLiquid", turbidLiquid);
         tag.putBoolean("PlaqueReady", plaqueReady);
         tag.putInt("PlaqueMainCount", plaqueMainCount);
-
-        tag.putString("LastBrewRecipeId", lastBrewRecipeId);
-        tag.putString("LastBrewResultId", lastBrewResultId);
-        tag.putInt("LastBrewTier", lastBrewTier);
-        tag.putInt("LastBrewMainCount", lastBrewMainCount);
-        ListTag lastIngs = new ListTag();
-        for (String id : lastBrewIngredientIds) {
-            lastIngs.add(StringTag.valueOf(id));
-        }
-        tag.put("LastBrewIngredientIds", lastIngs);
-        tag.putBoolean("LastBrewOrdFlame", lastBrewOrdFlame);
-        tag.putBoolean("LastBrewSoulFlame", lastBrewSoulFlame);
-        tag.putInt("LastBrewPurity", lastBrewPurity);
-        tag.putBoolean("LastBrewTribulation", lastBrewTribulation);
-        if (lastOperatorUuid != null) {
-            tag.putUUID("LastOperator", lastOperatorUuid);
-        }
     }
 
     @Override
@@ -3851,7 +3855,9 @@ public class AlchemyFurnaceBlockEntity extends BlockEntity {
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        return saveWithoutMetadata(registries);
+        CompoundTag tag = new CompoundTag();
+        saveSharedState(tag, registries);
+        return tag;
     }
 
     @Nullable

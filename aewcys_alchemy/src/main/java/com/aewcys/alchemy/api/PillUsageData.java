@@ -73,6 +73,22 @@ public record PillUsageData(Map<String, List<Float>> consumedMultipliers) {
         return slots.get(0);
     }
 
+    public float maxMultiplierFor(ResourceLocation pillId) {
+        List<Float> slots = slotsFor(pillId);
+        if (slots.isEmpty()) {
+            return 0.0f;
+        }
+        return slots.get(slots.size() - 1);
+    }
+
+    /**
+     * Resolves the effective Tier 6/7 resonance trait multiplier using the highest consumed
+     * multiplier recorded for this pill, so top-up replacement never weakens trait strength.
+     */
+    public float resolveTraitScale(ResourceLocation pillId, float currentMultiplier) {
+        return Math.max(currentMultiplier, maxMultiplierFor(pillId));
+    }
+
     public boolean canConsumeOrTopUp(ResourceLocation pillId, int maxDoses, float incomingMultiplier) {
         if (maxDoses <= 0 || pillId == null) {
             return true;

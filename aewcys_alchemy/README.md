@@ -43,7 +43,7 @@ $env:Path = "$env:JAVA_HOME\bin;$env:Path"
 # 编译检查
 .\gradlew.bat compileJava
 
-# 构建并运行全部 56 项自动化玩法测试（GameTest）
+# 构建并运行全部 58 项自动化玩法测试（GameTest）
 .\gradlew.bat build runGameTestServer --console=plain
 
 # 启动测试客户端

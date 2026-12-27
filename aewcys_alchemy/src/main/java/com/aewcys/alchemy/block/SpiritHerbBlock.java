@@ -4,6 +4,7 @@ import com.aewcys.alchemy.AewcysAlchemyMod;
 import com.aewcys.alchemy.api.HerbMaturityData;
 import com.aewcys.alchemy.api.PillQualityData;
 import com.aewcys.alchemy.block.entity.AlchemyFurnaceBlockEntity;
+import com.aewcys.alchemy.event.HerbIdentificationHandler;
 import com.aewcys.alchemy.item.JadeHerbSpadeItem;
 import com.aewcys.alchemy.item.PillItem;
 import com.aewcys.alchemy.registry.AewcysAlchemyRegistries;
@@ -422,10 +423,15 @@ public class SpiritHerbBlock extends BushBlock implements BonemealableBlock {
             for (int dy = -2; dy <= 2; dy++) {
                 for (int dz = -radius; dz <= radius; dz++) {
                     cursor.set(center.getX() + dx, center.getY() + dy, center.getZ() + dz);
+                    if (!level.hasChunk(cursor.getX() >> 4, cursor.getZ() >> 4)) {
+                        continue;
+                    }
                     BlockState bs = level.getBlockState(cursor);
                     if (bs.getBlock() instanceof AlchemyFurnaceBlock fb) {
                         BlockPos masterPos = fb.getMasterPos(bs, cursor);
-                        if (level.getBlockEntity(masterPos) instanceof AlchemyFurnaceBlockEntity be && be.isAnyFlameLit()) {
+                        if (level.hasChunk(masterPos.getX() >> 4, masterPos.getZ() >> 4)
+                                && level.getBlockEntity(masterPos) instanceof AlchemyFurnaceBlockEntity be
+                                && be.isAnyFlameLit()) {
                             if (be.isOrdinaryLit() && be.isSoulLit()) {
                                 return 1.0f;
                             }
@@ -449,6 +455,9 @@ public class SpiritHerbBlock extends BushBlock implements BonemealableBlock {
             for (int dy = -2; dy <= 2; dy++) {
                 for (int dz = -radius; dz <= radius; dz++) {
                     cursor.set(center.getX() + dx, center.getY() + dy, center.getZ() + dz);
+                    if (!level.hasChunk(cursor.getX() >> 4, cursor.getZ() >> 4)) {
+                        continue;
+                    }
                     if (matcher.test(level.getBlockState(cursor), cursor)) {
                         return true;
                     }
@@ -465,6 +474,9 @@ public class SpiritHerbBlock extends BushBlock implements BonemealableBlock {
             for (int dy = -2; dy <= 2; dy++) {
                 for (int dz = -radius; dz <= radius; dz++) {
                     cursor.set(center.getX() + dx, center.getY() + dy, center.getZ() + dz);
+                    if (!level.hasChunk(cursor.getX() >> 4, cursor.getZ() >> 4)) {
+                        continue;
+                    }
                     if (matcher.test(level.getBlockState(cursor), cursor)) {
                         count++;
                     }
@@ -514,6 +526,16 @@ public class SpiritHerbBlock extends BushBlock implements BonemealableBlock {
         if (!level.isClientSide()) {
             int age = state.getValue(AGE);
             Component name = this.getName();
+            if (!HerbIdentificationHandler.isKnownBy(player, new ItemStack(this.asItem()))) {
+                String stageKey = age <= 0
+                        ? "message.aewcys_alchemy.herb_stage_sprout"
+                        : (age >= MAX_AGE && resolveHarvestTier(state) == HerbMaturityData.Tier.CENTURY
+                        ? "message.aewcys_alchemy.herb_stage_century"
+                        : "message.aewcys_alchemy.herb_stage_mature");
+                player.displayClientMessage(Component.translatable("message.aewcys_alchemy.herb_inspect_unidentified",
+                        name, Component.translatable(stageKey)), true);
+                return InteractionResult.sidedSuccess(false);
+            }
             if (age <= 0) {
                 player.displayClientMessage(Component.translatable("message.aewcys_alchemy.herb_inspect_sprout", name), true);
             } else if (age >= MAX_AGE) {

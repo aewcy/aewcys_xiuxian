@@ -352,6 +352,7 @@ public class PillItem extends Item {
             PillQualityData quality = stack.getOrDefault(AewcysAlchemyRegistries.PILL_QUALITY.get(), PillQualityData.DEFAULT);
             float scale = quality.efficacyMultiplier();
             float bonusScale = scale;
+            float traitScale = scale;
             boolean grantPermanentBonus = true;
             int ampBoost = quality.amplifierBoost();
 
@@ -364,6 +365,7 @@ public class PillItem extends Item {
                     if (kind.isSoftBonusCap()) {
                         grantPermanentBonus = false;
                         bonusScale = 0.0f;
+                        traitScale = usage.resolveTraitScale(pillId, quality.efficacyMultiplier());
                     } else {
                         player.displayClientMessage(Component.translatable("message.aewcys_alchemy.pill_tolerance_full",
                                 stack.getHoverName(), String.format(Locale.ROOT, "%.2f", outcome.previousMultiplier())), true);
@@ -371,6 +373,7 @@ public class PillItem extends Item {
                     }
                 } else {
                     player.setData(AewcysAlchemyRegistries.PILL_USAGE.get(), outcome.updated());
+                    traitScale = outcome.updated().resolveTraitScale(pillId, quality.efficacyMultiplier());
                     if (player instanceof ServerPlayer serverPlayer) {
                         AewcysAlchemyNetwork.syncPillUsage(serverPlayer);
                     }
@@ -871,7 +874,7 @@ public class PillItem extends Item {
                 }
             }
             if (livingEntity instanceof ServerPlayer serverPlayer) {
-                ImmortalitySoftBridge.applyPillEffects(serverPlayer, kind, quality, scale, grantPermanentBonus, bonusScale);
+                ImmortalitySoftBridge.applyPillEffects(serverPlayer, kind, quality, scale, grantPermanentBonus, bonusScale, traitScale);
                 net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(
                         new AlchemyEvents.PillConsumedEvent(serverPlayer, stack.copy(), quality, scale));
             }

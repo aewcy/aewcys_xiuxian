@@ -4,9 +4,12 @@ import com.aewcys.alchemy.api.HerbMaturityData;
 import com.aewcys.alchemy.block.SpiritHerbBlock;
 import com.aewcys.alchemy.block.SpiritHerbSpec;
 import com.aewcys.alchemy.block.StarfallFlowerBlock;
+import com.aewcys.alchemy.client.ClientKnownHerbsCache;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -158,7 +161,13 @@ public class SpiritHerbItem extends Item {
         SpiritHerbSpec spec = blockSupplier.get().getSpec();
         if (flag.hasShiftDown()) {
             tooltip.add(Component.translatable("tooltip.aewcys_alchemy.herb_plant_hint").withStyle(ChatFormatting.DARK_GRAY));
-            tooltip.add(Component.translatable(spec.centuryConditionKey()).withStyle(ChatFormatting.DARK_AQUA));
+            ResourceLocation id = BuiltInRegistries.ITEM.getKey(this);
+            if (ClientKnownHerbsCache.isKnown(id)) {
+                tooltip.add(Component.translatable(spec.centuryConditionKey()).withStyle(ChatFormatting.DARK_AQUA));
+            } else {
+                tooltip.add(Component.translatable("tooltip.aewcys_alchemy.herb_century_array_locked")
+                        .withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
+            }
         }
     }
 }

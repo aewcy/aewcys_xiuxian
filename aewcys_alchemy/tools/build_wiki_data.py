@@ -113,11 +113,11 @@ MOB_EFFECT_ZH: dict[str, str] = {
 # Locked 12 Cultivation Dimensions per-pill Xianxia bonuses (Medium/Standard 1.0x baseline).
 # Each entry: (roleTag, danduBase, [(label, baseVal, unit, scales, kind), ...])
 # kind: 'buff' | 'cult' | 'break' | 'cleanse' | 'longevity' | 'special'
-XIANXIA_BONUSES: dict[str, tuple[str, int, list[tuple[str, float, str, bool, str]]]] = {
+XIANXIA_BONUSES: dict[str, tuple[str, float, list[tuple[str, float, str, bool, str]]]] = {
     # ==================== Tier 1 凡品 (炼气 / 开脉) ====================
     "vitality_pill": ("疗伤回血", 0, [("回血", 6, "", True, "buff")]),
-    "qi_gathering_pill": ("修为积累", 3, [("修为", 65, "", True, "cult")]),
-    "meridian_opening_pill": ("破境核心", 5, [("开脉破境率", 18, "%", True, "break"), ("道基稳固", 5, "", True, "buff")]),
+    "qi_gathering_pill": ("修为积累", 3.3, [("修为", 65, "", True, "cult")]),
+    "meridian_opening_pill": ("破境核心", 4.5, [("开脉破境率", 18, "%", True, "break"), ("道基稳固", 5, "", True, "buff")]),
     "gale_stride_pill": ("御风遁速", 0, [("限时移速(35s)", 0.025, "", True, "buff")]),
     "mortal_bone_temper_pill": ("锻体护道", 0, [("永久防御", 0.5, "", True, "buff")]),
     "nectar_detox_pill": ("清毒净煞", 0, [("消解丹毒", 25, "", True, "cleanse"), ("清除负面状态", 0, "", False, "cleanse")]),
@@ -127,8 +127,8 @@ XIANXIA_BONUSES: dict[str, tuple[str, int, list[tuple[str, float, str, bool, str
     # ==================== Tier 2 黄品 (筑基) ====================
     "qingling_pill": ("清毒净煞", 0, [("消解丹毒", 36, "", True, "cleanse"), ("清除负面状态", 0, "", False, "cleanse")]),
     "frostjade_spirit_pill": ("灵力滋养", 0, [("灵力恢复", 120, "", True, "buff")]),
-    "yellowbud_pill": ("修为积累", 4, [("修为", 143, "", True, "cult")]),
-    "foundation_pill": ("破境核心", 6, [("筑基破境率", 18, "%", True, "break"), ("道基稳固", 5, "", True, "buff")]),
+    "yellowbud_pill": ("修为积累", 4.1, [("修为", 143, "", True, "cult")]),
+    "foundation_pill": ("破境核心", 5.5, [("筑基破境率", 18, "%", True, "break"), ("道基稳固", 5, "", True, "buff")]),
     "lihuo_surge_pill": ("攻伐爆发", 0, [("限时物攻(45s)", 5, "", True, "buff"), ("限时法攻(45s)", 25, "%", True, "buff"), ("心境躁动", 4, "", False, "special")]),
     "yellow_fortify_pill": ("锻体护道", 0, [("永久防御", 0.8, "", True, "buff")]),
     "enlightenment_pill": ("悟道开窍", 2, [("永久悟性", 3, "", True, "buff")]),
@@ -137,8 +137,8 @@ XIANXIA_BONUSES: dict[str, tuple[str, int, list[tuple[str, float, str, bool, str
     # ==================== Tier 3 玄品 (金丹) ====================
     "bixie_pill": ("清毒净煞", 0, [("消解丹毒", 50, "", True, "cleanse"), ("清除负面状态", 0, "", False, "cleanse")]),
     "dragonblood_restore_pill": ("疗伤回血", 0, [("回血", 18, "", True, "buff")]),
-    "purple_sun_condense_pill": ("修为积累", 5, [("修为", 315, "", True, "cult")]),
-    "golden_core_pill": ("破境核心", 7, [("结金破境率", 18, "%", True, "break"), ("道基稳固", 5, "", True, "buff")]),
+    "purple_sun_condense_pill": ("修为积累", 4.9, [("修为", 315, "", True, "cult")]),
+    "golden_core_pill": ("破境核心", 6.5, [("结金破境率", 18, "%", True, "break"), ("道基稳固", 5, "", True, "buff")]),
     "azure_plume_wind_pill": ("御风遁速", 0, [("限时移速(70s)", 0.06, "", True, "buff")]),
     "darkscale_temper_pill": ("锻体护道", 0, [("永久防御", 1.2, "", True, "buff")]),
     "purple_sun_longevity_pill": ("延年益寿", 0, [("寿元", 20, "年", True, "longevity")]),
@@ -146,8 +146,8 @@ XIANXIA_BONUSES: dict[str, tuple[str, int, list[tuple[str, float, str, bool, str
 
     # ==================== Tier 4 极品 (元婴) ====================
     "spirit_pill": ("灵力滋养", 0, [("灵力恢复", 380, "", True, "buff"), ("永久灵力上限(限2颗)", 90, "", True, "buff")]),
-    "azure_lotus_nascent_pill": ("修为积累", 6, [("修为", 692, "", True, "cult")]),
-    "nascent_soul_pill": ("破境核心", 8, [("凝婴破境率", 18, "%", True, "break"), ("道基稳固", 5, "", True, "buff")]),
+    "azure_lotus_nascent_pill": ("修为积累", 5.7, [("修为", 692, "", True, "cult")]),
+    "nascent_soul_pill": ("破境核心", 7.5, [("凝婴破境率", 18, "%", True, "break"), ("道基稳固", 5, "", True, "buff")]),
     "thundervein_breaker_pill": ("攻伐爆发", 0, [("限时物攻(60s)", 9, "", True, "buff"), ("限时法攻(60s)", 40, "%", True, "buff"), ("心境躁动", 5, "", False, "special")]),
     "bloodjade_bone_pill": ("锻体护道", 0, [("永久防御", 1.8, "", True, "buff")]),
     "nether_demon_quell_pill": ("清毒净煞", 0, [("消解丹毒", 70, "", True, "cleanse"), ("心境归稳", 18, "", True, "cleanse"), ("清除负面状态", 0, "", False, "cleanse")]),
@@ -155,41 +155,41 @@ XIANXIA_BONUSES: dict[str, tuple[str, int, list[tuple[str, float, str, bool, str
     "xuanyin_cold_marrow_pill": ("灵力滋养", 0, [("灵力恢复", 600, "", True, "buff"), ("永久灵力上限(限2颗)", 160, "", True, "buff")]),
 
     # ==================== Tier 5 灵品 (化神) ====================
-    "nine_turn_pill": ("全能奇丹", 7, [("修为", 1054, "", True, "cult"), ("瞬回气血", 10, "", True, "buff")]),
+    "nine_turn_pill": ("全能奇丹", 6.5, [("修为", 1054, "", True, "cult"), ("瞬回气血", 10, "", True, "buff")]),
     "taixuan_revive_pill": ("疗伤回血", 0, [("回血", 32, "", True, "buff")]),
-    "deity_transform_pill": ("破境核心", 9, [("化神破境率", 18, "%", True, "break"), ("道基稳固", 5, "", True, "buff")]),
+    "deity_transform_pill": ("破境核心", 8.5, [("化神破境率", 18, "%", True, "break"), ("道基稳固", 5, "", True, "buff")]),
     "chixiao_skyburn_pill": ("攻伐爆发", 0, [("限时物攻(75s)", 14, "", True, "buff"), ("限时法攻(75s)", 60, "%", True, "buff"), ("心境躁动", 6, "", False, "special")]),
     "zhenyue_immortal_body_pill": ("锻体护道", 0, [("永久防御", 2.8, "", True, "buff")]),
     "taiyin_dust_cleanse_pill": ("清毒净煞", 0, [("消解丹毒", 100, "", True, "cleanse"), ("心境归稳", 30, "", True, "cleanse"), ("清除负面状态", 0, "", False, "cleanse")]),
     "nine_leaf_longevity_pill": ("延年益寿", 0, [("寿元", 65, "年", True, "longevity")]),
-    "starfall_purify_pill": ("洗髓净脉", 0, [("削减杂根权重", 80, "", True, "special"), ("消解丹毒", 15, "", True, "cleanse")]),
+    "starfall_purify_pill": ("洗髓净脉", 0, [("削减杂根权重", 80, "", True, "special"), ("消解丹毒", 15, "", True, "cleanse"), ("清除负面状态", 0, "", False, "cleanse")]),
 
     # ==================== Tier 6 天品 (合道) ====================
     "taixu_star_pill": ("御风遁速", 0, [("限时移速(90s)", 0.10, "", True, "buff"), ("天品特质", 0, "", False, "special")]),
     "violet_heaven_pill": ("天品异变", 0, [("灵力恢复", 210, "", True, "buff"), ("人物护劫减伤(90s)", 15, "%", True, "special"), ("天品特质", 0, "", False, "special")]),
     "jiuyou_meridian_pill": ("疗伤回血", 0, [("回血", 48, "", True, "buff"), ("天品特质", 0, "", False, "special")]),
-    "tianyuan_harmony_qi_pill": ("修为积累", 7, [("修为", 3350, "", True, "cult"), ("天品特质", 0, "", False, "special")]),
-    "dao_harmony_pill": ("破境核心", 10, [("合道破境率", 18, "%", True, "break"), ("道基稳固", 5, "", True, "buff"), ("天品特质", 0, "", False, "special")]),
+    "tianyuan_harmony_qi_pill": ("修为积累", 7.3, [("修为", 3350, "", True, "cult"), ("天品特质", 0, "", False, "special")]),
+    "dao_harmony_pill": ("破境核心", 9.5, [("合道破境率", 18, "%", True, "break"), ("道基稳固", 5, "", True, "buff"), ("天品特质", 0, "", False, "special")]),
     "solar_trueflame_pill": ("攻伐爆发", 0, [("限时物攻(90s)", 20, "", True, "buff"), ("限时法攻(90s)", 85, "%", True, "buff"), ("心境躁动", 7, "", False, "special"), ("天品特质", 0, "", False, "special")]),
     "great_dao_mind_pill": ("清毒净煞", 0, [("消解丹毒", 135, "", True, "cleanse"), ("锁稳心境 90秒", 0, "", False, "cleanse"), ("清除负面状态", 0, "", False, "cleanse"), ("天品特质", 0, "", False, "special")]),
     "dragonblood_longevity_pill": ("延年益寿", 0, [("寿元", 150, "年", True, "longevity"), ("天品特质", 0, "", False, "special")]),
-    "taixu_spirit_wash_pill": ("太虚洗灵", 0, [("削减杂根权重", 160, "", True, "special"), ("消解丹毒", 30, "", True, "cleanse"), ("天品特质", 0, "", False, "special")]),
+    "taixu_spirit_wash_pill": ("太虚洗灵", 0, [("削减杂根权重", 160, "", True, "special"), ("消解丹毒", 30, "", True, "cleanse"), ("回血", 20, "", True, "buff"), ("清除负面状态", 0, "", False, "cleanse"), ("天品特质", 0, "", False, "special")]),
 
     # ==================== Tier 7 仙品 (渡劫飞升) ====================
     "taiyi_immortal_pill": ("终极仙丹", 0, [("灵力恢复", 245, "", True, "buff"), ("仙品特质", 0, "", False, "special")]),
     "nirvana_undying_pill": ("疗伤回血", 0, [("回血", 80, "", True, "buff"), ("仙品特质", 0, "", False, "special")]),
-    "ziwei_creation_pill": ("修为积累", 8, [("修为", 7371, "", True, "cult"), ("仙品特质", 0, "", False, "special")]),
-    "ascension_tribulation_pill": ("飞升破境", 11, [("飞升破境率", 18, "%", True, "break"), ("道基稳固", 5, "", True, "buff"), ("人物护劫减伤(120s)", 25, "%", True, "special"), ("仙品特质", 0, "", False, "special")]),
+    "ziwei_creation_pill": ("修为积累", 8.1, [("修为", 7370, "", True, "cult"), ("仙品特质", 0, "", False, "special")]),
+    "ascension_tribulation_pill": ("飞升破境", 10.5, [("飞升破境率", 18, "%", True, "break"), ("道基稳固", 5, "", True, "buff"), ("人物护劫减伤(120s)", 25, "%", True, "special"), ("仙品特质", 0, "", False, "special")]),
     "ziwei_star_dome_pill": ("攻伐爆发", 0, [("限时物攻(120s)", 30, "", True, "buff"), ("限时法攻(120s)", 120, "%", True, "buff"), ("心境躁动", 8, "", False, "special"), ("仙品特质", 0, "", False, "special")]),
     "chaos_saint_body_pill": ("锻体护道", 0, [("永久防御", 4.5, "", True, "buff"), ("仙品特质", 0, "", False, "special")]),
     "taichu_immaculate_pill": ("清毒净煞", 0, [("彻底清零丹毒", 0, "", False, "cleanse"), ("锁稳心境 180秒", 0, "", False, "cleanse"), ("清除负面状态", 0, "", False, "cleanse"), ("仙品特质", 0, "", False, "special")]),
     "taiyi_longevity_pill": ("延年益寿", 0, [("寿元", 400, "年", True, "longevity"), ("仙品特质", 0, "", False, "special")]),
-    "hongmeng_physique_pill": ("逆天易体", 0, [("觉醒鸿蒙先天道体", 0, "", False, "special"), ("清负面 + 回血36", 0, "", False, "special"), ("仙品特质", 0, "", False, "special")]),
+    "hongmeng_physique_pill": ("逆天易体", 0, [("觉醒鸿蒙先天道体", 0, "", False, "special"), ("回血", 36, "", True, "buff"), ("清除负面状态", 0, "", False, "cleanse"), ("仙品特质", 0, "", False, "special")]),
 }
 
 # Register all 25 Five-Element Spirit-Root Pills (T1..T5) into XIANXIA_BONUSES (1000-pt scale)
 ROOT_WEIGHT_BY_TIER = {1: 20, 2: 35, 3: 65, 4: 110, 5: 180}
-ROOT_DANDU_BY_TIER = {1: 3, 2: 4, 3: 6, 4: 8, 5: 10}
+ROOT_DANDU_BY_TIER = {1: 2.0, 2: 2.5, 3: 3.0, 4: 3.5, 5: 4.0}
 ROOT_AFFINITY_BY_TIER = {1: 6, 2: 10, 3: 15, 4: 22, 5: 30}
 ELEM_ZH_LABEL = {"metal": "金", "wood": "木", "water": "水", "fire": "火", "earth": "土"}
 
