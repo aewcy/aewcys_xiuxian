@@ -48,10 +48,20 @@ public record UpdateTuningPayload(StatKey statKey, float scale, boolean quietScr
 
     public static void handleServer(UpdateTuningPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
-            if (!(context.player() instanceof ServerPlayer player)) {
+            if (!(context.player() instanceof ServerPlayer player) || !Float.isFinite(payload.scale())) {
                 return;
             }
             PlayerCultivationData data = CultivationLogic.getData(player);
+            int realm = data.realm().level();
+            if (payload.statKey() == StatKey.CRUISE_FLIGHT_SCALE && realm < 3) {
+                return;
+            }
+            if (payload.statKey() == StatKey.ESCAPE_FLIGHT_SCALE && realm < 4) {
+                return;
+            }
+            if ((payload.statKey() == StatKey.ATTACK_POWER_SCALE || payload.statKey() == StatKey.MINING_SPEED_SCALE) && realm < 2) {
+                return;
+            }
             PlayerCultivationData.TuningState t = data.tuning();
             PlayerCultivationData.TuningState nextTuning = switch (payload.statKey()) {
                 case CRUISE_FLIGHT_SCALE -> t.withCruiseFlightScale(payload.scale());

@@ -9,8 +9,11 @@ import com.aewcys.immortality.api.CultivationLoadoutData;
 import com.aewcys.immortality.api.CultivationRealm;
 import com.aewcys.immortality.api.FoundationGrade;
 import com.aewcys.immortality.api.PlayerCultivationData;
+import com.aewcys.immortality.api.SpiritStoneData;
+import com.aewcys.immortality.api.SpiritStoneGrade;
 import com.aewcys.immortality.api.StartMode;
 import com.aewcys.immortality.entity.PutuanSeatEntity;
+import com.aewcys.immortality.item.SpiritStoneItem;
 import com.aewcys.immortality.logic.CultivationLogic;
 import com.aewcys.immortality.logic.FlightHandler;
 import com.aewcys.immortality.registry.AewcysImmortalityRegistries;
@@ -229,7 +232,7 @@ public class ImmortalityGameTests {
         helper.assertTrue(CultivationAPI.getData(player).lifecycle().hasNirvanaShield(),
                 "Tier 7 trait must grant Nirvana Shield");
 
-        player.hurt(helper.getLevel().damageSources().genericKill(), 999.0f);
+        player.hurt(helper.getLevel().damageSources().genericKill(), player.getMaxHealth() + 1000.0f);
         helper.assertTrue(player.isAlive(), "Nirvana Shield must prevent lethal death once");
         helper.assertFalse(CultivationAPI.getData(player).lifecycle().hasNirvanaShield(),
                 "Nirvana Shield must be consumed after saving life");
@@ -268,19 +271,26 @@ public class ImmortalityGameTests {
         FlightHandler.tickServer(player);
         helper.assertFalse(FlightHandler.isEscapeLightActive(player), "Foundation must never enter Escape-Light");
 
-        // Clear sword -> Golden Core bare-handed short-duration flight
+        // Clear sword -> Golden Core bare-handed flight gated strictly by Spirit Energy, NO Escape-Light until Nascent Soul
         player.setData(AewcysImmortalityRegistries.CULTIVATION_LOADOUT.get(), CultivationLoadoutData.EMPTY);
         CultivationAPI.debugSetRealm(player, CultivationRealm.GOLDEN_CORE, 0);
         FlightHandler.tickServer(player);
         var coreElig = FlightHandler.getFlightEligibility(player, CultivationAPI.getData(player));
-        helper.assertTrue(player.getAbilities().mayfly && coreElig.limitedDuration() && coreElig.escapeBps() >= 280.0f,
-                "Golden Core bare-handed flight must enable mayfly with timed endurance and Escape-Light >= 280");
+        helper.assertTrue(player.getAbilities().mayfly && !coreElig.limitedDuration() && coreElig.escapeBps() == 0.0f,
+                "Golden Core bare-handed flight must enable mayfly with Escape-Light locked until Nascent Soul");
 
         player.getAbilities().flying = true;
-        int startEndurance = FlightHandler.getGoldenCoreEndurance(player);
-        FlightHandler.tickServer(player);
-        helper.assertTrue(FlightHandler.getGoldenCoreEndurance(player) < startEndurance,
-                "Bare-handed Golden Core flying must consume flight endurance");
+        FlightHandler.startEscapeLight(player);
+        for (int i = 0; i < FlightHandler.ESCAPE_CHARGE_TICKS + 1; i++) {
+            FlightHandler.tickServer(player);
+        }
+        helper.assertFalse(FlightHandler.isEscapeLightActive(player), "Golden Core must NEVER enter Escape-Light");
+        double startSpirit = CultivationAPI.getData(player).spiritEnergy();
+        for (int i = 0; i < 10; i++) {
+            FlightHandler.tickServer(player);
+        }
+        helper.assertTrue(CultivationAPI.getData(player).spiritEnergy() < startSpirit - 10.0,
+                "Bare-handed Golden Core flying must consume fixed Spirit Energy every 0.5s");
 
         // Nascent Soul / Dao Harmony / Immortal -> progressively higher Escape-Light tiers
         CultivationAPI.debugSetRealm(player, CultivationRealm.NASCENT_SOUL, 0);
@@ -539,6 +549,756 @@ public class ImmortalityGameTests {
         helper.assertFalse(CultivationAPI.getData(player).meditating(), "Breaking Putuan must stop meditation");
         helper.assertTrue(level.getEntitiesOfClass(PutuanSeatEntity.class, new AABB(absPos)).isEmpty(),
                 "Breaking Putuan must discard PutuanSeatEntity");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void spiritStonesAbsorptionAndConversions(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = makeTestPlayer(helper, "spirit_stone_tester");
+
+        // 1) Mortal cannot absorb Spirit Stones
+        ItemStack lowStack = new ItemStack(AewcysImmortalityRegistries.LOW_GRADE_SPIRIT_STONE.get(), 1);
+        player.setItemInHand(InteractionHand.MAIN_HAND, lowStack);
+        var mortalRes = lowStack.use(level, player, InteractionHand.MAIN_HAND);
+        helper.assertFalse(mortalRes.getResult().consumesAction(), "Mortal must not be able to absorb Spirit Stones");
+
+        // 2) Full Qi cultivator also cannot waste a stone
+        CultivationLogic.selectNormalMode(player, new int[]{820, 45, 45, 45, 45}, 110);
+        CultivationAPI.debugSetRealm(player, CultivationRealm.GOLDEN_CORE, 0);
+        CultivationAPI.restoreSpiritEnergy(player, CultivationLogic.getMaxSpiritEnergy(player));
+        var fullRes = lowStack.use(level, player, InteractionHand.MAIN_HAND);
+        helper.assertFalse(fullRes.getResult().consumesAction(), "Full-spirit cultivator must not waste a Spirit Stone");
+
+        // 3) Stack-of-2 partial absorption splits out 1 partial stone cleanly & records remainingSpirit + uses (5 -> 4)
+        CultivationAPI.consumeSpiritEnergy(player, CultivationAPI.getData(player).spiritEnergy());
+        ItemStack midPair = new ItemStack(AewcysImmortalityRegistries.MID_GRADE_SPIRIT_STONE.get(), 2);
+        player.setItemInHand(InteractionHand.MAIN_HAND, midPair);
+        var midUse = midPair.use(level, player, InteractionHand.MAIN_HAND);
+        helper.assertTrue(midUse.getResult().consumesAction() && player.isUsingItem(), "Should start absorbing MID Spirit Stone");
+        for (int i = 0; i < 10 && player.isUsingItem(); i++) {
+            midPair.onUseTick(level, player, SpiritStoneItem.USE_DURATION_TICKS - i);
+        }
+        player.releaseUsingItem();
+
+        double absorbedMid = CultivationAPI.getData(player).spiritEnergy();
+        helper.assertTrue(absorbedMid > 30.0 && CultivationAPI.getData(player).pillToxicity() == 0.0f,
+                "Absorbing MID Spirit Stone must restore spirit without adding toxicity (got " + absorbedMid + ")");
+        helper.assertTrue(player.getMainHandItem().getCount() == 1
+                        && !player.getMainHandItem().has(AewcysImmortalityRegistries.SPIRIT_STONE_DATA.get()),
+                "Untouched duplicate should remain cleanly stacked in hand");
+
+        ItemStack partialMid = ItemStack.EMPTY;
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            ItemStack invStack = player.getInventory().getItem(slot);
+            if (invStack.is(AewcysImmortalityRegistries.MID_GRADE_SPIRIT_STONE.get())
+                    && invStack.has(AewcysImmortalityRegistries.SPIRIT_STONE_DATA.get())) {
+                partialMid = invStack;
+                break;
+            }
+        }
+        helper.assertFalse(partialMid.isEmpty(), "Partial MID stone must be returned to inventory");
+        SpiritStoneData partialMidData = SpiritStoneData.fromStack(partialMid, SpiritStoneGrade.MID);
+        helper.assertTrue(partialMidData.remainingUses() == 4
+                        && partialMidData.remainingSpirit() < SpiritStoneGrade.MID.maxSpirit()
+                        && partialMid.getMaxStackSize() == 1
+                        && partialMid.isBarVisible(),
+                "Partial MID stone must retain leftover capacity, 4/5 uses, maxStackSize=1, and bar visible");
+
+        // 4) 5-use limit breaks HIGH stone after 5 separate partial holds even with leftover spirit capacity
+        ItemStack highStone = new ItemStack(AewcysImmortalityRegistries.HIGH_GRADE_SPIRIT_STONE.get(), 1);
+        player.setItemInHand(InteractionHand.MAIN_HAND, highStone);
+        for (int hold = 1; hold <= 5; hold++) {
+            CultivationAPI.consumeSpiritEnergy(player, CultivationAPI.getData(player).spiritEnergy());
+            var r = highStone.use(level, player, InteractionHand.MAIN_HAND);
+            helper.assertTrue(r.getResult().consumesAction(), "Hold #" + hold + " must start cleanly");
+            for (int t = 0; t < 6 && player.isUsingItem(); t++) {
+                highStone.onUseTick(level, player, SpiritStoneItem.USE_DURATION_TICKS - t);
+            }
+            player.releaseUsingItem();
+            if (hold < 5) {
+                helper.assertFalse(highStone.isEmpty(), "HIGH stone must remain after use #" + hold);
+                helper.assertTrue(SpiritStoneData.fromStack(highStone, SpiritStoneGrade.HIGH).remainingUses() == 5 - hold,
+                        "Remaining uses after hold #" + hold + " must be " + (5 - hold));
+            } else {
+                helper.assertTrue(player.getMainHandItem().isEmpty(),
+                        "HIGH stone must shatter/dissipate on reaching 5-use cap even with capacity remaining");
+            }
+        }
+
+        // 5) Full-capacity drain via real ServerPlayer.doTick() consumes LOW stone (exact 40.0 Qi + expected 20-tick passive regen)
+        CultivationAPI.consumeSpiritEnergy(player, CultivationAPI.getData(player).spiritEnergy());
+        ItemStack lowDrain = new ItemStack(AewcysImmortalityRegistries.LOW_GRADE_SPIRIT_STONE.get(), 1);
+        player.setItemInHand(InteractionHand.MAIN_HAND, lowDrain);
+        lowDrain.use(level, player, InteractionHand.MAIN_HAND);
+        double expectedPassive = 0.0;
+        double regenPerSec = player.getAttributeValue(AewcysImmortalityRegistries.SPIRIT_REGEN);
+        for (int t = 0; t < 60 && player.isUsingItem(); t++) {
+            player.doTick();
+            if (player.tickCount % 20 == 0) {
+                expectedPassive += regenPerSec;
+            }
+        }
+        double totalAfterDrain = CultivationAPI.getData(player).spiritEnergy();
+        helper.assertTrue(Math.abs(totalAfterDrain - (40.0 + expectedPassive)) < 0.1,
+                "Full LOW stone drain via doTick() must restore 40.0 Qi + passive " + expectedPassive + " (got " + totalAfterDrain + ")");
+        helper.assertTrue(player.getMainHandItem().isEmpty(),
+                "Fully drained LOW stone must disappear cleanly");
+
+        // 5b) Counterexample regression: F-swap between two same-grade stones must deduct the active Stone A, NOT swapped-in Stone B
+        CultivationAPI.consumeSpiritEnergy(player, CultivationAPI.getData(player).spiritEnergy());
+        ItemStack stoneA = new ItemStack(AewcysImmortalityRegistries.MID_GRADE_SPIRIT_STONE.get(), 1);
+        ItemStack stoneB = new ItemStack(AewcysImmortalityRegistries.MID_GRADE_SPIRIT_STONE.get(), 1);
+        player.setItemInHand(InteractionHand.MAIN_HAND, stoneA);
+        player.setItemInHand(InteractionHand.OFF_HAND, stoneB);
+        stoneA.use(level, player, InteractionHand.MAIN_HAND);
+        for (int t = 0; t < 8; t++) {
+            player.doTick();
+        }
+        // Replicate ServerGamePacketListenerImpl SWAP_ITEM_WITH_OFFHAND ordering: swap hands BEFORE stopUsingItem()
+        player.setItemInHand(InteractionHand.OFF_HAND, stoneA);
+        player.setItemInHand(InteractionHand.MAIN_HAND, stoneB);
+        player.stopUsingItem();
+        helper.assertTrue(!stoneB.has(AewcysImmortalityRegistries.SPIRIT_STONE_DATA.get()),
+                "Swapped-in untouched Stone B must NOT be mutated on F-swap");
+        SpiritStoneData stoneAData = SpiritStoneData.fromStack(stoneA, SpiritStoneGrade.MID);
+        helper.assertTrue(stoneAData.remainingUses() == 4 && stoneAData.remainingSpirit() < SpiritStoneGrade.MID.maxSpirit(),
+                "Original Stone A now in OFF_HAND must have 4/5 uses and reduced spirit");
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+
+        // 5c) Counterexample regression: Death mid-absorption must commit uses BEFORE loot drops
+        CultivationAPI.consumeSpiritEnergy(player, CultivationAPI.getData(player).spiritEnergy());
+        ItemStack deathStone = new ItemStack(AewcysImmortalityRegistries.SUPREME_GRADE_SPIRIT_STONE.get(), 1);
+        player.setItemInHand(InteractionHand.MAIN_HAND, deathStone);
+        deathStone.use(level, player, InteractionHand.MAIN_HAND);
+        for (int t = 0; t < 8; t++) {
+            player.doTick();
+        }
+        NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.living.LivingDeathEvent(
+                player, level.damageSources().generic()));
+        SpiritStoneData postDeathData = SpiritStoneData.fromStack(deathStone, SpiritStoneGrade.SUPREME);
+        helper.assertFalse(player.isUsingItem(), "Death must stop active Spirit Stone channeling");
+        helper.assertTrue(postDeathData.remainingUses() == 4
+                        && postDeathData.remainingSpirit() < SpiritStoneGrade.SUPREME.maxSpirit(),
+                "Death mid-absorption must deduct 1 use and absorbed spirit before loot drops");
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+
+        // 6) Verify all 6 conversion recipes (9<->1) accept pristine stones and reject partially-used stones
+        verifyStoneMergeRecipe(helper, level,
+                AewcysImmortalityRegistries.LOW_GRADE_SPIRIT_STONE.get(),
+                AewcysImmortalityRegistries.MID_GRADE_SPIRIT_STONE.get(), partialMid);
+        verifyStoneSplitRecipe(helper, level,
+                AewcysImmortalityRegistries.MID_GRADE_SPIRIT_STONE.get(),
+                AewcysImmortalityRegistries.LOW_GRADE_SPIRIT_STONE.get(), partialMid);
+        verifyStoneMergeRecipe(helper, level,
+                AewcysImmortalityRegistries.MID_GRADE_SPIRIT_STONE.get(),
+                AewcysImmortalityRegistries.HIGH_GRADE_SPIRIT_STONE.get(), partialMid);
+        verifyStoneSplitRecipe(helper, level,
+                AewcysImmortalityRegistries.HIGH_GRADE_SPIRIT_STONE.get(),
+                AewcysImmortalityRegistries.MID_GRADE_SPIRIT_STONE.get(), null);
+        verifyStoneMergeRecipe(helper, level,
+                AewcysImmortalityRegistries.HIGH_GRADE_SPIRIT_STONE.get(),
+                AewcysImmortalityRegistries.SUPREME_GRADE_SPIRIT_STONE.get(), null);
+        verifyStoneSplitRecipe(helper, level,
+                AewcysImmortalityRegistries.SUPREME_GRADE_SPIRIT_STONE.get(),
+                AewcysImmortalityRegistries.HIGH_GRADE_SPIRIT_STONE.get(), null);
+
+        helper.succeed();
+    }
+
+    private static void verifyStoneMergeRecipe(GameTestHelper helper, ServerLevel level,
+                                               net.minecraft.world.item.Item inputItem,
+                                               net.minecraft.world.item.Item expectedOut,
+                                               ItemStack badPartialSample) {
+        var grid = new java.util.ArrayList<ItemStack>(9);
+        for (int i = 0; i < 9; i++) {
+            grid.add(new ItemStack(inputItem));
+        }
+        CraftingInput input = CraftingInput.of(3, 3, grid);
+        var match = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level);
+        helper.assertTrue(match.isPresent(), "9-into-1 recipe must exist for " + inputItem);
+        ItemStack out = match.get().value().assemble(input, level.registryAccess());
+        helper.assertTrue(out.is(expectedOut) && out.getCount() == 1,
+                "9 pristine stones must craft into 1 " + expectedOut);
+
+        if (badPartialSample != null && badPartialSample.is(inputItem)) {
+            grid.set(4, badPartialSample.copy());
+            CraftingInput impure = CraftingInput.of(3, 3, grid);
+            var blocked = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, impure, level);
+            helper.assertFalse(blocked.isPresent(),
+                    "Partially-used stone must NOT be craftable in 9-into-1 merge recipe");
+        }
+    }
+
+    private static void verifyStoneSplitRecipe(GameTestHelper helper, ServerLevel level,
+                                               net.minecraft.world.item.Item inputItem,
+                                               net.minecraft.world.item.Item expectedOut,
+                                               ItemStack badPartialSample) {
+        CraftingInput input = CraftingInput.of(1, 1, java.util.List.of(new ItemStack(inputItem)));
+        var match = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level);
+        helper.assertTrue(match.isPresent(), "1-into-9 split recipe must exist for " + inputItem);
+        ItemStack out = match.get().value().assemble(input, level.registryAccess());
+        helper.assertTrue(out.is(expectedOut) && out.getCount() == 9,
+                "1 pristine stone must split into 9 " + expectedOut);
+
+        if (badPartialSample != null && badPartialSample.is(inputItem)) {
+            CraftingInput impure = CraftingInput.of(1, 1, java.util.List.of(badPartialSample.copy()));
+            var blocked = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, impure, level);
+            helper.assertFalse(blocked.isPresent(),
+                    "Partially-used stone must NOT be split into 9 pristine stones");
+        }
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void criticalHardFixesRegression(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = makeTestPlayer(helper, "hardfix_tester");
+        CultivationLogic.selectNormalMode(player, new int[]{820, 45, 45, 45, 45}, 115);
+
+        // 1) NaN / negative / overflow guards
+        CultivationAPI.debugSetRealm(player, CultivationRealm.GOLDEN_CORE, 0);
+        double spStart = CultivationAPI.getData(player).spiritEnergy();
+        helper.assertFalse(CultivationAPI.consumeSpiritEnergy(player, -50.0), "Negative spirit consume must fail");
+        helper.assertFalse(CultivationAPI.consumeSpiritEnergy(player, Double.NaN), "NaN spirit consume must fail");
+        CultivationAPI.restoreSpiritEnergy(player, Double.NaN);
+        CultivationAPI.addCultivationXp(player, Double.NaN, false);
+        CultivationAPI.addToxicity(player, Float.NaN);
+        PlayerCultivationData afterNan = CultivationAPI.getData(player);
+        helper.assertTrue(Math.abs(afterNan.spiritEnergy() - spStart) < 0.01
+                        && Double.isFinite(afterNan.cultivationXp())
+                        && Float.isFinite(afterNan.pillToxicity()),
+                "NaN/negative API inputs must never corrupt player cultivation state");
+        PlayerCultivationData.TuningState cleanTuning = new PlayerCultivationData.TuningState(
+                Float.NaN, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY, Float.NaN);
+        helper.assertTrue(cleanTuning.cruiseFlightScale() == 1.0f && cleanTuning.escapeFlightScale() == 1.0f
+                        && cleanTuning.attackPowerScale() == 1.0f && cleanTuning.miningSpeedScale() == 1.0f,
+                "Non-finite TuningState must fall back to safe default 1.0f");
+        int[] overflowNorm = BodyElement.normalize1000(new int[]{Integer.MAX_VALUE, Integer.MAX_VALUE, 0, 0, 0});
+        int overflowSum = overflowNorm[0] + overflowNorm[1] + overflowNorm[2] + overflowNorm[3] + overflowNorm[4];
+        helper.assertTrue(overflowSum == 1000 && overflowNorm[0] == 500 && overflowNorm[1] == 500,
+                "Large root values must normalize without int overflow");
+
+        // 2) Tier-1 breakthrough pill must NOT grant Heaven Dao Foundation (target=2)
+        CultivationAPI.debugSetRealm(player, CultivationRealm.QI_REFINING, 3);
+        PlayerCultivationData qiPeak = CultivationAPI.getData(player);
+        CultivationLogic.saveAndSync(player, qiPeak.withProgression(new PlayerCultivationData.ProgressionState(
+                CultivationRealm.QI_REFINING, 3, CultivationRealm.QI_REFINING.xpRequiredForSubStage(3),
+                CultivationLogic.getMaxSpiritEnergy(player), 100.0f,
+                FoundationGrade.NONE, 0, 0.0f, 0.0f, 100.0f, false, true, true)));
+        CultivationAPI.applyBreakthroughPillBoost(player, 1, 4.0f);
+        var fOut = CultivationAPI.attemptBreakthrough(player);
+        helper.assertTrue(fOut.succeeded() && fOut.newRealm() == CultivationRealm.FOUNDATION,
+                "Breakthrough with 100% pity must succeed");
+        helper.assertTrue(fOut.foundationGrade() != FoundationGrade.HEAVEN_DAO,
+                "Tier-1 pill must NOT qualify for Heaven Dao Foundation");
+
+        // 3) Defensive loadout get() copy + live menu backing (no snapshot dupe) + reincarnation ejection
+        ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
+        helper.assertTrue(CultivationAPI.setLoadoutSlot(player, CultivationLoadoutData.SLOT_SWORD, sword),
+                "Foundation+ must allow equipping sword");
+        ItemStack gotCopy = CultivationAPI.getLoadoutSlot(player, CultivationLoadoutData.SLOT_SWORD);
+        gotCopy.setCount(0);
+        helper.assertFalse(CultivationAPI.getLoadoutSlot(player, CultivationLoadoutData.SLOT_SWORD).isEmpty(),
+                "Mutating returned loadout stack must not corrupt internal loadout");
+        var menu = new com.aewcys.immortality.menu.CultivationMenu(1, player.getInventory(), player);
+        helper.assertTrue(menu.getSlot(0).getItem().is(Items.DIAMOND_SWORD), "Menu slot 0 must show live sword");
+        CultivationAPI.setLoadoutSlot(player, CultivationLoadoutData.SLOT_SWORD, ItemStack.EMPTY);
+        helper.assertTrue(menu.getSlot(0).getItem().isEmpty(),
+                "Clearing live loadout must immediately reflect empty in open CultivationMenu (no dupe snapshot)");
+        CultivationAPI.setLoadoutSlot(player, CultivationLoadoutData.SLOT_SWORD, new ItemStack(Items.DIAMOND_SWORD));
+        CultivationLogic.triggerReincarnation(player, false);
+        helper.assertTrue(CultivationAPI.getLoadoutSlot(player, CultivationLoadoutData.SLOT_SWORD).isEmpty(),
+                "Reincarnation must clear Cultivation Loadout");
+        helper.assertTrue(player.getInventory().contains(new ItemStack(Items.DIAMOND_SWORD)),
+                "Reincarnation must eject equipped sword back to inventory");
+
+        // 4) Flight hard fixes: grounded start blocked, 0-spirit Realm 3 blocked, Golden Core exhaustion hysteresis
+        CultivationLogic.selectNormalMode(player, new int[]{820, 45, 45, 45, 45}, 115);
+        CultivationAPI.debugSetRealm(player, CultivationRealm.GOLDEN_CORE, 0);
+        player.getAbilities().flying = false;
+        FlightHandler.startEscapeLight(player);
+        helper.assertFalse(FlightHandler.isEscapeLightActive(player), "Grounded startEscapeLight must be ignored");
+
+        player.getAbilities().flying = true;
+        helper.assertFalse(FlightHandler.isHighSpeedAuthorized(player),
+                "Idle Golden Core normal flying (115 b/s) must not bypass anti-cheat unconditionally");
+        // Exhaust Nascent Soul Spirit Energy to 0 -> verify fixed scroll drain scaling, Qi-cap duration gain & 10% relaunch threshold
+        CultivationAPI.debugSetRealm(player, CultivationRealm.NASCENT_SOUL, 0);
+        CultivationAPI.restoreSpiritEnergy(player, CultivationLogic.getMaxSpiritEnergy(player));
+        double maxSoulSp = CultivationLogic.getMaxSpiritEnergy(player);
+        double costFull = FlightHandler.getFlightSpiritCostPerSec(CultivationAPI.getData(player), true, false);
+        CultivationLogic.saveAndSync(player, CultivationAPI.getData(player).withTuning(
+                CultivationAPI.getData(player).tuning().withEscapeFlightScale(0.20f)));
+        double cost20 = FlightHandler.getFlightSpiritCostPerSec(CultivationAPI.getData(player), true, false);
+        helper.assertTrue(Math.abs(costFull - 175.0) < 0.01 && cost20 < costFull
+                        && cost20 > FlightHandler.getFlightCruiseCostPerSec(4),
+                "Nascent Soul Escape-Light fixed drain must scale 55..175/s with scroll throttle (20%=" + cost20 + ", 100%=" + costFull + ")");
+        // Higher max Qi (via Qi Sea points) must NOT increase fixed drain -> genuinely extends flight duration!
+        var moreQiStats = CultivationAPI.getData(player).stats().addPoints(15)
+                .allocate(PlayerCultivationData.StatsState.STAT_QI_SEA, 15);
+        CultivationLogic.saveAndSync(player, CultivationAPI.getData(player).withStats(moreQiStats));
+        helper.assertTrue(CultivationLogic.getMaxSpiritEnergy(player) > maxSoulSp * 1.5
+                        && Math.abs(FlightHandler.getFlightSpiritCostPerSec(CultivationAPI.getData(player), false, false) - 55.0) < 0.01,
+                "Raising max Spirit Energy via Qi Sea must keep fixed drain rate unchanged so flight lasts longer");
+        maxSoulSp = CultivationLogic.getMaxSpiritEnergy(player);
+
+        CultivationAPI.consumeSpiritEnergy(player, CultivationAPI.getData(player).spiritEnergy() - 1.5);
+        for (int i = 0; i < 12; i++) {
+            FlightHandler.tickServer(player);
+        }
+        helper.assertTrue(FlightHandler.isSpiritExhausted(player) && !player.getAbilities().mayfly,
+                "Draining Spirit Energy while flying must exhaust flight and disable mayfly");
+        // Restoring below 10% must keep flight locked; >= 10% unlocks re-launch cleanly
+        CultivationAPI.restoreSpiritEnergy(player, maxSoulSp * 0.05);
+        FlightHandler.tickServer(player);
+        helper.assertTrue(FlightHandler.isSpiritExhausted(player) && !player.getAbilities().mayfly,
+                "Recovering below 10% max spirit must keep flight locked");
+        CultivationAPI.restoreSpiritEnergy(player, maxSoulSp * 0.07);
+        FlightHandler.tickServer(player);
+        helper.assertTrue(!FlightHandler.isSpiritExhausted(player) && player.getAbilities().mayfly,
+                "Recovering >= 10% max spirit must unlock flight again");
+
+        // Drain spirit to 0 -> Realm 3 survival flight eligibility must disable
+        CultivationAPI.debugSetRealm(player, CultivationRealm.GOLDEN_CORE, 0);
+        CultivationAPI.consumeSpiritEnergy(player, CultivationAPI.getData(player).spiritEnergy());
+        helper.assertFalse(FlightHandler.getFlightEligibility(player, CultivationAPI.getData(player)).canFly(),
+                "Zero-spirit Survival Golden Core cultivator must not fly freely");
+
+        // 5) Spectator mode must completely suppress cultivation flight & clear active Escape-Light
+        CultivationAPI.debugSetRealm(player, CultivationRealm.NASCENT_SOUL, 0);
+        CultivationAPI.restoreSpiritEnergy(player, CultivationLogic.getMaxSpiritEnergy(player));
+        player.getAbilities().mayfly = true;
+        player.getAbilities().flying = true;
+        FlightHandler.startEscapeLight(player);
+        for (int i = 0; i < FlightHandler.ESCAPE_CHARGE_TICKS + 1; i++) {
+            FlightHandler.tickServer(player);
+        }
+        helper.assertTrue(FlightHandler.isEscapeLightActive(player), "Precondition: Escape-Light active before Spectator switch");
+        player.setGameMode(GameType.SPECTATOR);
+        FlightHandler.tickServer(player);
+        helper.assertFalse(FlightHandler.getFlightEligibility(player, CultivationAPI.getData(player)).canFly(),
+                "Spectator must disable cultivation flight eligibility");
+        helper.assertFalse(FlightHandler.isEscapeLightActive(player),
+                "Switching to Spectator must clear active Escape-Light");
+        helper.assertFalse(FlightHandler.shouldSkipChunkMove(player),
+                "Spectator must not suppress chunk loading via Escape-Light skip");
+        helper.assertFalse(FlightHandler.isHighSpeedAuthorized(player),
+                "Spectator must not hold Escape-Light high-speed authorization");
+        FlightHandler.startEscapeLight(player);
+        helper.assertFalse(FlightHandler.isEscapeLightActive(player),
+                "Spectator must ignore startEscapeLight");
+
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void spiritStoneOresLootAndWorldgen(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer miner = makeTestPlayer(helper, "ore_miner");
+        BlockPos origin = helper.absolutePos(new BlockPos(1, 1, 1));
+        var enchants = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+        var silkTouch = enchants.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH);
+        var fortune = enchants.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.FORTUNE);
+
+        ItemStack woodPick = new ItemStack(Items.WOODEN_PICKAXE);
+        ItemStack stonePick = new ItemStack(Items.STONE_PICKAXE);
+        ItemStack ironPick = new ItemStack(Items.IRON_PICKAXE);
+        ItemStack plainPick = new ItemStack(Items.DIAMOND_PICKAXE);
+        ItemStack silkPick = new ItemStack(Items.DIAMOND_PICKAXE);
+        silkPick.enchant(silkTouch, 1);
+        ItemStack fortune1Pick = new ItemStack(Items.DIAMOND_PICKAXE);
+        fortune1Pick.enchant(fortune, 1);
+        ItemStack fortune2Pick = new ItemStack(Items.DIAMOND_PICKAXE);
+        fortune2Pick.enchant(fortune, 2);
+        ItemStack fortune3Pick = new ItemStack(Items.DIAMOND_PICKAXE);
+        fortune3Pick.enchant(fortune, 3);
+
+        var spiritOreTag = net.minecraft.tags.TagKey.create(
+                net.minecraft.core.registries.Registries.BLOCK,
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(AewcysImmortalityMod.MODID, "spirit_stone_ores"));
+        var spiritOreItemTag = net.minecraft.tags.TagKey.create(
+                net.minecraft.core.registries.Registries.ITEM,
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(AewcysImmortalityMod.MODID, "spirit_stone_ores"));
+        var cOresBlockTag = net.minecraft.tags.TagKey.create(
+                net.minecraft.core.registries.Registries.BLOCK,
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("c", "ores"));
+        var cOresItemTag = net.minecraft.tags.TagKey.create(
+                net.minecraft.core.registries.Registries.ITEM,
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("c", "ores"));
+        var cStoneOreBlockTag = net.minecraft.tags.TagKey.create(
+                net.minecraft.core.registries.Registries.BLOCK,
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("c", "ores_in_ground/stone"));
+        var cStoneOreItemTag = net.minecraft.tags.TagKey.create(
+                net.minecraft.core.registries.Registries.ITEM,
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("c", "ores_in_ground/stone"));
+        var cDeepOreBlockTag = net.minecraft.tags.TagKey.create(
+                net.minecraft.core.registries.Registries.BLOCK,
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("c", "ores_in_ground/deepslate"));
+        var cDeepOreItemTag = net.minecraft.tags.TagKey.create(
+                net.minecraft.core.registries.Registries.ITEM,
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("c", "ores_in_ground/deepslate"));
+
+        record OreCheck(net.minecraft.world.level.block.Block block,
+                        net.minecraft.world.item.Item dropItem,
+                        int expectedLight,
+                        net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> tierTag,
+                        int maxFortune3,
+                        boolean deepslate) {}
+
+        var checks = java.util.List.of(
+                new OreCheck(AewcysImmortalityRegistries.LOW_GRADE_SPIRIT_STONE_ORE.get(),
+                        AewcysImmortalityRegistries.LOW_GRADE_SPIRIT_STONE.get(), 0,
+                        net.minecraft.tags.BlockTags.NEEDS_STONE_TOOL, 4, false),
+                new OreCheck(AewcysImmortalityRegistries.DEEPSLATE_LOW_GRADE_SPIRIT_STONE_ORE.get(),
+                        AewcysImmortalityRegistries.LOW_GRADE_SPIRIT_STONE.get(), 0,
+                        net.minecraft.tags.BlockTags.NEEDS_STONE_TOOL, 4, true),
+                new OreCheck(AewcysImmortalityRegistries.MID_GRADE_SPIRIT_STONE_ORE.get(),
+                        AewcysImmortalityRegistries.MID_GRADE_SPIRIT_STONE.get(), 0,
+                        net.minecraft.tags.BlockTags.NEEDS_IRON_TOOL, 3, false),
+                new OreCheck(AewcysImmortalityRegistries.DEEPSLATE_MID_GRADE_SPIRIT_STONE_ORE.get(),
+                        AewcysImmortalityRegistries.MID_GRADE_SPIRIT_STONE.get(), 0,
+                        net.minecraft.tags.BlockTags.NEEDS_IRON_TOOL, 3, true),
+                new OreCheck(AewcysImmortalityRegistries.HIGH_GRADE_SPIRIT_STONE_ORE.get(),
+                        AewcysImmortalityRegistries.HIGH_GRADE_SPIRIT_STONE.get(), 5,
+                        net.minecraft.tags.BlockTags.NEEDS_DIAMOND_TOOL, 2, false),
+                new OreCheck(AewcysImmortalityRegistries.DEEPSLATE_HIGH_GRADE_SPIRIT_STONE_ORE.get(),
+                        AewcysImmortalityRegistries.HIGH_GRADE_SPIRIT_STONE.get(), 5,
+                        net.minecraft.tags.BlockTags.NEEDS_DIAMOND_TOOL, 2, true),
+                new OreCheck(AewcysImmortalityRegistries.SUPREME_GRADE_SPIRIT_STONE_ORE.get(),
+                        AewcysImmortalityRegistries.SUPREME_GRADE_SPIRIT_STONE.get(), 9,
+                        net.minecraft.tags.BlockTags.NEEDS_DIAMOND_TOOL, 2, false),
+                new OreCheck(AewcysImmortalityRegistries.DEEPSLATE_SUPREME_GRADE_SPIRIT_STONE_ORE.get(),
+                        AewcysImmortalityRegistries.SUPREME_GRADE_SPIRIT_STONE.get(), 9,
+                        net.minecraft.tags.BlockTags.NEEDS_DIAMOND_TOOL, 2, true)
+        );
+
+        double lowF3Sum = 0.0;
+        double midF3Sum = 0.0;
+        double highF3Sum = 0.0;
+        double supF3Sum = 0.0;
+
+        for (OreCheck c : checks) {
+            var state = c.block.defaultBlockState();
+            ItemStack oreItem = new ItemStack(c.block.asItem());
+            helper.assertTrue(state.getLightEmission(level, origin) == c.expectedLight,
+                    "Unexpected light level for " + c.block);
+            helper.assertTrue(state.is(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE),
+                    "Ore must be mineable with pickaxe: " + c.block);
+            helper.assertTrue(state.is(c.tierTag),
+                    "Ore must carry expected tool tier tag: " + c.block);
+            helper.assertTrue(state.is(spiritOreTag) && oreItem.is(spiritOreItemTag),
+                    "Ore block & item must be in #aewcys_immortality:spirit_stone_ores: " + c.block);
+            helper.assertTrue(state.is(cOresBlockTag) && oreItem.is(cOresItemTag),
+                    "Ore block & item must be in common tag #c:ores: " + c.block);
+            if (c.deepslate) {
+                helper.assertTrue(state.is(cDeepOreBlockTag) && oreItem.is(cDeepOreItemTag),
+                        "Deepslate ore must be in #c:ores_in_ground/deepslate: " + c.block);
+            } else {
+                helper.assertTrue(state.is(cStoneOreBlockTag) && oreItem.is(cStoneOreItemTag),
+                        "Stone ore must be in #c:ores_in_ground/stone: " + c.block);
+            }
+
+            // Wrong-tool drop gating via exact ServerPlayer#hasCorrectToolForDrops
+            miner.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            helper.assertFalse(miner.hasCorrectToolForDrops(state), "Bare hand must not harvest " + c.block);
+            miner.setItemInHand(InteractionHand.MAIN_HAND, woodPick);
+            helper.assertFalse(miner.hasCorrectToolForDrops(state), "Wooden pickaxe must not harvest " + c.block);
+            miner.setItemInHand(InteractionHand.MAIN_HAND, stonePick);
+            boolean expectStoneOk = c.tierTag == net.minecraft.tags.BlockTags.NEEDS_STONE_TOOL;
+            helper.assertTrue(miner.hasCorrectToolForDrops(state) == expectStoneOk,
+                    "Stone pickaxe gate mismatch for " + c.block);
+            miner.setItemInHand(InteractionHand.MAIN_HAND, ironPick);
+            boolean expectIronOk = c.tierTag != net.minecraft.tags.BlockTags.NEEDS_DIAMOND_TOOL;
+            helper.assertTrue(miner.hasCorrectToolForDrops(state) == expectIronOk,
+                    "Iron pickaxe gate mismatch for " + c.block);
+            miner.setItemInHand(InteractionHand.MAIN_HAND, plainPick);
+            helper.assertTrue(miner.hasCorrectToolForDrops(state), "Diamond pickaxe must harvest " + c.block);
+
+            // Plain pickaxe -> exact 1 fresh stackable Spirit Stone
+            var plainDrops = state.getDrops(new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+                    .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, Vec3.atCenterOf(origin))
+                    .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.TOOL, plainPick));
+            int plainTotal = plainDrops.stream().filter(s -> s.is(c.dropItem) && s.getComponentsPatch().isEmpty())
+                    .mapToInt(ItemStack::getCount).sum();
+            helper.assertTrue(plainDrops.size() == 1 && plainTotal == 1,
+                    "Plain mining must yield exactly 1 pristine stone for " + c.block + " (got " + plainDrops + ")");
+
+            // Explosion drops (no tool, radius 4.0) -> 0 or 1 pristine stone, decays stochastically, never leaks bonus pool
+            int expDropped = 0;
+            int expLost = 0;
+            for (int r = 0; r < 100; r++) {
+                var eDrops = state.getDrops(new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+                        .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, Vec3.atCenterOf(origin))
+                        .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.TOOL, ItemStack.EMPTY)
+                        .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.EXPLOSION_RADIUS, 4.0f));
+                int count = eDrops.stream().filter(s -> s.is(c.dropItem) && s.getComponentsPatch().isEmpty())
+                        .mapToInt(ItemStack::getCount).sum();
+                helper.assertTrue(count == 0 || count == 1,
+                        "Explosion drop must be 0 or 1 pristine stone for " + c.block + ", got " + count);
+                if (count == 1) expDropped++;
+                else expLost++;
+            }
+            helper.assertTrue(expDropped > 0 && expLost > 0,
+                    "Explosion decay should both drop some and destroy some for " + c.block
+                            + " (dropped=" + expDropped + ", lost=" + expLost + ")");
+
+            // Silk Touch -> exact 1 self ore block (no extra bonus pool leak!)
+            var silkDrops = state.getDrops(new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+                    .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, Vec3.atCenterOf(origin))
+                    .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.TOOL, silkPick));
+            int silkSelf = silkDrops.stream().filter(s -> s.is(c.block.asItem()))
+                    .mapToInt(ItemStack::getCount).sum();
+            helper.assertTrue(silkDrops.size() == 1 && silkSelf == 1,
+                    "Silk Touch must yield exactly 1 ore block for " + c.block + " (got " + silkDrops + ")");
+
+            // Smelting & Blasting recipes -> 1 pristine matching Spirit Stone
+            var cookInput = new net.minecraft.world.item.crafting.SingleRecipeInput(oreItem);
+            var smeltMatch = level.getRecipeManager().getRecipeFor(RecipeType.SMELTING, cookInput, level);
+            helper.assertTrue(smeltMatch.isPresent(), "Missing smelting recipe for " + c.block);
+            ItemStack smeltOut = smeltMatch.get().value().assemble(cookInput, level.registryAccess());
+            helper.assertTrue(smeltOut.is(c.dropItem) && smeltOut.getCount() == 1 && smeltOut.getComponentsPatch().isEmpty(),
+                    "Smelting " + c.block + " must yield 1 pristine " + c.dropItem);
+
+            var blastMatch = level.getRecipeManager().getRecipeFor(RecipeType.BLASTING, cookInput, level);
+            helper.assertTrue(blastMatch.isPresent(), "Missing blasting recipe for " + c.block);
+            ItemStack blastOut = blastMatch.get().value().assemble(cookInput, level.registryAccess());
+            helper.assertTrue(blastOut.is(c.dropItem) && blastOut.getCount() == 1 && blastOut.getComponentsPatch().isEmpty(),
+                    "Blasting " + c.block + " must yield 1 pristine " + c.dropItem);
+
+            // Fortune I, II, III bounds checks (120 rolls for F3, 60 rolls for F1/F2)
+            for (var fPick : java.util.List.of(fortune1Pick, fortune2Pick)) {
+                for (int r = 0; r < 60; r++) {
+                    var fDrops = state.getDrops(new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+                            .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, Vec3.atCenterOf(origin))
+                            .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.TOOL, fPick));
+                    int count = fDrops.stream().filter(s -> s.is(c.dropItem) && s.getComponentsPatch().isEmpty())
+                            .mapToInt(ItemStack::getCount).sum();
+                    helper.assertTrue(count >= 1 && count <= c.maxFortune3,
+                            "Fortune I/II drop out of bounds for " + c.block + ": " + count);
+                }
+            }
+            int totalF3 = 0;
+            int maxSeen = 0;
+            for (int r = 0; r < 400; r++) {
+                var fDrops = state.getDrops(new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+                        .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, Vec3.atCenterOf(origin))
+                        .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.TOOL, fortune3Pick));
+                int count = fDrops.stream().filter(s -> s.is(c.dropItem) && s.getComponentsPatch().isEmpty())
+                        .mapToInt(ItemStack::getCount).sum();
+                helper.assertTrue(count >= 1 && count <= c.maxFortune3,
+                        "Fortune III drop out of bounds [1.." + c.maxFortune3 + "] for " + c.block + ": " + count);
+                totalF3 += count;
+                maxSeen = Math.max(maxSeen, count);
+            }
+            helper.assertTrue(maxSeen >= 2, "Fortune III should grant bonus drops on " + c.block);
+            if (c.block == AewcysImmortalityRegistries.LOW_GRADE_SPIRIT_STONE_ORE.get()) lowF3Sum = totalF3;
+            if (c.block == AewcysImmortalityRegistries.MID_GRADE_SPIRIT_STONE_ORE.get()) midF3Sum = totalF3;
+            if (c.block == AewcysImmortalityRegistries.HIGH_GRADE_SPIRIT_STONE_ORE.get()) highF3Sum = totalF3;
+            if (c.block == AewcysImmortalityRegistries.SUPREME_GRADE_SPIRIT_STONE_ORE.get()) supF3Sum = totalF3;
+        }
+        helper.assertTrue(lowF3Sum > midF3Sum && midF3Sum > highF3Sum && highF3Sum > supF3Sum,
+                "Fortune III average must strictly taper LOW > MID > HIGH > SUP (low=" + lowF3Sum
+                        + ", mid=" + midF3Sum + ", high=" + highF3Sum + ", sup=" + supF3Sum + ")");
+
+        // Verify all 4 configured features & 5 placed features resolve cleanly AND are actually injected into Overworld biomes
+        var cfgReg = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.CONFIGURED_FEATURE);
+        var placedReg = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.PLACED_FEATURE);
+        var biomeReg = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME);
+        for (String id : java.util.List.of("ore_low_spirit_stone", "ore_mid_spirit_stone",
+                "ore_high_spirit_stone", "ore_supreme_spirit_stone")) {
+            var rl = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(AewcysImmortalityMod.MODID, id);
+            helper.assertTrue(cfgReg.containsKey(rl), "Missing configured_feature: " + rl);
+        }
+        var expectedPlacedIds = java.util.List.of("ore_low_spirit_stone", "ore_mid_spirit_stone",
+                "ore_high_spirit_stone", "ore_supreme_spirit_stone_deep", "ore_supreme_spirit_stone_mountain");
+        for (String id : expectedPlacedIds) {
+            var rl = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(AewcysImmortalityMod.MODID, id);
+            helper.assertTrue(placedReg.containsKey(rl), "Missing placed_feature: " + rl);
+        }
+        var undergroundOresIdx = net.minecraft.world.level.levelgen.GenerationStep.Decoration.UNDERGROUND_ORES.ordinal();
+        for (var biomeKey : java.util.List.of(
+                net.minecraft.world.level.biome.Biomes.PLAINS,
+                net.minecraft.world.level.biome.Biomes.DEEP_DARK,
+                net.minecraft.world.level.biome.Biomes.JAGGED_PEAKS)) {
+            var biome = biomeReg.getOrThrow(biomeKey);
+            var stepFeatures = biome.getGenerationSettings().features().get(undergroundOresIdx);
+            var injectedKeys = new java.util.HashSet<net.minecraft.resources.ResourceLocation>();
+            stepFeatures.forEach(holder -> holder.unwrapKey().ifPresent(k -> injectedKeys.add(k.location())));
+            for (String id : expectedPlacedIds) {
+                var rl = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(AewcysImmortalityMod.MODID, id);
+                helper.assertTrue(injectedKeys.contains(rl),
+                        "Biome modifier failed to inject " + rl + " into " + biomeKey.location());
+            }
+        }
+
+        // Verify custom SpiritStoneOreVeinFeature strictly honors 1..5 (high buried), air-exposure discard, & 1..2 (supreme)
+        var veinFeature = AewcysImmortalityRegistries.SPIRIT_STONE_ORE_VEIN.get();
+        var highCfg = (com.aewcys.immortality.worldgen.SpiritStoneOreVeinFeature.Config) cfgReg.get(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(AewcysImmortalityMod.MODID, "ore_high_spirit_stone")).config();
+        var supCfg = (com.aewcys.immortality.worldgen.SpiritStoneOreVeinFeature.Config) cfgReg.get(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(AewcysImmortalityMod.MODID, "ore_supreme_spirit_stone")).config();
+        helper.assertTrue(highCfg.discardChanceOnAirExposure() > 0.0f,
+                "High-grade ore vein must enable air-exposure discard check");
+
+        // Solid 7x7x7 stone buffer -> buried center vein must always be 1..5 blocks
+        BlockPos stoneBase = new BlockPos((origin.getX() & ~15) + 8, origin.getY() + 10, (origin.getZ() & ~15) + 8);
+        for (int trial = 0; trial < 20; trial++) {
+            for (int dx = -3; dx <= 3; dx++) {
+                for (int dy = -3; dy <= 3; dy++) {
+                    for (int dz = -3; dz <= 3; dz++) {
+                        level.setBlock(stoneBase.offset(dx, dy, dz), Blocks.STONE.defaultBlockState(), 2);
+                    }
+                }
+            }
+            int placedHigh = veinFeature.placeVein(level, level.getRandom(), stoneBase, highCfg);
+            helper.assertTrue(placedHigh >= 1 && placedHigh <= 5,
+                    "Buried high-grade ore vein must place 1..5 connected blocks, got " + placedHigh);
+        }
+        // Single exposed stone block surrounded by air with discardChance = 1.0f -> MUST discard (0 placed)
+        for (int dx = -3; dx <= 3; dx++) {
+            for (int dy = -3; dy <= 3; dy++) {
+                for (int dz = -3; dz <= 3; dz++) {
+                    level.setBlock(stoneBase.offset(dx, dy, dz), Blocks.AIR.defaultBlockState(), 2);
+                }
+            }
+        }
+        level.setBlock(stoneBase, Blocks.STONE.defaultBlockState(), 2);
+        var alwaysDiscardCfg = new com.aewcys.immortality.worldgen.SpiritStoneOreVeinFeature.Config(
+                highCfg.targetStates(), 1, 5, true, 1.0f);
+        helper.assertTrue(veinFeature.placeVein(level, level.getRandom(), stoneBase, alwaysDiscardCfg) == 0,
+                "Exposed stone with discardChance=1.0f must discard ore placement");
+
+        for (int trial = 0; trial < 20; trial++) {
+            for (int dx = -2; dx <= 2; dx++) {
+                for (int dy = -2; dy <= 2; dy++) {
+                    for (int dz = -2; dz <= 2; dz++) {
+                        level.setBlock(stoneBase.offset(dx, dy, dz), Blocks.DEEPSLATE.defaultBlockState(), 2);
+                    }
+                }
+            }
+            int placedSup = veinFeature.placeVein(level, level.getRandom(), stoneBase, supCfg);
+            helper.assertTrue(placedSup >= 1 && placedSup <= 2,
+                    "Supreme-grade ore vein must place 1..2 connected blocks, got " + placedSup);
+        }
+        for (int dx = -3; dx <= 3; dx++) {
+            for (int dy = -3; dy <= 3; dy++) {
+                for (int dz = -3; dz <= 3; dz++) {
+                    level.setBlock(stoneBase.offset(dx, dy, dz), Blocks.AIR.defaultBlockState(), 2);
+                }
+            }
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void fiveStatsRealHealthSuppressionAndWorldRules(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        // Reset persisted Overworld SavedData in case a previous failed run left a preset saved
+        com.aewcys.immortality.logic.WorldRulesSavedData.updateAndBroadcast(
+                level, com.aewcys.immortality.api.WorldCultivationRules.DEFAULT);
+        ServerPlayer immortal = makeTestPlayer(helper, "immortal_stats");
+        ServerPlayer mortal = makeTestPlayer(helper, "mortal_attacker");
+        CultivationLogic.selectNormalMode(immortal, new int[]{820, 45, 45, 45, 45}, 100);
+        CultivationLogic.selectNormalMode(mortal, new int[]{820, 45, 45, 45, 45}, 100);
+
+        // 1) Immortal real MAX_HEALTH breaks 1,024 ceiling cleanly (>= 3,000 HP) & attack curve hits ~120x
+        CultivationAPI.debugSetRealm(immortal, CultivationRealm.IMMORTAL, 0);
+        helper.assertTrue(immortal.getMaxHealth() >= 3199.0f,
+                "Immortal real MAX_HEALTH must bypass 1024 cap and reach >= 3200 (got " + immortal.getMaxHealth() + ")");
+        double immAtk = CultivationAPI.getEffectiveAttackMultiplier(immortal);
+        helper.assertTrue(immAtk >= 119.0,
+                "Immortal attack multiplier must reach ~120x (got " + immAtk + ")");
+
+        // 2) Award & allocate 5-stat points (sub-stage + quality bonus + 15/30 diminishing returns)
+        var baseStats = CultivationAPI.getData(immortal).stats();
+        helper.assertTrue(baseStats.unspentPoints() >= 60,
+                "debugSetRealm to Immortal must grant cumulative 5-stat points (got " + baseStats.unspentPoints() + ")");
+        double eff15 = PlayerCultivationData.StatsState.effectivePoints(15);
+        double eff30 = PlayerCultivationData.StatsState.effectivePoints(30);
+        double eff40 = PlayerCultivationData.StatsState.effectivePoints(40);
+        helper.assertTrue(Math.abs(eff15 - 15.0) < 0.001 && Math.abs(eff30 - 25.5) < 0.001 && Math.abs(eff40 - 29.5) < 0.001,
+                "Three-tier soft diminishing returns must match 15/25.5/29.5");
+
+        double hpBefore = immortal.getMaxHealth();
+        double qiBefore = CultivationAPI.getMaxSpiritEnergy(immortal);
+        var invested = baseStats
+                .allocate(PlayerCultivationData.StatsState.STAT_PHYSIQUE, 15)
+                .allocate(PlayerCultivationData.StatsState.STAT_QI_SEA, 15);
+        CultivationLogic.saveAndSync(immortal, CultivationAPI.getData(immortal).withStats(invested));
+        helper.assertTrue(immortal.getMaxHealth() > hpBefore * 1.50,
+                "15 Physique points must scale Immortal MAX_HEALTH by ~60% (" + hpBefore + " -> " + immortal.getMaxHealth() + ")");
+        helper.assertTrue(CultivationAPI.getMaxSpiritEnergy(immortal) > qiBefore * 1.55,
+                "15 Qi Sea points must scale Immortal MAX_SPIRIT_ENERGY by ~60%");
+
+        // Verify forced reincarnation clears all 5-stat points cleanly
+        CultivationLogic.triggerReincarnation(immortal, false);
+        var rebornStats = CultivationAPI.getData(immortal).stats();
+        helper.assertTrue(rebornStats.unspentPoints() == 0 && rebornStats.totalAllocated() == 0,
+                "Forced reincarnation must reset unspent and allocated 5-stat points to 0");
+
+        // 3) Cross-realm damage halving per gap, fall immunity at Golden Core, lava/explosion 10%, lightning unreduced by realm
+        CultivationLogic.selectNormalMode(immortal, new int[]{820, 45, 45, 45, 45}, 100);
+        CultivationAPI.debugSetRealm(immortal, CultivationRealm.GOLDEN_CORE, 0);
+        CultivationLogic.saveAndSync(immortal, CultivationAPI.getData(immortal).withProgression(
+                new PlayerCultivationData.ProgressionState(
+                        CultivationRealm.GOLDEN_CORE, 0, 0.0, 0.0,
+                        50.0f, FoundationGrade.EARTH_DAO, 5, 0.0f, 0.0f, 0.0f, false, false, false))); // Qi shield OFF for exact math
+
+        // Mortal (0) vs Golden Core (3) -> 0.5^3 = 0.125x (100 -> 12.5)
+        var mobHit = new net.neoforged.neoforge.common.damagesource.DamageContainer(
+                level.damageSources().mobAttack(mortal), 100.0f);
+        NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(immortal, mobHit));
+        helper.assertTrue(Math.abs(mobHit.getNewDamage() - 12.5f) < 0.1f,
+                "Mortal attacking Golden Core (gap 3) must deal 0.5^3 = 12.5% damage (got " + mobHit.getNewDamage() + ")");
+
+        // Fall damage at Golden Core -> canceled (0)
+        var fallEvent = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(
+                immortal, new net.neoforged.neoforge.common.damagesource.DamageContainer(level.damageSources().fall(), 20.0f));
+        NeoForge.EVENT_BUS.post(fallEvent);
+        helper.assertTrue(fallEvent.isCanceled(), "Golden Core must be immune to fall damage");
+
+        // Lava damage at Golden Core -> 10%
+        var lavaHit = new net.neoforged.neoforge.common.damagesource.DamageContainer(level.damageSources().lava(), 20.0f);
+        NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(immortal, lavaHit));
+        helper.assertTrue(Math.abs(lavaHit.getNewDamage() - 2.0f) < 0.05f,
+                "Golden Core lava damage must drop to 10% (got " + lavaHit.getNewDamage() + ")");
+
+        // Lightning at Golden Core with 0 tribulation ward -> FULL 100% damage (NO realm mitigation)
+        var boltHit = new net.neoforged.neoforge.common.damagesource.DamageContainer(level.damageSources().lightningBolt(), 20.0f);
+        NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(immortal, boltHit));
+        helper.assertTrue(Math.abs(boltHit.getNewDamage() - 20.0f) < 0.05f,
+                "Lightning must NOT be reduced by realm or physique mitigation (got " + boltHit.getNewDamage() + ")");
+
+        // 4) WorldCultivationRules live update & permission gate + slow % HP regen while meditating
+        helper.assertFalse(com.aewcys.immortality.network.UpdateWorldRulesPayload.canEditRules(immortal),
+                "Survival non-OP player must NOT edit world rules");
+        immortal.setGameMode(GameType.CREATIVE);
+        helper.assertTrue(com.aewcys.immortality.network.UpdateWorldRulesPayload.canEditRules(immortal),
+                "Creative player must be allowed to edit world rules");
+        immortal.setGameMode(GameType.SURVIVAL);
+
+        try {
+            com.aewcys.immortality.logic.WorldRulesSavedData.updateAndBroadcast(
+                    level, com.aewcys.immortality.api.WorldCultivationRules.PRESET_RESTRAINED);
+            // Detached fake GameTest ServerPlayer isn't in server PlayerList, so invoke recalculateAttributes directly
+            CultivationLogic.recalculateAttributes(immortal, CultivationLogic.getData(immortal));
+            helper.assertTrue(immortal.getMaxHealth() < 100.0f,
+                    "Applying restrained preset must live-recalculate Golden Core MAX_HEALTH (got " + immortal.getMaxHealth() + ")");
+        } finally {
+            com.aewcys.immortality.logic.WorldRulesSavedData.updateAndBroadcast(
+                    level, com.aewcys.immortality.api.WorldCultivationRules.DEFAULT);
+            CultivationLogic.recalculateAttributes(immortal, CultivationLogic.getData(immortal));
+        }
+
+        // Out-of-combat slow % HP regen
+        immortal.setHealth(immortal.getMaxHealth() * 0.5f);
+        float beforeHeal = immortal.getHealth();
+        immortal.tickCount = 200;
+        CultivationLogic.tickPlayer(immortal);
+        helper.assertTrue(immortal.getHealth() > beforeHeal,
+                "Out-of-combat cultivator must slowly regenerate % HP");
+
         helper.succeed();
     }
 }

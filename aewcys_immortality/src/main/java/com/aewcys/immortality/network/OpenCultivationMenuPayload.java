@@ -35,7 +35,8 @@ public record OpenCultivationMenuPayload() implements CustomPacketPayload {
             if (!(context.player() instanceof ServerPlayer player)) {
                 return;
             }
-            if (CultivationLogic.getData(player).startMode() == StartMode.UNDECIDED) {
+            if (CultivationLogic.getData(player).startMode() == StartMode.UNDECIDED
+                    || CultivationLogic.getData(player).realm().level() < 2) {
                 return;
             }
             player.openMenu(new SimpleMenuProvider(

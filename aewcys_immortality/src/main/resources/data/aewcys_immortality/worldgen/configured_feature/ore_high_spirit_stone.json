@@ -1,0 +1,29 @@
+{
+  "type": "aewcys_immortality:spirit_stone_ore_vein",
+  "config": {
+    "targets": [
+      {
+        "target": {
+          "predicate_type": "minecraft:tag_match",
+          "tag": "minecraft:stone_ore_replaceables"
+        },
+        "state": {
+          "Name": "aewcys_immortality:high_grade_spirit_stone_ore"
+        }
+      },
+      {
+        "target": {
+          "predicate_type": "minecraft:tag_match",
+          "tag": "minecraft:deepslate_ore_replaceables"
+        },
+        "state": {
+          "Name": "aewcys_immortality:deepslate_high_grade_spirit_stone_ore"
+        }
+      }
+    ],
+    "min_blocks": 1,
+    "max_blocks": 5,
+    "prefer_middle_range": true,
+    "discard_chance_on_air_exposure": 0.55
+  }
+}

@@ -1,7 +1,10 @@
 package com.aewcys.immortality.menu;
 
+import com.aewcys.immortality.api.CultivationEvents;
 import com.aewcys.immortality.api.CultivationLoadoutData;
+import com.aewcys.immortality.network.AewcysImmortalityNetwork;
 import com.aewcys.immortality.registry.AewcysImmortalityRegistries;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -10,6 +13,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.common.NeoForge;
 
 /**
  * Container menu backing the Cultivation Panel's Artifact & Spell Loadout tab:
@@ -53,22 +57,98 @@ public class CultivationMenu extends AbstractContainerMenu {
     }
 
     private static Container createServerContainer(Player player) {
-        CultivationLoadoutData data = player.getData(AewcysImmortalityRegistries.CULTIVATION_LOADOUT.get());
-        SimpleContainer box = new SimpleContainer(CultivationLoadoutData.SLOT_COUNT) {
+        return new Container() {
+            private CultivationLoadoutData loadout() {
+                return player.getData(AewcysImmortalityRegistries.CULTIVATION_LOADOUT.get());
+            }
+
+            @Override
+            public int getContainerSize() {
+                return CultivationLoadoutData.SLOT_COUNT;
+            }
+
+            @Override
+            public boolean isEmpty() {
+                CultivationLoadoutData data = loadout();
+                for (int i = 0; i < CultivationLoadoutData.SLOT_COUNT; i++) {
+                    if (!data.get(i).isEmpty()) {
+                        return false;
+                    }
+                }
+                return true;
+            }
+
+            @Override
+            public ItemStack getItem(int slot) {
+                return loadout().get(slot);
+            }
+
+            @Override
+            public ItemStack removeItem(int slot, int amount) {
+                if (amount <= 0 || slot < 0 || slot >= CultivationLoadoutData.SLOT_COUNT) {
+                    return ItemStack.EMPTY;
+                }
+                ItemStack cur = loadout().get(slot);
+                if (cur.isEmpty()) {
+                    return ItemStack.EMPTY;
+                }
+                ItemStack taken = cur.split(amount);
+                setItem(slot, cur);
+                return taken;
+            }
+
+            @Override
+            public ItemStack removeItemNoUpdate(int slot) {
+                if (slot < 0 || slot >= CultivationLoadoutData.SLOT_COUNT) {
+                    return ItemStack.EMPTY;
+                }
+                ItemStack prev = loadout().get(slot);
+                player.setData(AewcysImmortalityRegistries.CULTIVATION_LOADOUT.get(), loadout().withSlot(slot, ItemStack.EMPTY));
+                return prev;
+            }
+
+            @Override
+            public void setItem(int slot, ItemStack stack) {
+                if (slot < 0 || slot >= CultivationLoadoutData.SLOT_COUNT) {
+                    return;
+                }
+                CultivationLoadoutData cur = loadout();
+                ItemStack old = cur.get(slot);
+                ItemStack next = stack == null ? ItemStack.EMPTY : stack.copy();
+                player.setData(AewcysImmortalityRegistries.CULTIVATION_LOADOUT.get(), cur.withSlot(slot, next));
+                if (player instanceof ServerPlayer sp && !ItemStack.matches(old, next)) {
+                    AewcysImmortalityNetwork.syncLoadout(sp);
+                    NeoForge.EVENT_BUS.post(new CultivationEvents.LoadoutChangedEvent(sp, slot, old, next));
+                }
+            }
+
             @Override
             public void setChanged() {
-                super.setChanged();
-                CultivationLoadoutData updated = CultivationLoadoutData.EMPTY;
-                for (int i = 0; i < CultivationLoadoutData.SLOT_COUNT; i++) {
-                    updated = updated.withSlot(i, this.getItem(i));
+                if (player instanceof ServerPlayer sp) {
+                    AewcysImmortalityNetwork.syncLoadout(sp);
                 }
-                player.setData(AewcysImmortalityRegistries.CULTIVATION_LOADOUT.get(), updated);
+            }
+
+            @Override
+            public boolean stillValid(Player p) {
+                return p == player;
+            }
+
+            @Override
+            public void clearContent() {
+                CultivationLoadoutData cur = loadout();
+                player.setData(AewcysImmortalityRegistries.CULTIVATION_LOADOUT.get(), CultivationLoadoutData.EMPTY);
+                if (player instanceof ServerPlayer sp) {
+                    AewcysImmortalityNetwork.syncLoadout(sp);
+                    for (int i = 0; i < CultivationLoadoutData.SLOT_COUNT; i++) {
+                        ItemStack old = cur.get(i);
+                        if (!old.isEmpty()) {
+                            NeoForge.EVENT_BUS.post(new CultivationEvents.LoadoutChangedEvent(sp, i, old, ItemStack.EMPTY));
+                        }
+                    }
+                }
             }
         };
-        for (int i = 0; i < CultivationLoadoutData.SLOT_COUNT; i++) {
-            box.setItem(i, data.get(i).copy());
-        }
-        return box;
     }
 
     public void setLoadoutActive(boolean active) {

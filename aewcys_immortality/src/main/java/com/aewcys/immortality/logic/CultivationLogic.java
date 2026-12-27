@@ -4,11 +4,13 @@ import com.aewcys.immortality.AewcysImmortalityConfig;
 import com.aewcys.immortality.AewcysImmortalityMod;
 import com.aewcys.immortality.api.BodyElement;
 import com.aewcys.immortality.api.CultivationEvents;
+import com.aewcys.immortality.api.CultivationLoadoutData;
 import com.aewcys.immortality.api.CultivationRealm;
 import com.aewcys.immortality.api.FoundationGrade;
 import com.aewcys.immortality.api.PlayerCultivationData;
 import com.aewcys.immortality.api.StartMode;
 import com.aewcys.immortality.entity.PutuanSeatEntity;
+import com.aewcys.immortality.item.SpiritStoneItem;
 import com.aewcys.immortality.network.AewcysImmortalityNetwork;
 import com.aewcys.immortality.registry.AewcysImmortalityRegistries;
 import net.minecraft.ChatFormatting;
@@ -126,60 +128,163 @@ public final class CultivationLogic {
         AewcysImmortalityNetwork.syncCultivationData(player);
     }
 
+    public static double getRealmBaseHealth(int realmLevel) {
+        return switch (realmLevel) {
+            case 0 -> 20.0;
+            case 1 -> 35.0;
+            case 2 -> 80.0;
+            case 3 -> 200.0;
+            case 4 -> 480.0;
+            case 5 -> 980.0;
+            case 6 -> 1850.0;
+            default -> 3200.0;
+        };
+    }
+
+    public static double getRealmBasePowerMultiplier(int realmLevel) {
+        return switch (realmLevel) {
+            case 0 -> 1.0;
+            case 1 -> 1.6;
+            case 2 -> 3.2;
+            case 3 -> 6.5;
+            case 4 -> 13.0;
+            case 5 -> 26.0;
+            case 6 -> 55.0;
+            default -> 120.0;
+        };
+    }
+
+    public static double getSubStageHealthFactor(int realmLevel, int subStage) {
+        if (realmLevel <= 0) {
+            return 1.0;
+        }
+        return switch (Mth.clamp(subStage, 0, 3)) {
+            case 1 -> 1.10;
+            case 2 -> 1.20;
+            case 3 -> 1.35;
+            default -> 1.0;
+        };
+    }
+
+    public static double getSubStagePowerFactor(int realmLevel, int subStage) {
+        if (realmLevel <= 0) {
+            return 1.0;
+        }
+        return switch (Mth.clamp(subStage, 0, 3)) {
+            case 1 -> 1.08;
+            case 2 -> 1.18;
+            case 3 -> 1.30;
+            default -> 1.0;
+        };
+    }
+
+    public static double getPhysicalMitigation(PlayerCultivationData data, com.aewcys.immortality.api.WorldCultivationRules rules) {
+        double effPhys = PlayerCultivationData.StatsState.effectivePoints(data.stats().physique());
+        return Math.min(0.60, effPhys * 0.012 * rules.statPointEffectScale());
+    }
+
+    public static double computeQualityBonusPoints(FoundationGrade fGrade, int coreGrade,
+                                                   com.aewcys.immortality.api.WorldCultivationRules rules) {
+        if (!rules.grantQualityBonusPoints()) {
+            return 0;
+        }
+        int bonus = 0;
+        if (fGrade == FoundationGrade.HEAVEN_DAO) {
+            bonus += 2;
+        } else if (fGrade == FoundationGrade.EARTH_DAO) {
+            bonus += 1;
+        }
+        if (coreGrade >= 1 && coreGrade <= 3) {
+            bonus += 2;
+        } else if (coreGrade >= 4 && coreGrade <= 6) {
+            bonus += 1;
+        }
+        return bonus;
+    }
+
     public static void recalculateAttributes(ServerPlayer player, PlayerCultivationData data) {
         CultivationRealm realm = data.realm();
+        int rLevel = realm.level();
         FoundationGrade fGrade = data.foundationGrade();
         BodyElement.RootClassification rc = data.rootClassification();
         PlayerCultivationData.DaoState dao = data.dao();
+        PlayerCultivationData.StatsState st = data.stats();
+        var rules = WorldRulesSavedData.getCurrent(player.serverLevel());
+        float statScale = rules.statPointEffectScale();
+
+        double effPhys = PlayerCultivationData.StatsState.effectivePoints(st.physique());
+        double effSense = PlayerCultivationData.StatsState.effectivePoints(st.spiritSense());
+        double effQi = PlayerCultivationData.StatsState.effectivePoints(st.qiSea());
+        double effDao = PlayerCultivationData.StatsState.effectivePoints(st.daoHeart());
+
         long now = player.level().getGameTime();
         boolean daoResonance = data.lifecycle().immortalTraitExpireTick() > now;
         boolean mindsetLocked = dao.isMindsetLocked(now);
         boolean calmMind = mindsetLocked || dao.isOptimalMindset();
         boolean chaoticMind = !mindsetLocked && (dao.mindset() < 20.0f || dao.mindset() > 85.0f);
 
-        double insightVal = 10.0 + realm.level() * 3.0 + (data.aptitude() - 100) * 0.08
+        double insightVal = (10.0 + rLevel * 3.0 + (data.aptitude() - 100) * 0.08
                 + dao.effectiveInsightBonus(now)
-                + (dao.hongmengPhysique() ? 10.0 : 0.0);
+                + (dao.hongmengPhysique() ? 10.0 : 0.0))
+                * (1.0 + effDao * 0.025 * statScale);
 
-        double maxSpirit = (realm.baseMaxSpiritEnergy() * fGrade.spiritCapMultiplier()
+        double maxSpirit = (realm.baseMaxSpiritEnergy() * fGrade.spiritCapMultiplier() * rules.spiritScale()
                 + data.bodyTemper() * 1.5
                 + dao.bonusMaxSpirit()
                 + (data.goldenCoreGrade() > 0 ? (10 - data.goldenCoreGrade()) * 80.0 : 0.0))
-                * (dao.hongmengPhysique() ? 1.15 : 1.0);
-        double regen = realm.baseSpiritRegenPerSec() * (0.8 + data.aptitude() / 250.0)
+                * (dao.hongmengPhysique() ? 1.15 : 1.0)
+                * (1.0 + effQi * 0.04 * statScale);
+        double regen = realm.baseSpiritRegenPerSec() * rules.spiritScale()
+                * (0.8 + data.aptitude() / 250.0)
                 * (daoResonance ? 1.20 : 1.0)
-                * (dao.hongmengPhysique() ? 1.15 : 1.0);
+                * (dao.hongmengPhysique() ? 1.15 : 1.0)
+                * (1.0 + effQi * 0.035 * statScale);
         double speed = rc.grade().cultivationMultiplier() * fGrade.cultivationBonusMultiplier() * (data.aptitude() / 100.0)
                 * (1.0 + Math.max(0.0, (insightVal - 10.0) * 0.01))
                 * (calmMind ? 1.12 : (chaoticMind ? 0.85 : 1.0))
-                * (daoResonance ? 1.25 : 1.0);
+                * (daoResonance ? 1.25 : 1.0)
+                * (1.0 + effDao * 0.035 * statScale);
         if (data.pillToxicity() >= 50.0f) {
             speed *= 0.75;
         }
-        double sense = realm.baseSenseRange() + (data.foundationStability() >= 80.0f && realm.level() >= 2 ? 4.0 : 0.0);
-        double spellPow = 1.0 + realm.level() * 0.25 + (data.aptitude() - 100) * 0.002
-                + (calmMind ? 0.08 : (chaoticMind ? -0.10 : 0.0))
-                + (dao.hongmengPhysique() ? 0.20 : 0.0)
-                + (daoResonance ? 0.25 : 0.0);
-        double toxResBonus = realm.level() * 0.08 + (dao.hongmengPhysique() ? 0.35 : 0.0);
-        double tribMit = Math.min(0.85, (realm.level() >= 5 ? (realm.level() - 4) * 0.05 : 0.0)
+        double sense = (realm.baseSenseRange() + (data.foundationStability() >= 80.0f && rLevel >= 2 ? 4.0 : 0.0))
+                * (1.0 + effSense * 0.04 * statScale);
+        double spellPow = getRealmBasePowerMultiplier(rLevel) * getSubStagePowerFactor(rLevel, data.subStage())
+                * rules.powerScale()
+                * (1.0 + (data.aptitude() - 100) * 0.002)
+                * (calmMind ? 1.08 : (chaoticMind ? 0.90 : 1.0))
+                * (dao.hongmengPhysique() ? 1.20 : 1.0)
+                * (daoResonance ? 1.25 : 1.0)
+                * (1.0 + effSense * 0.04 * statScale);
+        double toxResBonus = (1.0 + rLevel * 0.08 + (dao.hongmengPhysique() ? 0.35 : 0.0))
+                * (1.0 + effDao * 0.03 * statScale) - 1.0;
+        double tribMit = Math.min(0.85, (rLevel >= 5 ? (rLevel - 4) * 0.05 : 0.0)
                 + (dao.hongmengPhysique() ? 0.10 : 0.0)
                 + (daoResonance ? 0.12 : 0.0)
-                + dao.effectiveTribulationWard(now));
+                + dao.effectiveTribulationWard(now)
+                + effDao * 0.008 * statScale);
 
         setAttrModifier(player, AewcysImmortalityRegistries.MAX_SPIRIT_ENERGY, MOD_MAX_SPIRIT, maxSpirit);
         setAttrModifier(player, AewcysImmortalityRegistries.SPIRIT_REGEN, MOD_SPIRIT_REGEN, regen);
         setAttrModifier(player, AewcysImmortalityRegistries.CULTIVATION_SPEED, MOD_CULTIVATION_SPEED, speed - 1.0);
         setAttrModifier(player, AewcysImmortalityRegistries.SPIRITUAL_SENSE_RANGE, MOD_SENSE_RANGE, sense);
-        setAttrModifier(player, AewcysImmortalityRegistries.TOXICITY_RESISTANCE, MOD_TOXICITY_RES, toxResBonus);
+        setAttrModifier(player, AewcysImmortalityRegistries.TOXICITY_RESISTANCE, MOD_TOXICITY_RES, Math.max(0.0, toxResBonus));
         setAttrModifier(player, AewcysImmortalityRegistries.TRIBULATION_MITIGATION, MOD_TRIBULATION_MIT, tribMit);
         setAttrModifier(player, AewcysImmortalityRegistries.SPELL_POWER, MOD_SPELL_POWER, Math.max(0.1, spellPow) - 1.0);
         setAttrModifier(player, AewcysImmortalityRegistries.INSIGHT, MOD_INSIGHT, Math.max(1.0, insightVal) - 10.0);
 
-        double bonusHealth = Math.min(40.0, realm.level() * 2.0 + Math.floor(data.bodyTemper() / 12.0));
-        double bonusArmor = Math.min(12.0, realm.level() * 0.8 + Math.floor(data.bodyTemper() / 20.0));
+        double baseHealth = getRealmBaseHealth(rLevel) * getSubStageHealthFactor(rLevel, data.subStage());
+        double scaledTotalHealth = rLevel <= 0
+                ? 20.0
+                : Math.min(999_999.0, baseHealth * rules.healthScale() * (1.0 + effPhys * 0.04 * statScale)
+                    + data.bodyTemper() * 0.5);
+        double bonusHealth = Math.max(0.0, scaledTotalHealth - 20.0);
+        double bonusArmor = Math.min(20.0, rLevel * 1.6 + Math.floor(data.bodyTemper() / 20.0) + effPhys * 0.25 * statScale);
         setAttrModifier(player, Attributes.MAX_HEALTH, MOD_BODY_HEALTH, bonusHealth);
         setAttrModifier(player, Attributes.ARMOR, MOD_BODY_ARMOR, bonusArmor);
+        if (player.getHealth() > player.getMaxHealth()) {
+            player.setHealth(player.getMaxHealth());
+        }
     }
 
     private static void setAttrModifier(ServerPlayer player, Holder<Attribute> attr, ResourceLocation modId, double value) {
@@ -463,6 +568,14 @@ public final class CultivationLogic {
                 }
             }
             double nextSpirit = data.realm().level() >= 1 ? Math.min(maxSpirit, data.spiritEnergy() + regen) : 0.0;
+            // Slow cultivation % HP regeneration (clearly slower than alchemy healing pills)
+            if (data.realm().level() >= 1 && player.isAlive() && player.getHealth() < player.getMaxHealth()) {
+                boolean outOfCombat = (player.tickCount - player.getLastHurtByMobTimestamp()) > 100;
+                double pct = (data.meditating() && onPutuan) ? 0.016 : (outOfCombat ? 0.004 : 0.0);
+                if (pct > 0.0) {
+                    player.heal((float) Math.max(0.25, player.getMaxHealth() * pct));
+                }
+            }
             // Gentle natural pill toxicity decay (0.05/sec -> 3/min)
             float nextTox = Math.max(0.0f, data.pillToxicity() - 0.05f);
             if (Math.abs(nextSpirit - data.spiritEnergy()) > 0.01 || Math.abs(nextTox - data.pillToxicity()) > 0.01f || data.meditating()) {
@@ -546,7 +659,7 @@ public final class CultivationLogic {
     }
 
     private static PlayerCultivationData addXpInternal(PlayerCultivationData data, double amount) {
-        if (!data.canCultivate() || amount <= 0.0) {
+        if (!data.canCultivate() || !Double.isFinite(amount) || amount <= 0.0) {
             return data;
         }
         var p = data.progression();
@@ -579,6 +692,9 @@ public final class CultivationLogic {
     }
 
     public static void addCultivationXp(ServerPlayer player, double rawXp, boolean fromPill) {
+        if (!Double.isFinite(rawXp) || rawXp <= 0.0) {
+            return;
+        }
         PlayerCultivationData data = getData(player);
         if (!data.canCultivate()) {
             return;
@@ -586,6 +702,13 @@ public final class CultivationLogic {
         double effective = rawXp * (fromPill ? (data.pillToxicity() >= 60.0f ? 0.65 : 1.0) : getCultivationSpeed(player));
         int oldSub = data.subStage();
         PlayerCultivationData updated = addXpInternal(data, effective);
+        int subGained = Math.max(0, updated.subStage() - oldSub);
+        if (subGained > 0 && updated.realm().level() >= 1) {
+            int bonusPts = subGained * WorldRulesSavedData.getCurrent(player.serverLevel()).pointsPerSubStage();
+            if (bonusPts > 0) {
+                updated = updated.withStats(updated.stats().addPoints(bonusPts));
+            }
+        }
         saveAndSync(player, updated);
         if (updated.subStage() > oldSub) {
             player.sendSystemMessage(Component.translatable("message.aewcys_immortality.substage_up",
@@ -616,8 +739,10 @@ public final class CultivationLogic {
 
         CultivationRealm target = realm.next();
         float baseChance = Math.max(0.30f, 0.85f - realm.level() * 0.08f);
-        float pillBonus = data.lifecycle().breakthroughBoostTier() >= target.level()
-                ? Math.min(0.45f, 0.18f * data.lifecycle().breakthroughBoostStrength())
+        boolean hasMatchingBoost = data.lifecycle().breakthroughBoostTier() >= target.level();
+        float matchingBoostStrength = hasMatchingBoost ? data.lifecycle().breakthroughBoostStrength() : 0.0f;
+        float pillBonus = hasMatchingBoost
+                ? Math.min(0.45f, 0.18f * matchingBoostStrength)
                 : 0.0f;
         float stabilityBonus = (data.foundationStability() - 50.0f) * 0.003f;
         float pityBonus = data.breakthroughPity() * 0.01f;
@@ -640,8 +765,8 @@ public final class CultivationLogic {
         if (success) {
             FoundationGrade nextFGrade = data.foundationGrade();
             if (target == CultivationRealm.FOUNDATION) {
-                float score = data.foundationStability() + (data.lifecycle().breakthroughBoostStrength() * 18.0f) - data.pillToxicity() * 0.4f;
-                if (score >= 100.0f && data.lifecycle().breakthroughBoostStrength() >= 1.55f) {
+                float score = data.foundationStability() + (matchingBoostStrength * 18.0f) - data.pillToxicity() * 0.4f;
+                if (score >= 100.0f && matchingBoostStrength >= 1.55f) {
                     nextFGrade = FoundationGrade.HEAVEN_DAO;
                 } else if (score >= 70.0f) {
                     nextFGrade = FoundationGrade.EARTH_DAO;
@@ -651,11 +776,19 @@ public final class CultivationLogic {
             }
             int nextCoreGrade = data.goldenCoreGrade();
             if (target == CultivationRealm.GOLDEN_CORE) {
-                float score = data.foundationStability() + data.lifecycle().breakthroughBoostStrength() * 15.0f - data.pillToxicity() * 0.3f;
+                float score = data.foundationStability() + matchingBoostStrength * 15.0f - data.pillToxicity() * 0.3f;
                 nextCoreGrade = Mth.clamp(10 - Math.round(score / 13.0f), 1, 9);
             }
 
             int nextLifespan = data.maxLifespanYears() + target.lifespanBonusYears();
+            var rules = WorldRulesSavedData.getCurrent(player.serverLevel());
+            int awardedPts = rules.majorBreakthroughPoints(target);
+            if (target == CultivationRealm.FOUNDATION) {
+                awardedPts += (int) computeQualityBonusPoints(nextFGrade, 0, rules);
+            } else if (target == CultivationRealm.GOLDEN_CORE) {
+                awardedPts += (int) computeQualityBonusPoints(FoundationGrade.NONE, nextCoreGrade, rules);
+            }
+            PlayerCultivationData.StatsState nextStats = data.stats().addPoints(awardedPts);
             // Major breakthrough clears pill toxicity and resets breakthrough pity
             PlayerCultivationData next = data
                     .withProgression(new PlayerCultivationData.ProgressionState(
@@ -671,14 +804,16 @@ public final class CultivationLogic {
                             data.lifecycle().hasNirvanaShield(),
                             data.lifecycle().immortalTraitExpireTick(),
                             data.lifecycle().lastNirvanaTriggerTick()
-                    ));
+                    ))
+                    .withStats(nextStats);
             saveAndSync(player, next);
-            // Refill spirit energy to new realm cap
+            // Refill spirit energy & health to new realm cap
             saveAndSync(player, next.withProgression(new PlayerCultivationData.ProgressionState(
                     target, 0, 0.0, getMaxSpiritEnergy(player),
                     next.foundationStability(), nextFGrade, nextCoreGrade, 0.0f,
                     next.bodyTemper(), 0.0f, false, next.qiShieldEnabled(), next.lightBodyEnabled()
             )));
+            player.setHealth(player.getMaxHealth());
             if (player.level() instanceof ServerLevel sl) {
                 sl.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1.0, player.getZ(), 36, 0.5, 0.8, 0.5, 0.08);
             }
@@ -691,10 +826,13 @@ public final class CultivationLogic {
             // Failure: keep major realm, roll back 25% of current stage XP, grant +15% pity
             double nextXp = data.cultivationXp() * 0.75;
             float nextPity = Math.min(100.0f, data.breakthroughPity() + 15.0f);
+            float nextStability = data.foundationStability() <= 20.0f
+                    ? data.foundationStability()
+                    : Math.max(20.0f, data.foundationStability() - 4.0f);
             PlayerCultivationData next = data
                     .withProgression(new PlayerCultivationData.ProgressionState(
                             realm, data.subStage(), nextXp, data.spiritEnergy() * 0.3,
-                            Math.max(20.0f, data.foundationStability() - 4.0f),
+                            nextStability,
                             data.foundationGrade(), data.goldenCoreGrade(),
                             data.pillToxicity(), data.bodyTemper(), nextPity,
                             false, data.qiShieldEnabled(), data.lightBodyEnabled()
@@ -714,7 +852,33 @@ public final class CultivationLogic {
         }
     }
 
+    public static void ejectAndClearLoadout(ServerPlayer player) {
+        CultivationLoadoutData loadout = player.getData(AewcysImmortalityRegistries.CULTIVATION_LOADOUT.get());
+        boolean any = false;
+        for (int i = 0; i < CultivationLoadoutData.SLOT_COUNT; i++) {
+            if (!loadout.get(i).isEmpty()) {
+                any = true;
+                break;
+            }
+        }
+        if (!any) {
+            return;
+        }
+        player.setData(AewcysImmortalityRegistries.CULTIVATION_LOADOUT.get(), CultivationLoadoutData.EMPTY);
+        AewcysImmortalityNetwork.syncLoadout(player);
+        for (int i = 0; i < CultivationLoadoutData.SLOT_COUNT; i++) {
+            ItemStack oldStack = loadout.get(i);
+            if (!oldStack.isEmpty()) {
+                giveItemOrDrop(player, oldStack);
+                NeoForge.EVENT_BUS.post(new CultivationEvents.LoadoutChangedEvent(player, i, oldStack, ItemStack.EMPTY));
+            }
+        }
+    }
+
     public static void triggerReincarnation(ServerPlayer player, boolean naturalOldAge) {
+        SpiritStoneItem.abortOrFinalizeSession(player);
+        FlightHandler.onPlayerDimensionOrRespawn(player);
+        ejectAndClearLoadout(player);
         PlayerCultivationData old = getData(player);
         int nextLifespan = rollInitialLifespan(player.getRandom());
         int nextCount = old.reincarnationCount() + 1;
@@ -775,7 +939,25 @@ public final class CultivationLogic {
                         data.lifecycle().immortalTraitExpireTick(),
                         data.lifecycle().lastNirvanaTriggerTick()
                 ));
+        var rules = WorldRulesSavedData.getCurrent(player.serverLevel());
+        int expectedTotal = 0;
+        for (int r = 1; r <= realm.level(); r++) {
+            expectedTotal += rules.majorBreakthroughPoints(CultivationRealm.fromLevel(r));
+            if (r < realm.level()) {
+                expectedTotal += 3 * rules.pointsPerSubStage();
+            } else {
+                expectedTotal += clampedSub * rules.pointsPerSubStage();
+            }
+        }
+        expectedTotal += (int) computeQualityBonusPoints(fGrade, coreGrade, rules);
+        int curTotal = next.stats().totalAllocated() + next.stats().unspentPoints();
+        if (realm == CultivationRealm.MORTAL) {
+            next = next.withStats(PlayerCultivationData.StatsState.DEFAULT);
+        } else if (expectedTotal > curTotal) {
+            next = next.withStats(next.stats().addPoints(expectedTotal - curTotal));
+        }
         saveAndSync(player, next);
+        player.setHealth(player.getMaxHealth());
     }
 
     private static void giveItemOrDrop(ServerPlayer player, ItemStack stack) {

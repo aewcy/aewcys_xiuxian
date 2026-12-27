@@ -3,16 +3,22 @@ package com.aewcys.immortality.registry;
 import com.aewcys.immortality.AewcysImmortalityMod;
 import com.aewcys.immortality.api.CultivationLoadoutData;
 import com.aewcys.immortality.api.PlayerCultivationData;
+import com.aewcys.immortality.api.SpiritStoneData;
+import com.aewcys.immortality.api.SpiritStoneGrade;
 import com.aewcys.immortality.block.PutuanBlock;
 import com.aewcys.immortality.entity.PutuanSeatEntity;
 import com.aewcys.immortality.item.DebugRealmItem;
 import com.aewcys.immortality.item.GuidingJadeSlipItem;
+import com.aewcys.immortality.item.SpiritStoneItem;
 import com.aewcys.immortality.item.SpiritTestingOrbItem;
 import com.aewcys.immortality.menu.CultivationMenu;
+import com.aewcys.immortality.worldgen.SpiritStoneOreVeinFeature;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -23,8 +29,10 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.level.block.DropExperienceBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
@@ -49,12 +57,21 @@ public final class AewcysImmortalityRegistries {
             DeferredRegister.create(Registries.ATTRIBUTE, AewcysImmortalityMod.MODID);
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES =
             DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, AewcysImmortalityMod.MODID);
+    public static final DeferredRegister<DataComponentType<?>> DATA_COMPONENTS =
+            DeferredRegister.create(Registries.DATA_COMPONENT_TYPE, AewcysImmortalityMod.MODID);
     public static final DeferredRegister<CreativeModeTab> CREATIVE_TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, AewcysImmortalityMod.MODID);
     public static final DeferredRegister<MenuType<?>> MENUS =
             DeferredRegister.create(Registries.MENU, AewcysImmortalityMod.MODID);
     public static final DeferredRegister<SoundEvent> SOUND_EVENTS =
             DeferredRegister.create(Registries.SOUND_EVENT, AewcysImmortalityMod.MODID);
+    public static final DeferredRegister<Feature<?>> FEATURES =
+            DeferredRegister.create(Registries.FEATURE, AewcysImmortalityMod.MODID);
+
+    public static final DeferredHolder<Feature<?>, SpiritStoneOreVeinFeature> SPIRIT_STONE_ORE_VEIN = FEATURES.register(
+            "spirit_stone_ore_vein",
+            () -> new SpiritStoneOreVeinFeature(SpiritStoneOreVeinFeature.Config.CODEC)
+    );
 
     public static final DeferredHolder<SoundEvent, SoundEvent> FLIGHT_WIND_LOOP = SOUND_EVENTS.register(
             "flight.wind_loop",
@@ -92,6 +109,12 @@ public final class AewcysImmortalityRegistries {
                     .copyOnDeath()
                     .build()
     );
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<SpiritStoneData>> SPIRIT_STONE_DATA =
+            DATA_COMPONENTS.register("spirit_stone_data", () -> DataComponentType.<SpiritStoneData>builder()
+                    .persistent(SpiritStoneData.CODEC)
+                    .networkSynchronized(SpiritStoneData.STREAM_CODEC)
+                    .build());
 
     public static final Supplier<MenuType<CultivationMenu>> CULTIVATION_MENU = MENUS.register(
             "cultivation_menu",
@@ -141,6 +164,83 @@ public final class AewcysImmortalityRegistries {
                     .noOcclusion()
     );
 
+    public static final DeferredBlock<DropExperienceBlock> LOW_GRADE_SPIRIT_STONE_ORE = BLOCKS.registerBlock(
+            "low_grade_spirit_stone_ore",
+            props -> new DropExperienceBlock(UniformInt.of(1, 3), props),
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .sound(SoundType.STONE)
+                    .strength(3.0f, 3.0f)
+                    .requiresCorrectToolForDrops()
+    );
+    public static final DeferredBlock<DropExperienceBlock> DEEPSLATE_LOW_GRADE_SPIRIT_STONE_ORE = BLOCKS.registerBlock(
+            "deepslate_low_grade_spirit_stone_ore",
+            props -> new DropExperienceBlock(UniformInt.of(1, 3), props),
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.DEEPSLATE)
+                    .sound(SoundType.DEEPSLATE)
+                    .strength(4.5f, 3.0f)
+                    .requiresCorrectToolForDrops()
+    );
+    public static final DeferredBlock<DropExperienceBlock> MID_GRADE_SPIRIT_STONE_ORE = BLOCKS.registerBlock(
+            "mid_grade_spirit_stone_ore",
+            props -> new DropExperienceBlock(UniformInt.of(2, 4), props),
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .sound(SoundType.STONE)
+                    .strength(3.5f, 3.5f)
+                    .requiresCorrectToolForDrops()
+    );
+    public static final DeferredBlock<DropExperienceBlock> DEEPSLATE_MID_GRADE_SPIRIT_STONE_ORE = BLOCKS.registerBlock(
+            "deepslate_mid_grade_spirit_stone_ore",
+            props -> new DropExperienceBlock(UniformInt.of(2, 4), props),
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.DEEPSLATE)
+                    .sound(SoundType.DEEPSLATE)
+                    .strength(5.0f, 3.5f)
+                    .requiresCorrectToolForDrops()
+    );
+    public static final DeferredBlock<DropExperienceBlock> HIGH_GRADE_SPIRIT_STONE_ORE = BLOCKS.registerBlock(
+            "high_grade_spirit_stone_ore",
+            props -> new DropExperienceBlock(UniformInt.of(3, 6), props),
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .sound(SoundType.STONE)
+                    .strength(4.5f, 4.5f)
+                    .lightLevel(state -> 5)
+                    .requiresCorrectToolForDrops()
+    );
+    public static final DeferredBlock<DropExperienceBlock> DEEPSLATE_HIGH_GRADE_SPIRIT_STONE_ORE = BLOCKS.registerBlock(
+            "deepslate_high_grade_spirit_stone_ore",
+            props -> new DropExperienceBlock(UniformInt.of(3, 6), props),
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.DEEPSLATE)
+                    .sound(SoundType.DEEPSLATE)
+                    .strength(6.0f, 4.5f)
+                    .lightLevel(state -> 5)
+                    .requiresCorrectToolForDrops()
+    );
+    public static final DeferredBlock<DropExperienceBlock> SUPREME_GRADE_SPIRIT_STONE_ORE = BLOCKS.registerBlock(
+            "supreme_grade_spirit_stone_ore",
+            props -> new DropExperienceBlock(UniformInt.of(5, 8), props),
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .sound(SoundType.STONE)
+                    .strength(5.5f, 6.0f)
+                    .lightLevel(state -> 9)
+                    .requiresCorrectToolForDrops()
+    );
+    public static final DeferredBlock<DropExperienceBlock> DEEPSLATE_SUPREME_GRADE_SPIRIT_STONE_ORE = BLOCKS.registerBlock(
+            "deepslate_supreme_grade_spirit_stone_ore",
+            props -> new DropExperienceBlock(UniformInt.of(5, 8), props),
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.DEEPSLATE)
+                    .sound(SoundType.DEEPSLATE)
+                    .strength(7.5f, 6.0f)
+                    .lightLevel(state -> 9)
+                    .requiresCorrectToolForDrops()
+    );
+
     public static final DeferredHolder<EntityType<?>, EntityType<PutuanSeatEntity>> PUTUAN_SEAT = ENTITY_TYPES.register(
             "putuan_seat",
             () -> EntityType.Builder.<PutuanSeatEntity>of(PutuanSeatEntity::new, MobCategory.MISC)
@@ -150,6 +250,22 @@ public final class AewcysImmortalityRegistries {
     );
 
     public static final DeferredItem<BlockItem> PUTUAN_ITEM = ITEMS.registerSimpleBlockItem("straw_putuan", PUTUAN_BLOCK);
+    public static final DeferredItem<BlockItem> LOW_GRADE_SPIRIT_STONE_ORE_ITEM =
+            ITEMS.registerSimpleBlockItem("low_grade_spirit_stone_ore", LOW_GRADE_SPIRIT_STONE_ORE);
+    public static final DeferredItem<BlockItem> DEEPSLATE_LOW_GRADE_SPIRIT_STONE_ORE_ITEM =
+            ITEMS.registerSimpleBlockItem("deepslate_low_grade_spirit_stone_ore", DEEPSLATE_LOW_GRADE_SPIRIT_STONE_ORE);
+    public static final DeferredItem<BlockItem> MID_GRADE_SPIRIT_STONE_ORE_ITEM =
+            ITEMS.registerSimpleBlockItem("mid_grade_spirit_stone_ore", MID_GRADE_SPIRIT_STONE_ORE);
+    public static final DeferredItem<BlockItem> DEEPSLATE_MID_GRADE_SPIRIT_STONE_ORE_ITEM =
+            ITEMS.registerSimpleBlockItem("deepslate_mid_grade_spirit_stone_ore", DEEPSLATE_MID_GRADE_SPIRIT_STONE_ORE);
+    public static final DeferredItem<BlockItem> HIGH_GRADE_SPIRIT_STONE_ORE_ITEM =
+            ITEMS.registerSimpleBlockItem("high_grade_spirit_stone_ore", HIGH_GRADE_SPIRIT_STONE_ORE);
+    public static final DeferredItem<BlockItem> DEEPSLATE_HIGH_GRADE_SPIRIT_STONE_ORE_ITEM =
+            ITEMS.registerSimpleBlockItem("deepslate_high_grade_spirit_stone_ore", DEEPSLATE_HIGH_GRADE_SPIRIT_STONE_ORE);
+    public static final DeferredItem<BlockItem> SUPREME_GRADE_SPIRIT_STONE_ORE_ITEM =
+            ITEMS.registerSimpleBlockItem("supreme_grade_spirit_stone_ore", SUPREME_GRADE_SPIRIT_STONE_ORE);
+    public static final DeferredItem<BlockItem> DEEPSLATE_SUPREME_GRADE_SPIRIT_STONE_ORE_ITEM =
+            ITEMS.registerSimpleBlockItem("deepslate_supreme_grade_spirit_stone_ore", DEEPSLATE_SUPREME_GRADE_SPIRIT_STONE_ORE);
 
     public static final DeferredItem<SpiritTestingOrbItem> SPIRIT_TESTING_ORB = ITEMS.registerItem(
             "spirit_testing_orb",
@@ -166,6 +282,26 @@ public final class AewcysImmortalityRegistries {
             props -> new DebugRealmItem(props.stacksTo(1).rarity(Rarity.EPIC))
     );
 
+    public static final DeferredItem<SpiritStoneItem> LOW_GRADE_SPIRIT_STONE = ITEMS.registerItem(
+            SpiritStoneGrade.LOW.itemId(),
+            props -> new SpiritStoneItem(SpiritStoneGrade.LOW, props.stacksTo(64).rarity(SpiritStoneGrade.LOW.rarity()))
+    );
+
+    public static final DeferredItem<SpiritStoneItem> MID_GRADE_SPIRIT_STONE = ITEMS.registerItem(
+            SpiritStoneGrade.MID.itemId(),
+            props -> new SpiritStoneItem(SpiritStoneGrade.MID, props.stacksTo(64).rarity(SpiritStoneGrade.MID.rarity()))
+    );
+
+    public static final DeferredItem<SpiritStoneItem> HIGH_GRADE_SPIRIT_STONE = ITEMS.registerItem(
+            SpiritStoneGrade.HIGH.itemId(),
+            props -> new SpiritStoneItem(SpiritStoneGrade.HIGH, props.stacksTo(64).rarity(SpiritStoneGrade.HIGH.rarity()))
+    );
+
+    public static final DeferredItem<SpiritStoneItem> SUPREME_GRADE_SPIRIT_STONE = ITEMS.registerItem(
+            SpiritStoneGrade.SUPREME.itemId(),
+            props -> new SpiritStoneItem(SpiritStoneGrade.SUPREME, props.stacksTo(64).rarity(SpiritStoneGrade.SUPREME.rarity()))
+    );
+
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> AEWCYS_IMMORTALITY_TAB = CREATIVE_TABS.register(
             "main",
             () -> CreativeModeTab.builder()
@@ -175,6 +311,18 @@ public final class AewcysImmortalityRegistries {
                         output.accept(GUIDING_JADE_SLIP.get());
                         output.accept(SPIRIT_TESTING_ORB.get());
                         output.accept(PUTUAN_ITEM.get());
+                        output.accept(LOW_GRADE_SPIRIT_STONE.get());
+                        output.accept(MID_GRADE_SPIRIT_STONE.get());
+                        output.accept(HIGH_GRADE_SPIRIT_STONE.get());
+                        output.accept(SUPREME_GRADE_SPIRIT_STONE.get());
+                        output.accept(LOW_GRADE_SPIRIT_STONE_ORE_ITEM.get());
+                        output.accept(DEEPSLATE_LOW_GRADE_SPIRIT_STONE_ORE_ITEM.get());
+                        output.accept(MID_GRADE_SPIRIT_STONE_ORE_ITEM.get());
+                        output.accept(DEEPSLATE_MID_GRADE_SPIRIT_STONE_ORE_ITEM.get());
+                        output.accept(HIGH_GRADE_SPIRIT_STONE_ORE_ITEM.get());
+                        output.accept(DEEPSLATE_HIGH_GRADE_SPIRIT_STONE_ORE_ITEM.get());
+                        output.accept(SUPREME_GRADE_SPIRIT_STONE_ORE_ITEM.get());
+                        output.accept(DEEPSLATE_SUPREME_GRADE_SPIRIT_STONE_ORE_ITEM.get());
                         output.accept(DEBUG_REALM_JADE.get());
                     })
                     .build()
@@ -189,8 +337,10 @@ public final class AewcysImmortalityRegistries {
         ENTITY_TYPES.register(modEventBus);
         ATTRIBUTES.register(modEventBus);
         ATTACHMENT_TYPES.register(modEventBus);
+        DATA_COMPONENTS.register(modEventBus);
         CREATIVE_TABS.register(modEventBus);
         MENUS.register(modEventBus);
         SOUND_EVENTS.register(modEventBus);
+        FEATURES.register(modEventBus);
     }
 }

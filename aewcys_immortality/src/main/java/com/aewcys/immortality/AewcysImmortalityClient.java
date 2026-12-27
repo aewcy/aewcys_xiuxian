@@ -55,6 +55,14 @@ public class AewcysImmortalityClient {
             "key.categories.aewcys_immortality"
     );
 
+    public static final KeyMapping WORLD_RULES_KEY = new KeyMapping(
+            "key.aewcys_immortality.world_rules",
+            KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_BACKSLASH,
+            "key.categories.aewcys_immortality"
+    );
+
     public AewcysImmortalityClient(ModContainer container) {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
     }
@@ -97,6 +105,7 @@ public class AewcysImmortalityClient {
         static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
             event.register(OPEN_PANEL_KEY);
             event.register(FLIGHT_BOOST_KEY);
+            event.register(WORLD_RULES_KEY);
         }
 
         @SubscribeEvent
@@ -109,6 +118,9 @@ public class AewcysImmortalityClient {
     public static final class GameClientEvents {
         private static boolean shiftedXpLevel = false;
         private static double escapeScrollAccumulator = 0.0;
+        private static boolean wasJumpPressed = false;
+        private static long lastJumpTapMs = 0L;
+        private static long lastLockedHintMs = 0L;
 
         private GameClientEvents() {
         }
@@ -116,12 +128,12 @@ public class AewcysImmortalityClient {
         @SubscribeEvent
         static void onMouseScrolling(InputEvent.MouseScrollingEvent event) {
             Minecraft mc = Minecraft.getInstance();
-            if (mc.player == null || mc.screen != null || !mc.player.getAbilities().flying) {
+            if (mc.player == null || mc.player.isSpectator() || mc.screen != null || !mc.player.getAbilities().flying) {
                 escapeScrollAccumulator = 0.0;
                 return;
             }
             var cultData = ClientCultivationCache.get();
-            if (cultData.realm().level() < 3
+            if (cultData.realm().level() < 4
                     || (!FlightVisualRenderer.isEscapeLightClient(mc.player)
                     && !FlightVisualRenderer.isEscapeChargingClient(mc.player))) {
                 escapeScrollAccumulator = 0.0;
@@ -149,15 +161,15 @@ public class AewcysImmortalityClient {
         @SubscribeEvent
         static void onClientTickPre(ClientTickEvent.Pre event) {
             Minecraft mc = Minecraft.getInstance();
-            if (mc.player != null && mc.screen == null
+            if (mc.player != null && !mc.player.isSpectator() && mc.screen == null
                     && mc.player.getAbilities().flying
-                    && ClientCultivationCache.get().realm().level() >= 2
+                    && ClientCultivationCache.get().realm().level() >= 4
                     && FLIGHT_BOOST_KEY.getKey().equals(mc.options.keySwapOffhand.getKey())) {
                 while (FLIGHT_BOOST_KEY.consumeClick()) {
                     sendEscapeLightKeyAction(mc);
                 }
                 while (mc.options.keySwapOffhand.consumeClick()) {
-                    // Suppress offhand item swap only while airborne so [F] cleanly toggles 遁光
+                    // Suppress offhand item swap only while flying at Nascent Soul+ so [F] cleanly toggles 化虹
                 }
             }
         }
@@ -168,8 +180,52 @@ public class AewcysImmortalityClient {
             while (OPEN_PANEL_KEY.consumeClick()) {
                 ClientHooks.openCultivationOrStartScreen();
             }
+            while (WORLD_RULES_KEY.consumeClick()) {
+                if (mc.player != null && mc.screen == null) {
+                    if (mc.player.isCreative() || mc.player.hasPermissions(2)) {
+                        mc.setScreen(new com.aewcys.immortality.client.WorldRulesScreen());
+                    } else {
+                        mc.player.displayClientMessage(
+                                net.minecraft.network.chat.Component.translatable(
+                                        "message.aewcys_immortality.world_rules_no_permission")
+                                        .withStyle(net.minecraft.ChatFormatting.YELLOW),
+                                true
+                        );
+                    }
+                }
+            }
             while (FLIGHT_BOOST_KEY.consumeClick()) {
-                sendEscapeLightKeyAction(mc);
+                if (mc.player != null && !mc.player.isSpectator() && mc.screen == null && mc.player.getAbilities().flying
+                        && ClientCultivationCache.get().realm().level() >= 4) {
+                    sendEscapeLightKeyAction(mc);
+                }
+            }
+            // Show a gentle cooldown-gated hint when attempting double-jump flight while below 10% relaunch threshold
+            if (mc.player != null && mc.screen == null && !mc.player.isCreative() && !mc.player.isSpectator()) {
+                boolean jumpNow = mc.options.keyJump.isDown();
+                if (jumpNow && !wasJumpPressed) {
+                    long nowMs = System.currentTimeMillis();
+                    if (nowMs - lastJumpTapMs <= 340L
+                            && CultivationHudOverlay.isClientFlightLocked(mc.player)
+                            && nowMs - lastLockedHintMs >= 2500L) {
+                        var data = ClientCultivationCache.get();
+                        double maxQi = com.aewcys.immortality.logic.CultivationLogic.getMaxSpiritEnergy(mc.player);
+                        double need = Math.max(com.aewcys.immortality.logic.FlightHandler.RELAUNCH_SPIRIT_MIN,
+                                maxQi * com.aewcys.immortality.logic.FlightHandler.RELAUNCH_SPIRIT_FRACTION);
+                        int missing = Math.max(1, (int) Math.ceil(need - data.spiritEnergy()));
+                        mc.player.displayClientMessage(
+                                net.minecraft.network.chat.Component.translatable(
+                                        "message.aewcys_immortality.flight_locked_missing", missing)
+                                        .withStyle(net.minecraft.ChatFormatting.GOLD),
+                                true
+                        );
+                        lastLockedHintMs = nowMs;
+                    }
+                    lastJumpTapMs = nowMs;
+                }
+                wasJumpPressed = jumpNow;
+            } else {
+                wasJumpPressed = false;
             }
             FlightVisualRenderer.tickClient(mc);
         }
@@ -193,6 +249,8 @@ public class AewcysImmortalityClient {
         @SubscribeEvent
         static void onClientLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
             ClientCultivationCache.clearFlightStates();
+            ClientCultivationCache.setWorldRules(com.aewcys.immortality.api.WorldCultivationRules.DEFAULT);
+            CultivationHudOverlay.resetOrbSmoothing();
             com.aewcys.immortality.client.EscapeLightWorldRenderer.clearAll();
         }
 
@@ -208,6 +266,9 @@ public class AewcysImmortalityClient {
             if (event.getName().equals(VanillaGuiLayers.PLAYER_HEALTH)) {
                 event.setCanceled(true);
                 CultivationHudOverlay.renderStackedHealthBar(event.getGuiGraphics());
+            } else if (event.getName().equals(VanillaGuiLayers.FOOD_LEVEL)) {
+                event.setCanceled(true);
+                CultivationHudOverlay.renderFoodBar(event.getGuiGraphics());
             } else if (event.getName().equals(VanillaGuiLayers.EXPERIENCE_LEVEL)
                     && ClientCultivationCache.get().canCultivate()) {
                 // Shift vanilla XP level number down over the hotbar top so it clears the Cultivation XP bar & Spirit Orb

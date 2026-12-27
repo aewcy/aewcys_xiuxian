@@ -79,8 +79,18 @@ public final class CultivationAPI {
         if (!data.canCultivate() || realm <= 0) {
             return 1.0;
         }
-        double rawBonus = realm * 0.06 + Math.min(0.40, data.bodyTemper() * 0.0015);
-        return 1.0 + rawBonus * data.tuning().attackPowerScale();
+        com.aewcys.immortality.api.WorldCultivationRules rules =
+                player instanceof ServerPlayer sp
+                        ? com.aewcys.immortality.logic.WorldRulesSavedData.getCurrent(sp.serverLevel())
+                        : com.aewcys.immortality.client.ClientCultivationCache.getWorldRules();
+        double effSharp = PlayerCultivationData.StatsState.effectivePoints(data.stats().sharpness());
+        double realmPow = CultivationLogic.getRealmBasePowerMultiplier(realm)
+                * CultivationLogic.getSubStagePowerFactor(realm, data.subStage())
+                * rules.powerScale();
+        double fullMult = realmPow * (1.0 + effSharp * 0.04 * rules.statPointEffectScale())
+                + Math.min(0.40, data.bodyTemper() * 0.0015);
+        double bonus = Math.max(0.0, fullMult - 1.0);
+        return 1.0 + bonus * data.tuning().attackPowerScale();
     }
 
     public static float getEffectiveMiningSpeedMultiplier(Player player) {
@@ -89,7 +99,13 @@ public final class CultivationAPI {
         if (!data.canCultivate() || realm <= 0) {
             return 1.0f;
         }
-        float rawBonus = realm * 0.14f + Math.min(0.60f, data.bodyTemper() * 0.002f);
+        com.aewcys.immortality.api.WorldCultivationRules rules =
+                player instanceof ServerPlayer sp
+                        ? com.aewcys.immortality.logic.WorldRulesSavedData.getCurrent(sp.serverLevel())
+                        : com.aewcys.immortality.client.ClientCultivationCache.getWorldRules();
+        double effSharp = PlayerCultivationData.StatsState.effectivePoints(data.stats().sharpness());
+        float rawBonus = (float) Math.min(4.0, realm * 0.16 + effSharp * 0.025 * rules.statPointEffectScale()
+                + Math.min(0.60, data.bodyTemper() * 0.002));
         return 1.0f + rawBonus * data.tuning().miningSpeedScale();
     }
 
@@ -159,8 +175,9 @@ public final class CultivationAPI {
         }
         PlayerCultivationData data = getData(player);
         var lc = data.lifecycle();
+        int nextLifespan = (int) Math.min(10_000_000L, (long) lc.maxLifespanYears() + years);
         PlayerCultivationData next = data.withLifecycle(new PlayerCultivationData.LifecycleState(
-                lc.ageTicks(), lc.lastWorldTime(), lc.maxLifespanYears() + years,
+                lc.ageTicks(), lc.lastWorldTime(), nextLifespan,
                 lc.breakthroughBoostTier(), lc.breakthroughBoostStrength(),
                 lc.hasNirvanaShield(), lc.immortalTraitExpireTick(), lc.lastNirvanaTriggerTick()
         ));
@@ -168,7 +185,7 @@ public final class CultivationAPI {
     }
 
     public static void addToxicity(ServerPlayer player, float amount) {
-        if (amount <= 0.0f) {
+        if (!Float.isFinite(amount) || amount <= 0.0f) {
             return;
         }
         PlayerCultivationData data = getData(player);
@@ -184,7 +201,7 @@ public final class CultivationAPI {
     }
 
     public static void cleanseToxicity(ServerPlayer player, float amount) {
-        if (amount <= 0.0f) {
+        if (!Float.isFinite(amount) || amount <= 0.0f) {
             return;
         }
         PlayerCultivationData data = getData(player);
@@ -198,6 +215,9 @@ public final class CultivationAPI {
     }
 
     public static void addFoundationStability(ServerPlayer player, float amount) {
+        if (!Float.isFinite(amount) || amount == 0.0f) {
+            return;
+        }
         PlayerCultivationData data = getData(player);
         var p = data.progression();
         CultivationLogic.saveAndSync(player, data.withProgression(new PlayerCultivationData.ProgressionState(
@@ -210,7 +230,7 @@ public final class CultivationAPI {
     }
 
     public static void addBodyTemper(ServerPlayer player, float amount) {
-        if (amount <= 0.0f) {
+        if (!Float.isFinite(amount) || amount <= 0.0f) {
             return;
         }
         PlayerCultivationData data = getData(player);
@@ -218,16 +238,22 @@ public final class CultivationAPI {
         CultivationLogic.saveAndSync(player, data.withProgression(new PlayerCultivationData.ProgressionState(
                 p.realm(), p.subStage(), p.cultivationXp(), p.spiritEnergy(),
                 p.foundationStability(), p.foundationGrade(), p.goldenCoreGrade(),
-                p.pillToxicity(), p.bodyTemper() + amount, p.breakthroughPity(),
+                p.pillToxicity(), Math.min(100_000.0f, p.bodyTemper() + amount), p.breakthroughPity(),
                 p.meditating(), p.qiShieldEnabled(), p.lightBodyEnabled()
         )));
     }
 
     public static void applyBreakthroughPillBoost(ServerPlayer player, int targetRealmLevel, float efficacyScale) {
+        if (!Float.isFinite(efficacyScale)) {
+            return;
+        }
         PlayerCultivationData data = getData(player);
         var lc = data.lifecycle();
         int nextTier = Math.max(lc.breakthroughBoostTier(), Mth.clamp(targetRealmLevel, 1, 7));
-        float nextStr = Math.max(lc.breakthroughBoostStrength(), Math.max(0.5f, efficacyScale));
+        float clampedScale = Mth.clamp(efficacyScale, 0.5f, 10.0f);
+        float nextStr = nextTier > lc.breakthroughBoostTier()
+                ? clampedScale
+                : Math.max(lc.breakthroughBoostStrength(), clampedScale);
         CultivationLogic.saveAndSync(player, data.withLifecycle(new PlayerCultivationData.LifecycleState(
                 lc.ageTicks(), lc.lastWorldTime(), lc.maxLifespanYears(),
                 nextTier, nextStr, lc.hasNirvanaShield(), lc.immortalTraitExpireTick(), lc.lastNirvanaTriggerTick()
@@ -235,10 +261,11 @@ public final class CultivationAPI {
     }
 
     public static void grantHeavenImmortalTrait(ServerPlayer player, int pillTier, float efficacyScale) {
+        float safeScale = Float.isFinite(efficacyScale) ? Mth.clamp(efficacyScale, 0.25f, 10.0f) : 1.0f;
         PlayerCultivationData data = getData(player);
         var lc = data.lifecycle();
         boolean nirvana = lc.hasNirvanaShield() || pillTier >= 7;
-        long duration = Math.round(2400L * Math.max(1.0f, efficacyScale));
+        long duration = Math.round(2400L * Math.max(1.0f, safeScale));
         long expireTick = Math.max(lc.immortalTraitExpireTick(), player.level().getGameTime() + duration);
         CultivationLogic.saveAndSync(player, data.withLifecycle(new PlayerCultivationData.LifecycleState(
                 lc.ageTicks(), lc.lastWorldTime(), lc.maxLifespanYears(),
@@ -267,14 +294,14 @@ public final class CultivationAPI {
     }
 
     public static void addPermanentMaxSpirit(ServerPlayer player, double amount) {
-        if (amount <= 0.0) {
+        if (!Double.isFinite(amount) || amount <= 0.0) {
             return;
         }
         PlayerCultivationData data = getData(player);
         var d = data.dao();
         CultivationLogic.saveAndSync(player, data.withDao(new PlayerCultivationData.DaoState(
                 d.mindset(), d.mindsetLockExpireTick(), d.bonusInsight(), d.timedInsightBonus(),
-                d.timedInsightExpireTick(), d.bonusMaxSpirit() + amount,
+                d.timedInsightExpireTick(), Math.min(200_000.0, d.bonusMaxSpirit() + amount),
                 d.tribulationWardBonus(), d.tribulationWardExpireTick(),
                 d.hongmengPhysique(), d.elementAffinities()
         )));
@@ -312,7 +339,7 @@ public final class CultivationAPI {
     }
 
     public static void adjustMindset(ServerPlayer player, float delta) {
-        if (Math.abs(delta) < 1.0e-4f) {
+        if (!Float.isFinite(delta) || Math.abs(delta) < 1.0e-4f) {
             return;
         }
         PlayerCultivationData data = getData(player);
@@ -380,7 +407,7 @@ public final class CultivationAPI {
     }
 
     public static void applyTribulationWardBuff(ServerPlayer player, float mitigationBonus, int durationTicks) {
-        if (mitigationBonus <= 0.0f || durationTicks <= 0) {
+        if (!Float.isFinite(mitigationBonus) || mitigationBonus <= 0.0f || durationTicks <= 0) {
             return;
         }
         PlayerCultivationData data = getData(player);
@@ -399,7 +426,7 @@ public final class CultivationAPI {
     }
 
     public static void grantAbsorptionShield(ServerPlayer player, float amount, int durationTicks) {
-        if (amount <= 0.0f) {
+        if (!Float.isFinite(amount) || amount <= 0.0f) {
             return;
         }
         float cur = player.getAbsorptionAmount();
@@ -491,7 +518,7 @@ public final class CultivationAPI {
     }
 
     public static void restoreSpiritEnergy(ServerPlayer player, double amount) {
-        if (amount <= 0.0) {
+        if (!Double.isFinite(amount) || amount <= 0.0) {
             return;
         }
         PlayerCultivationData data = getData(player);
@@ -505,6 +532,12 @@ public final class CultivationAPI {
     }
 
     public static boolean consumeSpiritEnergy(ServerPlayer player, double amount) {
+        if (!Double.isFinite(amount) || amount < 0.0) {
+            return false;
+        }
+        if (amount == 0.0) {
+            return true;
+        }
         PlayerCultivationData data = getData(player);
         if (data.spiritEnergy() < amount) {
             return false;
@@ -530,7 +563,9 @@ public final class CultivationAPI {
     public static void debugSetAgeYears(ServerPlayer player, int years) {
         PlayerCultivationData data = getData(player);
         var lc = data.lifecycle();
-        long ticks = Math.max(0L, years) * AewcysImmortalityConfig.ticksPerYear();
+        long tpy = Math.max(200L, AewcysImmortalityConfig.ticksPerYear());
+        long safeYears = Math.max(0L, Math.min(years, Long.MAX_VALUE / tpy));
+        long ticks = safeYears * tpy;
         CultivationLogic.saveAndSync(player, data.withLifecycle(new PlayerCultivationData.LifecycleState(
                 ticks, player.level().getDayTime(), lc.maxLifespanYears(),
                 lc.breakthroughBoostTier(), lc.breakthroughBoostStrength(),

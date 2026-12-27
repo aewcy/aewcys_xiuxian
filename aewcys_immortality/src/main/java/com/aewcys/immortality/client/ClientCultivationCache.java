@@ -14,10 +14,20 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class ClientCultivationCache {
     private static PlayerCultivationData data = PlayerCultivationData.DEFAULT;
     private static CultivationLoadoutData loadout = CultivationLoadoutData.EMPTY;
+    private static com.aewcys.immortality.api.WorldCultivationRules worldRules =
+            com.aewcys.immortality.api.WorldCultivationRules.DEFAULT;
     private static boolean pendingStartPrompt = false;
     private static final Map<Integer, SyncFlightStatePayload> FLIGHT_STATES = new ConcurrentHashMap<>();
 
     private ClientCultivationCache() {
+    }
+
+    public static com.aewcys.immortality.api.WorldCultivationRules getWorldRules() {
+        return worldRules;
+    }
+
+    public static void setWorldRules(com.aewcys.immortality.api.WorldCultivationRules next) {
+        worldRules = next != null ? next : com.aewcys.immortality.api.WorldCultivationRules.DEFAULT;
     }
 
     public static PlayerCultivationData get() {

@@ -1,5 +1,6 @@
 package com.aewcys.immortality.api;
 
+import com.aewcys.immortality.AewcysImmortalityConfig;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
@@ -18,14 +19,19 @@ public record PlayerCultivationData(
         ProgressionState progression,
         LifecycleState lifecycle,
         TuningState tuning,
-        DaoState dao
+        DaoState dao,
+        StatsState stats
 ) {
     public PlayerCultivationData(IdentityState identity, ProgressionState progression, LifecycleState lifecycle) {
-        this(identity, progression, lifecycle, TuningState.DEFAULT, DaoState.DEFAULT);
+        this(identity, progression, lifecycle, TuningState.DEFAULT, DaoState.DEFAULT, StatsState.DEFAULT);
     }
 
     public PlayerCultivationData(IdentityState identity, ProgressionState progression, LifecycleState lifecycle, TuningState tuning) {
-        this(identity, progression, lifecycle, tuning, DaoState.DEFAULT);
+        this(identity, progression, lifecycle, tuning, DaoState.DEFAULT, StatsState.DEFAULT);
+    }
+
+    public PlayerCultivationData(IdentityState identity, ProgressionState progression, LifecycleState lifecycle, TuningState tuning, DaoState dao) {
+        this(identity, progression, lifecycle, tuning, dao, StatsState.DEFAULT);
     }
 
     public static final long TICKS_PER_YEAR = 12000L; // 0.5 Minecraft game day = 1 lifespan year
@@ -34,12 +40,21 @@ public record PlayerCultivationData(
     public static final List<Integer> BALANCED_ROOTS = List.of(200, 200, 200, 200, 200);
     public static final List<Integer> ZERO_AFFINITIES = List.of(0, 0, 0, 0, 0);
 
+    public static double clampFinite(double value, double min, double max, double fallback) {
+        return Double.isFinite(value) ? Mth.clamp(value, min, max) : fallback;
+    }
+
+    public static float clampFinite(float value, float min, float max, float fallback) {
+        return Float.isFinite(value) ? Mth.clamp(value, min, max) : fallback;
+    }
+
     public static final PlayerCultivationData DEFAULT = new PlayerCultivationData(
             IdentityState.DEFAULT,
             ProgressionState.DEFAULT,
             LifecycleState.DEFAULT,
             TuningState.DEFAULT,
-            DaoState.DEFAULT
+            DaoState.DEFAULT,
+            StatsState.DEFAULT
     );
 
     public static final Codec<PlayerCultivationData> CODEC = RecordCodecBuilder.create(inst -> inst.group(
@@ -47,7 +62,8 @@ public record PlayerCultivationData(
             ProgressionState.CODEC.fieldOf("progression").forGetter(PlayerCultivationData::progression),
             LifecycleState.CODEC.fieldOf("lifecycle").forGetter(PlayerCultivationData::lifecycle),
             TuningState.CODEC.optionalFieldOf("tuning", TuningState.DEFAULT).forGetter(PlayerCultivationData::tuning),
-            DaoState.CODEC.optionalFieldOf("dao", DaoState.DEFAULT).forGetter(PlayerCultivationData::dao)
+            DaoState.CODEC.optionalFieldOf("dao", DaoState.DEFAULT).forGetter(PlayerCultivationData::dao),
+            StatsState.CODEC.optionalFieldOf("stats", StatsState.DEFAULT).forGetter(PlayerCultivationData::stats)
     ).apply(inst, PlayerCultivationData::new));
 
     public static final StreamCodec<ByteBuf, PlayerCultivationData> STREAM_CODEC = new StreamCodec<>() {
@@ -58,7 +74,8 @@ public record PlayerCultivationData(
                     ProgressionState.STREAM_CODEC.decode(buf),
                     LifecycleState.STREAM_CODEC.decode(buf),
                     TuningState.STREAM_CODEC.decode(buf),
-                    DaoState.STREAM_CODEC.decode(buf)
+                    DaoState.STREAM_CODEC.decode(buf),
+                    StatsState.STREAM_CODEC.decode(buf)
             );
         }
 
@@ -69,6 +86,7 @@ public record PlayerCultivationData(
             LifecycleState.STREAM_CODEC.encode(buf, value.lifecycle());
             TuningState.STREAM_CODEC.encode(buf, value.tuning());
             DaoState.STREAM_CODEC.encode(buf, value.dao());
+            StatsState.STREAM_CODEC.encode(buf, value.stats());
         }
     };
 
@@ -99,7 +117,7 @@ public record PlayerCultivationData(
                 return new IdentityState(
                         StartMode.STREAM_CODEC.decode(buf),
                         buf.readBoolean(),
-                        ByteBufCodecs.INT.apply(ByteBufCodecs.list()).decode(buf),
+                        ByteBufCodecs.INT.apply(ByteBufCodecs.list(5)).decode(buf),
                         buf.readInt(),
                         buf.readInt(),
                         buf.readBoolean()
@@ -110,7 +128,7 @@ public record PlayerCultivationData(
             public void encode(ByteBuf buf, IdentityState v) {
                 StartMode.STREAM_CODEC.encode(buf, v.startMode());
                 buf.writeBoolean(v.rootTested());
-                ByteBufCodecs.INT.apply(ByteBufCodecs.list()).encode(buf, v.spiritRoots());
+                ByteBufCodecs.INT.apply(ByteBufCodecs.list(5)).encode(buf, v.spiritRoots());
                 buf.writeInt(v.aptitude());
                 buf.writeInt(v.reincarnationCount());
                 buf.writeBoolean(v.starterItemsGranted());
@@ -201,13 +219,13 @@ public record PlayerCultivationData(
 
         public ProgressionState {
             subStage = Mth.clamp(subStage, 0, 3);
-            cultivationXp = Math.max(0.0, cultivationXp);
-            spiritEnergy = Math.max(0.0, spiritEnergy);
-            foundationStability = Mth.clamp(foundationStability, 0.0f, 150.0f);
+            cultivationXp = clampFinite(cultivationXp, 0.0, 1_000_000_000.0, 0.0);
+            spiritEnergy = clampFinite(spiritEnergy, 0.0, 1_000_000_000.0, 0.0);
+            foundationStability = clampFinite(foundationStability, 0.0f, 150.0f, 50.0f);
             goldenCoreGrade = Mth.clamp(goldenCoreGrade, 0, 9);
-            pillToxicity = Mth.clamp(pillToxicity, 0.0f, 150.0f);
-            bodyTemper = Math.max(0.0f, bodyTemper);
-            breakthroughPity = Mth.clamp(breakthroughPity, 0.0f, 100.0f);
+            pillToxicity = clampFinite(pillToxicity, 0.0f, 150.0f, 0.0f);
+            bodyTemper = clampFinite(bodyTemper, 0.0f, 100_000.0f, 0.0f);
+            breakthroughPity = clampFinite(breakthroughPity, 0.0f, 100.0f, 0.0f);
         }
     }
 
@@ -266,9 +284,9 @@ public record PlayerCultivationData(
 
         public LifecycleState {
             ageTicks = Math.max(0L, ageTicks);
-            maxLifespanYears = Math.max(1, maxLifespanYears);
+            maxLifespanYears = Mth.clamp(maxLifespanYears, 1, 10_000_000);
             breakthroughBoostTier = Mth.clamp(breakthroughBoostTier, 0, 7);
-            breakthroughBoostStrength = Math.max(0.0f, breakthroughBoostStrength);
+            breakthroughBoostStrength = clampFinite(breakthroughBoostStrength, 0.0f, 10.0f, 0.0f);
         }
     }
 
@@ -314,10 +332,10 @@ public record PlayerCultivationData(
         };
 
         public TuningState {
-            cruiseFlightScale = Mth.clamp(cruiseFlightScale, MIN_SCALE, MAX_SCALE);
-            escapeFlightScale = Mth.clamp(escapeFlightScale, MIN_SCALE, MAX_SCALE);
-            attackPowerScale = Mth.clamp(attackPowerScale, MIN_SCALE, MAX_SCALE);
-            miningSpeedScale = Mth.clamp(miningSpeedScale, MIN_SCALE, MAX_SCALE);
+            cruiseFlightScale = clampFinite(cruiseFlightScale, MIN_SCALE, MAX_SCALE, MAX_SCALE);
+            escapeFlightScale = clampFinite(escapeFlightScale, MIN_SCALE, MAX_SCALE, MAX_SCALE);
+            attackPowerScale = clampFinite(attackPowerScale, MIN_SCALE, MAX_SCALE, MAX_SCALE);
+            miningSpeedScale = clampFinite(miningSpeedScale, MIN_SCALE, MAX_SCALE, MAX_SCALE);
         }
 
         /**
@@ -399,7 +417,7 @@ public record PlayerCultivationData(
                         buf.readFloat(),
                         buf.readLong(),
                         buf.readBoolean(),
-                        ByteBufCodecs.INT.apply(ByteBufCodecs.list()).decode(buf)
+                        ByteBufCodecs.INT.apply(ByteBufCodecs.list(5)).decode(buf)
                 );
             }
 
@@ -414,18 +432,18 @@ public record PlayerCultivationData(
                 buf.writeFloat(v.tribulationWardBonus());
                 buf.writeLong(v.tribulationWardExpireTick());
                 buf.writeBoolean(v.hongmengPhysique());
-                ByteBufCodecs.INT.apply(ByteBufCodecs.list()).encode(buf, v.elementAffinities());
+                ByteBufCodecs.INT.apply(ByteBufCodecs.list(5)).encode(buf, v.elementAffinities());
             }
         };
 
         public DaoState {
-            mindset = Mth.clamp(mindset, 0.0f, 100.0f);
+            mindset = clampFinite(mindset, 0.0f, 100.0f, 50.0f);
             mindsetLockExpireTick = Math.max(0L, mindsetLockExpireTick);
             bonusInsight = Mth.clamp(bonusInsight, 0, 400);
             timedInsightBonus = Mth.clamp(timedInsightBonus, 0, 200);
             timedInsightExpireTick = Math.max(0L, timedInsightExpireTick);
-            bonusMaxSpirit = Mth.clamp(bonusMaxSpirit, 0.0, 200_000.0);
-            tribulationWardBonus = Mth.clamp(tribulationWardBonus, 0.0f, 0.60f);
+            bonusMaxSpirit = clampFinite(bonusMaxSpirit, 0.0, 200_000.0, 0.0);
+            tribulationWardBonus = clampFinite(tribulationWardBonus, 0.0f, 0.60f, 0.0f);
             tribulationWardExpireTick = Math.max(0L, tribulationWardExpireTick);
             int[] clean = new int[5];
             for (int i = 0; i < 5; i++) {
@@ -457,9 +475,129 @@ public record PlayerCultivationData(
         }
     }
 
+    /**
+     * Five-stat cultivation attribute allocation (五元根骨):
+     * 0 体魄 (Physique), 1 锋芒 (Sharpness), 2 神识 (Spirit Sense), 3 气海 (Qi Sea), 4 道心 (Dao Heart).
+     * Resets completely on forced reincarnation; preserved on normal unexpected death.
+     */
+    public record StatsState(
+            int unspentPoints,
+            int physique,
+            int sharpness,
+            int spiritSense,
+            int qiSea,
+            int daoHeart
+    ) {
+        public static final int STAT_PHYSIQUE = 0;
+        public static final int STAT_SHARPNESS = 1;
+        public static final int STAT_SPIRIT_SENSE = 2;
+        public static final int STAT_QI_SEA = 3;
+        public static final int STAT_DAO_HEART = 4;
+
+        public static final StatsState DEFAULT = new StatsState(0, 0, 0, 0, 0, 0);
+
+        public static final Codec<StatsState> CODEC = RecordCodecBuilder.create(inst -> inst.group(
+                Codec.INT.optionalFieldOf("unspent_points", 0).forGetter(StatsState::unspentPoints),
+                Codec.INT.optionalFieldOf("physique", 0).forGetter(StatsState::physique),
+                Codec.INT.optionalFieldOf("sharpness", 0).forGetter(StatsState::sharpness),
+                Codec.INT.optionalFieldOf("spirit_sense", 0).forGetter(StatsState::spiritSense),
+                Codec.INT.optionalFieldOf("qi_sea", 0).forGetter(StatsState::qiSea),
+                Codec.INT.optionalFieldOf("dao_heart", 0).forGetter(StatsState::daoHeart)
+        ).apply(inst, StatsState::new));
+
+        public static final StreamCodec<ByteBuf, StatsState> STREAM_CODEC = new StreamCodec<>() {
+            @Override
+            public StatsState decode(ByteBuf buf) {
+                return new StatsState(
+                        buf.readInt(),
+                        buf.readInt(),
+                        buf.readInt(),
+                        buf.readInt(),
+                        buf.readInt(),
+                        buf.readInt()
+                );
+            }
+
+            @Override
+            public void encode(ByteBuf buf, StatsState v) {
+                buf.writeInt(v.unspentPoints());
+                buf.writeInt(v.physique());
+                buf.writeInt(v.sharpness());
+                buf.writeInt(v.spiritSense());
+                buf.writeInt(v.qiSea());
+                buf.writeInt(v.daoHeart());
+            }
+        };
+
+        public StatsState {
+            unspentPoints = Mth.clamp(unspentPoints, 0, 9999);
+            physique = Mth.clamp(physique, 0, 999);
+            sharpness = Mth.clamp(sharpness, 0, 999);
+            spiritSense = Mth.clamp(spiritSense, 0, 999);
+            qiSea = Mth.clamp(qiSea, 0, 999);
+            daoHeart = Mth.clamp(daoHeart, 0, 999);
+        }
+
+        /**
+         * Three-tier soft diminishing returns: 1..15 = 100%, 16..30 = 70%, 31+ = 40%.
+         */
+        public static double effectivePoints(int raw) {
+            if (raw <= 0) {
+                return 0.0;
+            }
+            int tier1 = Math.min(raw, 15);
+            int tier2 = Math.min(Math.max(0, raw - 15), 15);
+            int tier3 = Math.max(0, raw - 30);
+            return tier1 + tier2 * 0.70 + tier3 * 0.40;
+        }
+
+        public int getStat(int index) {
+            return switch (index) {
+                case STAT_PHYSIQUE -> physique;
+                case STAT_SHARPNESS -> sharpness;
+                case STAT_SPIRIT_SENSE -> spiritSense;
+                case STAT_QI_SEA -> qiSea;
+                case STAT_DAO_HEART -> daoHeart;
+                default -> 0;
+            };
+        }
+
+        public int totalAllocated() {
+            return physique + sharpness + spiritSense + qiSea + daoHeart;
+        }
+
+        public StatsState addPoints(int delta) {
+            if (delta <= 0) {
+                return this;
+            }
+            return new StatsState(Math.min(9999, unspentPoints + delta), physique, sharpness, spiritSense, qiSea, daoHeart);
+        }
+
+        public StatsState allocate(int statIndex, int requested) {
+            if (requested <= 0 || unspentPoints <= 0 || statIndex < 0 || statIndex >= 5) {
+                return this;
+            }
+            int spend = Math.min(unspentPoints, requested);
+            int cur = getStat(statIndex);
+            spend = Math.min(spend, 999 - cur);
+            if (spend <= 0) {
+                return this;
+            }
+            return switch (statIndex) {
+                case STAT_PHYSIQUE -> new StatsState(unspentPoints - spend, physique + spend, sharpness, spiritSense, qiSea, daoHeart);
+                case STAT_SHARPNESS -> new StatsState(unspentPoints - spend, physique, sharpness + spend, spiritSense, qiSea, daoHeart);
+                case STAT_SPIRIT_SENSE -> new StatsState(unspentPoints - spend, physique, sharpness, spiritSense + spend, qiSea, daoHeart);
+                case STAT_QI_SEA -> new StatsState(unspentPoints - spend, physique, sharpness, spiritSense, qiSea + spend, daoHeart);
+                case STAT_DAO_HEART -> new StatsState(unspentPoints - spend, physique, sharpness, spiritSense, qiSea, daoHeart + spend);
+                default -> this;
+            };
+        }
+    }
+
     public PlayerCultivationData {
         dao = dao != null ? dao : DaoState.DEFAULT;
         tuning = tuning != null ? tuning : TuningState.DEFAULT;
+        stats = stats != null ? stats : StatsState.DEFAULT;
     }
 
     // Convenience accessors
@@ -544,7 +682,8 @@ public record PlayerCultivationData(
     }
 
     public int ageYears() {
-        return (int) (lifecycle.ageTicks() / TICKS_PER_YEAR);
+        long tpy = Math.max(200L, AewcysImmortalityConfig.ticksPerYear());
+        return (int) Math.min(Integer.MAX_VALUE, Math.max(0L, lifecycle.ageTicks()) / tpy);
     }
 
     public int maxLifespanYears() {
@@ -588,22 +727,26 @@ public record PlayerCultivationData(
     }
 
     public PlayerCultivationData withIdentity(IdentityState next) {
-        return new PlayerCultivationData(next, progression, lifecycle, tuning, dao);
+        return new PlayerCultivationData(next, progression, lifecycle, tuning, dao, stats);
     }
 
     public PlayerCultivationData withProgression(ProgressionState next) {
-        return new PlayerCultivationData(identity, next, lifecycle, tuning, dao);
+        return new PlayerCultivationData(identity, next, lifecycle, tuning, dao, stats);
     }
 
     public PlayerCultivationData withLifecycle(LifecycleState next) {
-        return new PlayerCultivationData(identity, progression, next, tuning, dao);
+        return new PlayerCultivationData(identity, progression, next, tuning, dao, stats);
     }
 
     public PlayerCultivationData withTuning(TuningState next) {
-        return new PlayerCultivationData(identity, progression, lifecycle, next != null ? next : TuningState.DEFAULT, dao);
+        return new PlayerCultivationData(identity, progression, lifecycle, next != null ? next : TuningState.DEFAULT, dao, stats);
     }
 
     public PlayerCultivationData withDao(DaoState next) {
-        return new PlayerCultivationData(identity, progression, lifecycle, tuning, next != null ? next : DaoState.DEFAULT);
+        return new PlayerCultivationData(identity, progression, lifecycle, tuning, next != null ? next : DaoState.DEFAULT, stats);
+    }
+
+    public PlayerCultivationData withStats(StatsState next) {
+        return new PlayerCultivationData(identity, progression, lifecycle, tuning, dao, next != null ? next : StatsState.DEFAULT);
     }
 }

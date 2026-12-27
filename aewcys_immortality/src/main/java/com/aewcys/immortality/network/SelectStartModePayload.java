@@ -27,7 +27,7 @@ public record SelectStartModePayload(StartMode mode, List<Integer> roots, int ap
         public SelectStartModePayload decode(ByteBuf buf) {
             return new SelectStartModePayload(
                     StartMode.STREAM_CODEC.decode(buf),
-                    ByteBufCodecs.INT.apply(ByteBufCodecs.list()).decode(buf),
+                    ByteBufCodecs.INT.apply(ByteBufCodecs.list(5)).decode(buf),
                     buf.readInt()
             );
         }
@@ -35,7 +35,7 @@ public record SelectStartModePayload(StartMode mode, List<Integer> roots, int ap
         @Override
         public void encode(ByteBuf buf, SelectStartModePayload value) {
             StartMode.STREAM_CODEC.encode(buf, value.mode());
-            ByteBufCodecs.INT.apply(ByteBufCodecs.list()).encode(buf, value.roots());
+            ByteBufCodecs.INT.apply(ByteBufCodecs.list(5)).encode(buf, value.roots());
             buf.writeInt(value.aptitude());
         }
     };
@@ -51,11 +51,24 @@ public record SelectStartModePayload(StartMode mode, List<Integer> roots, int ap
                 return;
             }
             PlayerCultivationData current = CultivationLogic.getData(player);
-            if (current.startMode() != StartMode.UNDECIDED && !player.isCreative()) {
+            boolean privileged = player.isCreative() || player.hasPermissions(2);
+            if (current.startMode() != StartMode.UNDECIDED && !privileged) {
                 return;
             }
             if (payload.mode() == StartMode.NORMAL) {
-                CultivationLogic.selectNormalMode(player, BodyElement.toArray(payload.roots()), payload.aptitude());
+                int[] roots = BodyElement.toArray(payload.roots());
+                int aptitude = payload.aptitude();
+                if (!privileged) {
+                    // Enforce StartModeScreen bounds for survival players (max 820 single root, aptitude 90..130)
+                    aptitude = Math.max(90, Math.min(130, aptitude));
+                    for (int i = 0; i < 5; i++) {
+                        if (roots[i] > 820) {
+                            roots = new int[]{200, 200, 200, 200, 200};
+                            break;
+                        }
+                    }
+                }
+                CultivationLogic.selectNormalMode(player, roots, aptitude);
             } else if (payload.mode() == StartMode.TRUE_CULTIVATION) {
                 CultivationLogic.selectTrueCultivationMode(player);
             }

@@ -52,7 +52,7 @@ public record DebugActionPayload(
                     buf.readInt(),
                     buf.readInt(),
                     buf.readFloat(),
-                    ByteBufCodecs.INT.apply(ByteBufCodecs.list()).decode(buf)
+                    ByteBufCodecs.INT.apply(ByteBufCodecs.list(5)).decode(buf)
             );
         }
 
@@ -62,7 +62,7 @@ public record DebugActionPayload(
             buf.writeInt(v.arg1());
             buf.writeInt(v.arg2());
             buf.writeFloat(v.floatArg());
-            ByteBufCodecs.INT.apply(ByteBufCodecs.list()).encode(buf, v.roots());
+            ByteBufCodecs.INT.apply(ByteBufCodecs.list(5)).encode(buf, v.roots());
         }
     };
 
@@ -97,19 +97,25 @@ public record DebugActionPayload(
                 }
                 case SET_AGE_YEARS -> CultivationAPI.debugSetAgeYears(player, payload.arg1());
                 case ADD_LIFESPAN_YEARS -> CultivationAPI.addLifespanYears(player, payload.arg1());
-                case SET_TOXICITY -> CultivationLogic.saveAndSync(player, data.withProgression(new PlayerCultivationData.ProgressionState(
-                        p.realm(), p.subStage(), p.cultivationXp(), p.spiritEnergy(),
-                        p.foundationStability(), p.foundationGrade(), p.goldenCoreGrade(),
-                        Math.max(0.0f, Math.min(100.0f, payload.floatArg())),
-                        p.bodyTemper(), p.breakthroughPity(), p.meditating(), p.qiShieldEnabled(), p.lightBodyEnabled()
-                )));
-                case SET_FOUNDATION_STABILITY -> CultivationLogic.saveAndSync(player, data.withProgression(new PlayerCultivationData.ProgressionState(
-                        p.realm(), p.subStage(), p.cultivationXp(), p.spiritEnergy(),
-                        Math.max(0.0f, Math.min(150.0f, payload.floatArg())),
-                        p.foundationGrade(), p.goldenCoreGrade(),
-                        p.pillToxicity(), p.bodyTemper(), p.breakthroughPity(),
-                        p.meditating(), p.qiShieldEnabled(), p.lightBodyEnabled()
-                )));
+                case SET_TOXICITY -> {
+                    float safeTox = PlayerCultivationData.clampFinite(payload.floatArg(), 0.0f, 150.0f, p.pillToxicity());
+                    CultivationLogic.saveAndSync(player, data.withProgression(new PlayerCultivationData.ProgressionState(
+                            p.realm(), p.subStage(), p.cultivationXp(), p.spiritEnergy(),
+                            p.foundationStability(), p.foundationGrade(), p.goldenCoreGrade(),
+                            safeTox,
+                            p.bodyTemper(), p.breakthroughPity(), p.meditating(), p.qiShieldEnabled(), p.lightBodyEnabled()
+                    )));
+                }
+                case SET_FOUNDATION_STABILITY -> {
+                    float safeStab = PlayerCultivationData.clampFinite(payload.floatArg(), 0.0f, 150.0f, p.foundationStability());
+                    CultivationLogic.saveAndSync(player, data.withProgression(new PlayerCultivationData.ProgressionState(
+                            p.realm(), p.subStage(), p.cultivationXp(), p.spiritEnergy(),
+                            safeStab,
+                            p.foundationGrade(), p.goldenCoreGrade(),
+                            p.pillToxicity(), p.bodyTemper(), p.breakthroughPity(),
+                            p.meditating(), p.qiShieldEnabled(), p.lightBodyEnabled()
+                    )));
+                }
                 case FILL_XP_AND_SPIRIT -> {
                     double targetXp = data.realm() == CultivationRealm.MORTAL
                             ? 100.0
@@ -123,17 +129,22 @@ public record DebugActionPayload(
                     )));
                 }
                 case TRIGGER_REINCARNATION -> CultivationLogic.triggerReincarnation(player, false);
-                case RESET_TO_UNDECIDED -> CultivationLogic.saveAndSync(player, new PlayerCultivationData(
-                        new PlayerCultivationData.IdentityState(
-                                StartMode.UNDECIDED, false, PlayerCultivationData.BALANCED_ROOTS, 100,
-                                data.reincarnationCount(), data.starterItemsGranted()
-                        ),
-                        PlayerCultivationData.ProgressionState.DEFAULT,
-                        new PlayerCultivationData.LifecycleState(
-                                16 * AewcysImmortalityConfig.ticksPerYear(), player.level().getGameTime(),
-                                lc.maxLifespanYears(), 0, 0.0f, false, 0L, -1L
-                        )
-                ));
+                case RESET_TO_UNDECIDED -> {
+                    com.aewcys.immortality.item.SpiritStoneItem.abortOrFinalizeSession(player);
+                    com.aewcys.immortality.logic.FlightHandler.onPlayerDimensionOrRespawn(player);
+                    CultivationLogic.ejectAndClearLoadout(player);
+                    CultivationLogic.saveAndSync(player, new PlayerCultivationData(
+                            new PlayerCultivationData.IdentityState(
+                                    StartMode.UNDECIDED, false, PlayerCultivationData.BALANCED_ROOTS, 100,
+                                    data.reincarnationCount(), data.starterItemsGranted()
+                            ),
+                            PlayerCultivationData.ProgressionState.DEFAULT,
+                            new PlayerCultivationData.LifecycleState(
+                                    16 * AewcysImmortalityConfig.ticksPerYear(), player.level().getDayTime(),
+                                    lc.maxLifespanYears(), 0, 0.0f, false, 0L, -1L
+                            )
+                    ));
+                }
             }
         });
     }

@@ -83,6 +83,9 @@ public class CultivationMainScreen extends Screen {
         if (realm < 2 && activeTab == 1) {
             activeTab = 0;
         }
+        if (realm < 1 && activeTab == 2) {
+            activeTab = 0;
+        }
         if (realm < 2) {
             showTuningSubView = false;
         }
@@ -113,8 +116,10 @@ public class CultivationMainScreen extends Screen {
 
         // Progressive Top Tabs (never show un-unlocked tabs)
         int tabX = this.leftPos + padX;
+        int tabW = 62;
+        int tabStep = tabW + 4;
         this.addRenderableWidget(new XianxiaWidgets.XianxiaTabButton(
-                tabX, this.topPos + 11, 76, 20,
+                tabX, this.topPos + 11, tabW, 20,
                 Component.literal("内视·道身"),
                 activeTab == 0 && !showSettingsView,
                 () -> {
@@ -123,9 +128,24 @@ public class CultivationMainScreen extends Screen {
                     this.rebuildWidgets();
                 }
         ));
+        int nextTabIdx = 1;
+        if (realm >= 1) {
+            this.addRenderableWidget(new XianxiaWidgets.XianxiaTabButton(
+                    tabX + nextTabIdx * tabStep, this.topPos + 11, tabW, 20,
+                    Component.literal("五元·加点"),
+                    activeTab == 2 && !showSettingsView,
+                    () -> {
+                        activeTab = 2;
+                        showSettingsView = false;
+                        showTuningSubView = false;
+                        this.rebuildWidgets();
+                    }
+            ));
+            nextTabIdx++;
+        }
         if (realm >= 2) {
             this.addRenderableWidget(new XianxiaWidgets.XianxiaTabButton(
-                    tabX + 82, this.topPos + 11, 76, 20,
+                    tabX + nextTabIdx * tabStep, this.topPos + 11, tabW, 20,
                     Component.literal("法宝·剑匣"),
                     activeTab == 1 && !showSettingsView,
                     () -> {
@@ -155,6 +175,35 @@ public class CultivationMainScreen extends Screen {
             buildSettingsButtons();
         } else if (activeTab == 0) {
             buildInnerVisionButtons(this.lastSeenData);
+        } else if (activeTab == 2 && realm >= 1) {
+            buildFiveStatsButtons(this.lastSeenData);
+        }
+    }
+
+    private void buildFiveStatsButtons(PlayerCultivationData d) {
+        int rx = this.rightX + 10;
+        int rw = this.rightW - 20;
+        int rowStart = this.rightY + 34;
+        int rowStride = 28;
+        int unspent = d.stats().unspentPoints();
+        for (int i = 0; i < 5; i++) {
+            final int statIdx = i;
+            int ry = rowStart + i * rowStride;
+            XianxiaWidgets.XianxiaButton plus1 = new XianxiaWidgets.XianxiaButton(
+                    rx + rw - 52, ry + 5, 23, 15, Component.literal("+1"),
+                    XianxiaWidgets.ButtonStyle.JADE,
+                    btn -> PacketDistributor.sendToServer(new com.aewcys.immortality.network.AllocateStatPayload(statIdx, 1))
+            );
+            plus1.active = unspent >= 1;
+            this.addRenderableWidget(plus1);
+
+            XianxiaWidgets.XianxiaButton plus5 = new XianxiaWidgets.XianxiaButton(
+                    rx + rw - 26, ry + 5, 23, 15, Component.literal("+5"),
+                    XianxiaWidgets.ButtonStyle.CRIMSON_GOLD,
+                    btn -> PacketDistributor.sendToServer(new com.aewcys.immortality.network.AllocateStatPayload(statIdx, 5))
+            );
+            plus5.active = unspent >= 5;
+            this.addRenderableWidget(plus5);
         }
     }
 
@@ -282,7 +331,8 @@ public class CultivationMainScreen extends Screen {
 
     private static boolean isTuningKeyUnlocked(UpdateTuningPayload.StatKey key, int realmLevel) {
         return switch (key) {
-            case CRUISE_FLIGHT_SCALE, ESCAPE_FLIGHT_SCALE -> realmLevel >= 3;
+            case CRUISE_FLIGHT_SCALE -> realmLevel >= 3;
+            case ESCAPE_FLIGHT_SCALE -> realmLevel >= 4;
             case ATTACK_POWER_SCALE, MINING_SPEED_SCALE -> realmLevel >= 2;
         };
     }
@@ -379,11 +429,62 @@ public class CultivationMainScreen extends Screen {
 
         if (showSettingsView) {
             renderSettingsView(gg);
+        } else if (activeTab == 2 && d.realm().level() >= 1) {
+            renderFiveStatsTab(gg, d, mouseX, mouseY);
         } else if (activeTab == 1 && d.realm().level() >= 2) {
             renderLoadoutTab(gg, d, mouseX, mouseY);
         } else {
             renderInnerVisionTab(gg, d, mouseX, mouseY);
         }
+    }
+
+    private void renderFiveStatsTab(GuiGraphics gg, PlayerCultivationData d, int mouseX, int mouseY) {
+        MeridianDantianRenderer.renderHeroStage(gg, this.font, this.heroX, this.heroY, this.heroW, this.heroH, d, mouseX, mouseY);
+        int rx = this.rightX + 10;
+        int rw = this.rightW - 20;
+        int ry = this.rightY + 8;
+        var st = d.stats();
+        var rules = ClientCultivationCache.getWorldRules();
+        float s = rules.statPointEffectScale();
+
+        gg.drawString(this.font, "【五元根骨 · 属性加点】", rx, ry, XianxiaWidgets.CINNABAR, false);
+        String ptBadge = "待分配：" + st.unspentPoints() + " 点";
+        int badgeCol = st.unspentPoints() > 0 ? 0xFF1F7A54 : XianxiaWidgets.INK_MUTED;
+        gg.drawString(this.font, ptBadge, rx + rw - this.font.width(ptBadge), ry, badgeCol, false);
+        XianxiaWidgets.drawDivider(gg, rx, ry + 13, rw);
+        gg.drawString(this.font, "1-15点满额 · 16-30点七折 · 31+点四折（寿终轮回清零）", rx, ry + 16, XianxiaWidgets.INK_MUTED, false);
+
+        String[] names = {"体魄", "锋芒", "神识", "气海", "道心"};
+        String[] descTemplates = {
+                "血量+%.0f%% · 减伤+%.1f%%",
+                "物攻+%.0f%% · 采掘+%.0f%%",
+                "法伤+%.0f%% · 神识+%.0f%%",
+                "灵力+%.0f%% · 回灵+%.0f%%",
+                "修速+%.0f%% · 抗毒+%.0f%%"
+        };
+        int rowStart = this.rightY + 34;
+        int rowStride = 28;
+        for (int i = 0; i < 5; i++) {
+            int raw = st.getStat(i);
+            double eff = PlayerCultivationData.StatsState.effectivePoints(raw);
+            int y = rowStart + i * rowStride;
+            XianxiaWidgets.drawInnerCard(gg, rx, y, rw, 25, 0xB8FBF5E8, XianxiaWidgets.PAPER_BORDER);
+
+            String title = names[i] + "  " + raw;
+            gg.drawString(this.font, title, rx + 6, y + 4, XianxiaWidgets.INK_DARK, false);
+            String effect = switch (i) {
+                case 0 -> String.format(descTemplates[0], eff * 4.0 * s, Math.min(60.0, eff * 1.2 * s));
+                case 1 -> String.format(descTemplates[1], eff * 4.0 * s, eff * 2.5 * s);
+                case 2 -> String.format(descTemplates[2], eff * 4.0 * s, eff * 4.0 * s);
+                case 3 -> String.format(descTemplates[3], eff * 4.0 * s, eff * 3.5 * s);
+                default -> String.format(descTemplates[4], eff * 3.5 * s, eff * 3.0 * s);
+            };
+            String fitEffect = this.font.plainSubstrByWidth(effect, Math.max(90, rw - 64));
+            gg.drawString(this.font, fitEffect, rx + 6, y + 14, XianxiaWidgets.JADE_PRIMARY, false);
+        }
+
+        String foot = "提示：神识探矿留待功法阶段联动；当前总已投 " + st.totalAllocated() + " 点";
+        gg.drawString(this.font, this.font.plainSubstrByWidth(foot, rw), rx, this.rightY + this.rightH - 12, XianxiaWidgets.INK_MUTED, false);
     }
 
     private void renderInnerVisionTab(GuiGraphics gg, PlayerCultivationData d, int mouseX, int mouseY) {
@@ -545,15 +646,15 @@ public class CultivationMainScreen extends Screen {
 
         float effEscape = FlightHandler.getEffectiveEscapeBps(d);
         var tier = EscapeLightWorldRenderer.resolveSpeedTierInfo(effEscape);
-        String escapeMetric = realm >= 3
+        String escapeMetric = realm >= 4
                 ? String.format("%s 格/秒·%s (%d%%)", formatBps(effEscape), tier.name(),
                 Math.round(d.tuning().escapeFlightScale() * 100.0f))
-                : "筑基禁开遁光（金丹后解锁）";
-        int fillLight = realm >= 3 ? (0xFF000000 | (tier.primaryRgb()[0] << 16) | (tier.primaryRgb()[1] << 8) | tier.primaryRgb()[2]) : 0xFF8C8476;
+                : "元婴期解锁化虹";
+        int fillLight = realm >= 4 ? (0xFF000000 | (tier.primaryRgb()[0] << 16) | (tier.primaryRgb()[1] << 8) | tier.primaryRgb()[2]) : 0xFF8C8476;
         renderTuningSliderCard(
                 gg, rx, cardStartY + cardStride, rw, "身化遁光倍率",
                 escapeMetric,
-                realm >= 3 ? d.tuning().escapeFlightScale() : 0.0f, minScale, realm >= 3, 0xFF8C5B10, fillLight
+                realm >= 4 ? d.tuning().escapeFlightScale() : 0.0f, minScale, realm >= 4, 0xFF8C5B10, fillLight
         );
 
         double atkMult = this.minecraft != null && this.minecraft.player != null
@@ -576,9 +677,10 @@ public class CultivationMainScreen extends Screen {
                 d.tuning().miningSpeedScale(), minScale, realm >= 2, 0xFF285F8A, 0xFF56B4E0
         );
 
-        String tip = realm >= 3
-                ? "提示：开启 [F] 遁光时，滚轮可直接无极调速"
-                : "提示：筑基起可调攻伐与采掘，金丹后解锁御空调速";
+        String tip = realm >= 4
+                ? "提示：开启 [F] 化虹时，滚轮可直接调速并同步调节耗灵"
+                : (realm == 3 ? "提示：金丹可调御空平飞，元婴后解锁 [F] 化虹"
+                    : "提示：筑基起可调攻伐与采掘，金丹解锁御空，元婴解锁化虹");
         gg.drawString(this.font, tip, rx, this.rightY + this.rightH - 12, XianxiaWidgets.INK_MUTED, false);
     }
 

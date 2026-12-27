@@ -1,0 +1,12 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": [
+    "aewcys_immortality:ore_low_spirit_stone",
+    "aewcys_immortality:ore_mid_spirit_stone",
+    "aewcys_immortality:ore_high_spirit_stone",
+    "aewcys_immortality:ore_supreme_spirit_stone_deep",
+    "aewcys_immortality:ore_supreme_spirit_stone_mountain"
+  ],
+  "step": "underground_ores"
+}

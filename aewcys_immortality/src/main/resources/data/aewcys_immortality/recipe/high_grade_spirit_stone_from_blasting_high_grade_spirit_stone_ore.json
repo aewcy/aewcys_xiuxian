@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "cookingtime": 100,
+  "experience": 1.5,
+  "group": "high_grade_spirit_stone",
+  "ingredient": {
+    "item": "aewcys_immortality:high_grade_spirit_stone_ore"
+  },
+  "result": {
+    "id": "aewcys_immortality:high_grade_spirit_stone"
+  }
+}

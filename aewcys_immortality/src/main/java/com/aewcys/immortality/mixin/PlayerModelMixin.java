@@ -3,11 +3,14 @@ package com.aewcys.immortality.mixin;
 import com.aewcys.immortality.client.FlightVisualRenderer;
 import com.aewcys.immortality.client.ui.MeridianDantianRenderer;
 import com.aewcys.immortality.entity.PutuanSeatEntity;
+import com.aewcys.immortality.item.SpiritStoneItem;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -58,10 +61,7 @@ public abstract class PlayerModelMixin<T extends LivingEntity> extends HumanoidM
             this.rightArm.setRotation(-0.62f + breathe, -0.24f, -0.10f);
             this.leftArm.setRotation(-0.62f + breathe, 0.24f, 0.10f);
             syncOverlays();
-            return;
-        }
-
-        if (FlightVisualRenderer.isSwordFlying(player)) {
+        } else if (FlightVisualRenderer.isSwordFlying(player)) {
             this.rightLeg.setRotation(-0.14f, 0.06f, 0.05f);
             this.leftLeg.setRotation(0.16f, -0.06f, -0.05f);
             this.body.xRot = 0.06f;
@@ -69,10 +69,7 @@ public abstract class PlayerModelMixin<T extends LivingEntity> extends HumanoidM
             this.rightArm.setRotation(-0.64f, -0.34f, 0.14f);
             this.leftArm.setRotation(0.36f, 0.12f, -0.16f);
             syncOverlays();
-            return;
-        }
-
-        if (FlightVisualRenderer.isFreeAirFlying(player)) {
+        } else if (FlightVisualRenderer.isFreeAirFlying(player)) {
             float flat = FlightVisualRenderer.getFlatBodyBlend(player);
             // Smoothly transition from upright Daoist float (flat=0) into sleek aerodynamic dive flight (flat=1)
             float windFlutter = Mth.sin(ageInTicks * 0.45f) * 0.04f * flat;
@@ -83,6 +80,16 @@ public abstract class PlayerModelMixin<T extends LivingEntity> extends HumanoidM
             this.leftLeg.setRotation(Mth.lerp(flat, 0.18f, 0.06f) - windFlutter, 0.0f, Mth.lerp(flat, -0.04f, -0.015f));
             this.rightArm.setRotation(Mth.lerp(flat, 0.20f, 0.16f), 0.0f, Mth.lerp(flat, 0.16f, 0.09f));
             this.leftArm.setRotation(Mth.lerp(flat, 0.20f, 0.16f), 0.0f, Mth.lerp(flat, -0.16f, -0.09f));
+            syncOverlays();
+        }
+
+        if (player.isUsingItem() && player.getUseItem().getItem() instanceof SpiritStoneItem) {
+            boolean useRight = (player.getUsedItemHand() == InteractionHand.MAIN_HAND)
+                    == (player.getMainArm() == HumanoidArm.RIGHT);
+            ModelPart activeArm = useRight ? this.rightArm : this.leftArm;
+            float side = useRight ? 1.0f : -1.0f;
+            float bob = Mth.abs(Mth.cos(ageInTicks * 0.75f)) * 0.14f;
+            activeArm.setRotation(-1.02f - bob, -0.44f * side, 0.08f * side);
             syncOverlays();
         }
     }

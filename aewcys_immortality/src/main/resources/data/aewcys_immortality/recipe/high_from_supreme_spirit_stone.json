@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "type": "neoforge:components",
+      "items": "aewcys_immortality:supreme_grade_spirit_stone",
+      "components": {},
+      "strict": true
+    }
+  ],
+  "result": {
+    "id": "aewcys_immortality:high_grade_spirit_stone",
+    "count": 9
+  }
+}

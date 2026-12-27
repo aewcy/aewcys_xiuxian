@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "aewcys_immortality:item/low_grade_spirit_stone"
+  }
+}

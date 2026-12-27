@@ -20,6 +20,7 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.monster.Enemy;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
@@ -64,6 +65,8 @@ public final class CultivationEventHandler {
         public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
             if (event.getEntity() instanceof ServerPlayer player) {
                 CultivationLogic.ensureInitializedOnJoin(player);
+                com.aewcys.immortality.network.AewcysImmortalityNetwork.syncWorldRules(
+                        player, com.aewcys.immortality.logic.WorldRulesSavedData.getCurrent(player.serverLevel()));
                 com.aewcys.immortality.network.AewcysImmortalityNetwork.syncLoadout(player);
                 PlayerCultivationData data = CultivationLogic.getData(player);
                 if (data.startMode() == StartMode.UNDECIDED) {
@@ -79,6 +82,7 @@ public final class CultivationEventHandler {
         @SubscribeEvent
         public static void onPlayerRespawn(PlayerEvent.PlayerRespawnEvent event) {
             if (event.getEntity() instanceof ServerPlayer player) {
+                com.aewcys.immortality.item.SpiritStoneItem.abortOrFinalizeSession(player);
                 FlightHandler.onPlayerDimensionOrRespawn(player);
                 CultivationLogic.recalculateAttributes(player, CultivationLogic.getData(player));
                 com.aewcys.immortality.network.AewcysImmortalityNetwork.syncCultivationData(player);
@@ -89,6 +93,7 @@ public final class CultivationEventHandler {
         @SubscribeEvent
         public static void onPlayerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
             if (event.getEntity() instanceof ServerPlayer player) {
+                com.aewcys.immortality.item.SpiritStoneItem.abortOrFinalizeSession(player);
                 FlightHandler.onPlayerDimensionOrRespawn(player);
                 com.aewcys.immortality.network.AewcysImmortalityNetwork.syncCultivationData(player);
                 com.aewcys.immortality.network.AewcysImmortalityNetwork.syncLoadout(player);
@@ -98,6 +103,7 @@ public final class CultivationEventHandler {
         @SubscribeEvent
         public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
             if (event.getEntity() instanceof ServerPlayer player) {
+                com.aewcys.immortality.item.SpiritStoneItem.abortOrFinalizeOnLogout(player);
                 FlightHandler.onPlayerLoggedOut(player);
             }
         }
@@ -132,9 +138,32 @@ public final class CultivationEventHandler {
             }
         }
 
+        public static int resolveAttackerRealm(net.minecraft.world.entity.Entity attacker,
+                                               com.aewcys.immortality.api.WorldCultivationRules rules) {
+            if (attacker instanceof ServerPlayer sp) {
+                return CultivationLogic.getData(sp).realm().level();
+            }
+            if (attacker != null && rules.vanillaBossAsQiRefining()) {
+                if (attacker instanceof net.minecraft.world.entity.monster.warden.Warden
+                        || attacker instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon
+                        || attacker instanceof net.minecraft.world.entity.boss.wither.WitherBoss
+                        || attacker instanceof net.minecraft.world.entity.monster.ElderGuardian
+                        || attacker instanceof net.minecraft.world.entity.monster.Ravager
+                        || attacker instanceof net.minecraft.world.entity.monster.piglin.PiglinBrute
+                        || attacker instanceof net.minecraft.world.entity.monster.EnderMan) {
+                    return 1; // Qi Refining
+                }
+            }
+            return 0; // Mortal
+        }
+
         @SubscribeEvent
         public static void onLivingIncomingDamage(LivingIncomingDamageEvent event) {
-            // Apply cultivator offensive combat scaling (Attack Power Tuning 1%-100%)
+            // Void / /kill never mitigated
+            if (event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+                return;
+            }
+            // Apply cultivator offensive combat scaling (120x realm curve + Sharpness + Attack Power Tuning 1%-100%)
             if (event.getSource().getEntity() instanceof ServerPlayer attacker) {
                 double atkMult = CultivationAPI.getEffectiveAttackMultiplier(attacker);
                 if (atkMult > 1.001) {
@@ -145,20 +174,62 @@ public final class CultivationEventHandler {
                 return;
             }
             PlayerCultivationData data = CultivationLogic.getData(player);
-            // Personal Tribulation Mitigation (realm/physique/pills) protects ONLY this cultivator against lightning strikes
-            if (event.getSource().is(DamageTypeTags.IS_LIGHTNING) && event.getAmount() > 0.0f) {
-                double tribMit = Mth.clamp(
-                        player.getAttributeValue(AewcysImmortalityRegistries.TRIBULATION_MITIGATION), 0.0, 0.85);
-                if (tribMit > 0.005) {
-                    event.setAmount((float) (event.getAmount() * (1.0 - tribMit)));
+            int realm = data.realm().level();
+            var rules = com.aewcys.immortality.logic.WorldRulesSavedData.getCurrent(player.serverLevel());
+
+            // 1) Lightning: strictly NO realm/suppression/physique mitigation — ONLY personal TRIBULATION_MITIGATION
+            if (event.getSource().is(DamageTypeTags.IS_LIGHTNING)) {
+                if (event.getAmount() > 0.0f) {
+                    double tribMit = Mth.clamp(
+                            player.getAttributeValue(AewcysImmortalityRegistries.TRIBULATION_MITIGATION), 0.0, 0.85);
+                    if (tribMit > 0.005) {
+                        event.setAmount((float) (event.getAmount() * (1.0 - tribMit)));
+                    }
+                }
+                return;
+            }
+
+            // 2) Fall damage: Qi Refining 50%, Foundation 25%, Golden Core+ 0% (immune when rule enabled)
+            if (event.getSource().is(DamageTypeTags.IS_FALL) && realm >= 1) {
+                if (realm >= 3 && rules.fallImmuneAtGoldenCore()) {
+                    event.setAmount(0.0f);
+                    event.setCanceled(true);
+                    return;
+                }
+                float fallMult = realm == 1 ? 0.50f : 0.25f;
+                event.setAmount(event.getAmount() * fallMult);
+                return;
+            }
+
+            // 3) Lava & Explosion: Qi Refining 65%, Foundation 35%, Golden Core+ 10%
+            boolean isLavaOrExplosion = event.getSource().is(net.minecraft.world.damagesource.DamageTypes.LAVA)
+                    || event.getSource().is(DamageTypeTags.IS_EXPLOSION);
+            if (isLavaOrExplosion && realm >= 1) {
+                float envMult = realm == 1 ? 0.65f : (realm == 2 ? 0.35f : (rules.envResistAtGoldenCore() ? 0.10f : 1.0f));
+                event.setAmount(event.getAmount() * envMult);
+            } else if (event.getSource().getEntity() != null && realm >= 1) {
+                // 4) Cross-realm suppression: each major realm higher halves incoming damage again (0.5^gap by default)
+                int attackerRealm = resolveAttackerRealm(event.getSource().getEntity(), rules);
+                if (realm > attackerRealm && rules.realmSuppressionRatio() > 0.0f) {
+                    double mult = Math.pow(1.0 - rules.realmSuppressionRatio(), realm - attackerRealm);
+                    event.setAmount((float) (event.getAmount() * mult));
                 }
             }
-            // Active Tier 6/7 Heaven-Immortal Dao Resonance reduces incoming damage gently (12%)
+
+            // 5) Physique (体魄) percentage physical mitigation (capped at 60%, non-lightning/non-fall/non-void)
+            if (realm >= 1 && event.getAmount() > 0.0f) {
+                double physMit = CultivationLogic.getPhysicalMitigation(data, rules);
+                if (physMit > 0.005) {
+                    event.setAmount((float) (event.getAmount() * (1.0 - physMit)));
+                }
+            }
+
+            // 6) Active Tier 6/7 Heaven-Immortal Dao Resonance reduces incoming damage gently (12%)
             if (data.lifecycle().immortalTraitExpireTick() > player.level().getGameTime() && event.getAmount() > 1.0f) {
                 event.setAmount(Math.max(0.5f, event.getAmount() * 0.88f));
             }
-            // Golden Core+ automatic Qi Shield absorbs up to 35% of incoming damage using spirit energy
-            if (data.realm().level() >= 3 && data.qiShieldEnabled() && data.spiritEnergy() >= 10.0 && event.getAmount() > 1.0f) {
+            // 7) Golden Core+ automatic Qi Shield absorbs up to 35% of incoming damage using spirit energy
+            if (realm >= 3 && data.qiShieldEnabled() && data.spiritEnergy() >= 10.0 && event.getAmount() > 1.0f) {
                 float absorb = Math.min(event.getAmount() * 0.35f, (float) (data.spiritEnergy() * 0.1));
                 if (absorb >= 0.5f && CultivationAPI.consumeSpiritEnergy(player, absorb * 6.0)) {
                     event.setAmount(Math.max(0.5f, event.getAmount() - absorb));
@@ -166,7 +237,7 @@ public final class CultivationEventHandler {
             }
         }
 
-        @SubscribeEvent
+        @SubscribeEvent(priority = EventPriority.LOWEST)
         public static void onLivingDeath(LivingDeathEvent event) {
             // 1) Immortal-tier Nirvana Shield prevents death once
             if (event.getEntity() instanceof ServerPlayer victim) {
@@ -189,6 +260,9 @@ public final class CultivationEventHandler {
                             .withStyle(ChatFormatting.GOLD));
                     return;
                 }
+                // Commit active Spirit Stone session before LivingEntity#die drops un-updated loot
+                com.aewcys.immortality.item.SpiritStoneItem.abortOrFinalizeSession(victim);
+                FlightHandler.onPlayerDimensionOrRespawn(victim);
             }
 
             // 2) Combat cultivation XP from slaying hostile mobs

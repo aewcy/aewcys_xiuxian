@@ -49,7 +49,8 @@ public record EquipLoadoutPayload(int backpackSlot, int loadoutSlot, boolean une
             if (!(context.player() instanceof ServerPlayer player)) {
                 return;
             }
-            if (CultivationLogic.getData(player).realm().level() < 2) {
+            if (CultivationLogic.getData(player).realm().level() < 2
+                    || player.containerMenu != player.inventoryMenu) {
                 return;
             }
             int lSlot = payload.loadoutSlot();

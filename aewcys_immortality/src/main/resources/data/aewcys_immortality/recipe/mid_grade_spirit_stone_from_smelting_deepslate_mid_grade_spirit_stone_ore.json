@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "cookingtime": 200,
+  "experience": 1.0,
+  "group": "mid_grade_spirit_stone",
+  "ingredient": {
+    "item": "aewcys_immortality:deepslate_mid_grade_spirit_stone_ore"
+  },
+  "result": {
+    "id": "aewcys_immortality:mid_grade_spirit_stone"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "aewcys_immortality:high_grade_spirit_stone_ore",
+    "aewcys_immortality:deepslate_high_grade_spirit_stone_ore",
+    "aewcys_immortality:supreme_grade_spirit_stone_ore",
+    "aewcys_immortality:deepslate_supreme_grade_spirit_stone_ore"
+  ]
+}

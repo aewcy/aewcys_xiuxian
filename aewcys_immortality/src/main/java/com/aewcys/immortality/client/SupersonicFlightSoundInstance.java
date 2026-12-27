@@ -39,7 +39,7 @@ public final class SupersonicFlightSoundInstance extends AbstractTickableSoundIn
     @Override
     public void tick() {
         Minecraft mc = Minecraft.getInstance();
-        if (this.player == null || this.player.isRemoved() || mc.player != this.player || !this.player.getAbilities().flying) {
+        if (this.player == null || this.player.isRemoved() || this.player.isSpectator() || mc.player != this.player || !this.player.getAbilities().flying) {
             this.stop();
             return;
         }

@@ -51,7 +51,9 @@ public final class CultivationEvents {
         }
 
         public void setSuccessChance(float successChance) {
-            this.successChance = Math.max(0.0f, Math.min(1.0f, successChance));
+            if (Float.isFinite(successChance)) {
+                this.successChance = Math.max(0.0f, Math.min(1.0f, successChance));
+            }
         }
     }
 

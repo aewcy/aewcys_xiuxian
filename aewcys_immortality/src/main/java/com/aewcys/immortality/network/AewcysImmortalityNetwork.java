@@ -65,6 +65,30 @@ public final class AewcysImmortalityNetwork {
                 UpdateTuningPayload.STREAM_CODEC,
                 UpdateTuningPayload::handleServer
         );
+        registrar.playToServer(
+                AllocateStatPayload.TYPE,
+                AllocateStatPayload.STREAM_CODEC,
+                AllocateStatPayload::handleServer
+        );
+        registrar.playToClient(
+                SyncWorldRulesPayload.TYPE,
+                SyncWorldRulesPayload.STREAM_CODEC,
+                SyncWorldRulesPayload::handleClient
+        );
+        registrar.playToServer(
+                UpdateWorldRulesPayload.TYPE,
+                UpdateWorldRulesPayload.STREAM_CODEC,
+                UpdateWorldRulesPayload::handleServer
+        );
+    }
+
+    public static void syncWorldRules(ServerPlayer player, com.aewcys.immortality.api.WorldCultivationRules rules) {
+        if (player == null || player.connection == null
+                || player.connection.getConnection().channel() == null
+                || !player.connection.hasChannel(SyncWorldRulesPayload.TYPE)) {
+            return;
+        }
+        PacketDistributor.sendToPlayer(player, new SyncWorldRulesPayload(rules));
     }
 
     public static void syncCultivationData(ServerPlayer player) {

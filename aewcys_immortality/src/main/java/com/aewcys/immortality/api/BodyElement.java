@@ -109,21 +109,23 @@ public enum BodyElement {
         if (raw5 == null || raw5.length != 5) {
             return new int[]{200, 200, 200, 200, 200};
         }
-        int total = 0;
+        long total = 0L;
         int maxIdx = 0;
+        long maxVal = 0L;
         for (int i = 0; i < 5; i++) {
-            int val = Math.max(0, raw5[i]);
+            long val = Math.max(0L, raw5[i]);
             total += val;
-            if (val > Math.max(0, raw5[maxIdx])) {
+            if (val > maxVal) {
+                maxVal = val;
                 maxIdx = i;
             }
         }
-        if (total <= 0) {
+        if (total <= 0L) {
             return new int[]{200, 200, 200, 200, 200};
         }
         int sum = 0;
         for (int i = 0; i < 5; i++) {
-            out[i] = Math.round((Math.max(0, raw5[i]) * 1000.0f) / total);
+            out[i] = (int) Math.round((Math.max(0L, raw5[i]) * 1000.0) / total);
             sum += out[i];
         }
         out[maxIdx] = Math.max(0, out[maxIdx] + (1000 - sum));
@@ -139,7 +141,8 @@ public enum BodyElement {
         int[] arr = new int[]{200, 200, 200, 200, 200};
         if (list != null && list.size() == 5) {
             for (int i = 0; i < 5; i++) {
-                arr[i] = Math.max(0, list.get(i));
+                Integer v = list.get(i);
+                arr[i] = v == null ? 0 : Math.max(0, v);
             }
         }
         return normalize1000(arr);
@@ -150,16 +153,16 @@ public enum BodyElement {
      */
     public static int[] applySpiritRootBoost1000(int[] current5, int targetIndex, int delta) {
         int[] base = normalize1000(current5);
-        int added = Math.max(0, delta);
-        if (added == 0 || targetIndex < 0 || targetIndex >= 5) {
+        long added = Math.max(0L, Math.min(100_000L, delta));
+        if (added == 0L || targetIndex < 0 || targetIndex >= 5) {
             return base;
         }
-        int denom = 1000 + added;
+        long denom = 1000L + added;
         int[] out = new int[5];
         int sum = 0;
         for (int i = 0; i < 5; i++) {
-            int num = base[i] + (i == targetIndex ? added : 0);
-            out[i] = Math.round((num * 1000.0f) / denom);
+            long num = base[i] + (i == targetIndex ? added : 0L);
+            out[i] = (int) Math.round((num * 1000.0) / denom);
             sum += out[i];
         }
         out[targetIndex] = Math.max(0, out[targetIndex] + (1000 - sum));

@@ -33,12 +33,14 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Multi-Tier Xianxia Flight & Escape-Light engine:
- * - Realm 2 (筑基): Sword Flight at vanilla creative speed (10.8 / 20 b/s Ctrl; Escape-Light locked until 金丹)
- * - Realm 3 (金丹): Timed Free Air Flight + 初入遁光 (75 / 115 Ctrl / 280 b/s Escape-Light)
- * - Realm 4..7 (元婴..渡劫真仙): Unlimited Free Flight + Scaled Escape-Light (up to 1100 b/s at 真仙)
+ * - Realm 2 (筑基): Sword Flight at vanilla creative speed (10.8 / 20 b/s Ctrl; Escape-Light locked until 元婴)
+ * - Realm 3 (金丹): Free Air Flight (75 / 115 Ctrl; Escape-Light locked until 元婴)
+ * - Realm 4..7 (元婴..渡劫真仙): Unlimited-tier Free Flight + Scaled Escape-Light (up to 1100 b/s at 真仙)
  */
 public final class FlightHandler {
-    public static final int GOLDEN_CORE_MAX_ENDURANCE = 400; // 20 seconds bare Golden Core flight
+    public static final int GOLDEN_CORE_MAX_ENDURANCE = 400; // Kept for legacy payload compatibility; Golden Core now uses Spirit Energy directly
+    public static final double RELAUNCH_SPIRIT_FRACTION = 0.10; // Must recover 10% max spirit (min 10) after exhaustion before re-launching
+    public static final double RELAUNCH_SPIRIT_MIN = 10.0;
     public static final float SHOCKWAVE_THRESHOLD_BPS = 195.0f;
     public static final int ESCAPE_CHARGE_TICKS = 5; // 0.25s crisp inward charge before detonating forward
     public static final float CHUNK_SKIP_ENTER_BPS = 45.0f;
@@ -64,6 +66,7 @@ public final class FlightHandler {
         boolean escapeLightActive = false;
         boolean highSpeedChunkSkip = false;
         int goldenCoreEndurance = GOLDEN_CORE_MAX_ENDURANCE;
+        boolean spiritExhausted = false;
         int escapeChargeTicks = 0;
         int notFlyingTicks = 0;
         boolean lastSyncedSword = false;
@@ -113,11 +116,10 @@ public final class FlightHandler {
 
     public static float getEscapeBpsForRealm(int realm) {
         return switch (realm) {
-            case 3 -> 280.0f;
             case 4 -> 480.0f;
             case 5 -> 680.0f;
             case 6 -> 880.0f;
-            default -> realm >= 7 ? 1100.0f : 0.0f; // Forbidden below 金丹 (realm 3)
+            default -> realm >= 7 ? 1100.0f : 0.0f; // Forbidden below 元婴 (realm 4)
         };
     }
 
@@ -139,10 +141,74 @@ public final class FlightHandler {
 
     public static float getEffectiveEscapeBps(PlayerCultivationData data) {
         int realm = data.realm().level();
-        if (realm < 3) {
+        if (realm < 4) {
             return 0.0f;
         }
         return getEscapeBpsForRealm(realm) * data.tuning().escapeFlightScale();
+    }
+
+    /**
+     * Fixed realm-based spirit drain per second so Qi Sea investments and breakthrough quality
+     * genuinely extend continuous flight duration.
+     */
+    public static double getFlightCruiseCostPerSec(int realm) {
+        return switch (realm) {
+            case 2 -> 15.0;  // Foundation (360 base, 2.5 regen -> ~29s)
+            case 3 -> 30.0;  // Golden Core (900 base, 5.5 regen -> ~37s)
+            case 4 -> 55.0;  // Nascent Soul (2400 base, 12 regen -> ~56s; ~81s at 3160 Qi)
+            case 5 -> 95.0;  // Deity Transform (6000 base, 26 regen -> ~87s)
+            case 6 -> 140.0; // Dao Harmony (14000 base, 55 regen -> ~165s)
+            default -> realm >= 7 ? 200.0 : 0.0; // Immortal (32000 base, 120 regen -> ~400s)
+        };
+    }
+
+    public static double getFlightCtrlCostPerSec(int realm) {
+        return switch (realm) {
+            case 2 -> 28.0;  // Foundation (~14s)
+            case 3 -> 55.0;  // Golden Core (~18s)
+            case 4 -> 105.0; // Nascent Soul (~26s)
+            case 5 -> 180.0; // Deity Transform (~39s)
+            case 6 -> 260.0; // Dao Harmony (~68s)
+            default -> realm >= 7 ? 360.0 : 0.0; // Immortal (~133s)
+        };
+    }
+
+    public static double getFlightEscapeFullCostPerSec(int realm) {
+        return switch (realm) {
+            case 4 -> 175.0; // Nascent Soul (~15s at 100%; ~20s at 3160 Qi)
+            case 5 -> 300.0; // Deity Transform (~22s at 100%)
+            case 6 -> 420.0; // Dao Harmony (~38s at 100%)
+            default -> realm >= 7 ? 600.0 : 0.0; // Immortal (~67s at 100%)
+        };
+    }
+
+    public static double getFlightSpiritCostPerSec(PlayerCultivationData data, boolean escapeActive, boolean ctrlBoost) {
+        if (data == null) {
+            return 0.0;
+        }
+        int realm = data.realm().level();
+        if (realm < 2) {
+            return 0.0;
+        }
+        double cruise = getFlightCruiseCostPerSec(realm);
+        if (escapeActive && realm >= 4) {
+            double full = getFlightEscapeFullCostPerSec(realm);
+            double scale = Mth.clamp(data.tuning().escapeFlightScale(), 0.01f, 1.0f);
+            return cruise + (full - cruise) * scale;
+        }
+        return ctrlBoost ? getFlightCtrlCostPerSec(realm) : cruise;
+    }
+
+    public static double getRelaunchSpiritThreshold(Player player) {
+        return Math.max(RELAUNCH_SPIRIT_MIN, CultivationLogic.getMaxSpiritEnergy(player) * RELAUNCH_SPIRIT_FRACTION);
+    }
+
+    public static boolean isSpiritExhausted(Player player) {
+        if (player == null) {
+            return false;
+        }
+        ServerFlightState state = STATES.get(player.getUUID());
+        return state != null && state.spiritExhausted;
     }
 
     public static ItemStack findFlightSword(Player player) {
@@ -166,7 +232,7 @@ public final class FlightHandler {
     }
 
     public static FlightEligibility getFlightEligibility(Player player, PlayerCultivationData data) {
-        if (player == null || data == null) {
+        if (player == null || data == null || player.isSpectator()) {
             return FlightEligibility.DISABLED;
         }
         int realm = data.realm().level();
@@ -186,10 +252,16 @@ public final class FlightHandler {
         }
 
         if (realm == 3) {
-            // Golden Core: free bare-handed aerial flight (timed) — no sword beneath feet!
-            return new FlightEligibility(true, false, true, base, escape, ItemStack.EMPTY);
+            if (!player.isCreative() && data.spiritEnergy() < 1.0) {
+                return FlightEligibility.DISABLED;
+            }
+            // Golden Core: free bare-handed aerial flight gated strictly by Spirit Energy (no separate endurance bar)
+            return new FlightEligibility(true, false, false, base, escape, ItemStack.EMPTY);
         }
 
+        if (!player.isCreative() && data.spiritEnergy() < 1.0) {
+            return FlightEligibility.DISABLED;
+        }
         // Nascent Soul+ (Realm >= 4): permanent void/wind flight — never forced to stand on a sword
         return new FlightEligibility(true, false, false, base, escape, ItemStack.EMPTY);
     }
@@ -209,6 +281,14 @@ public final class FlightHandler {
      */
     public static void startEscapeLight(ServerPlayer player) {
         ServerFlightState state = STATES.computeIfAbsent(player.getUUID(), id -> new ServerFlightState());
+        if (player.isSpectator()) {
+            clearSpectatorFlightState(player, state, CultivationLogic.getData(player));
+            return;
+        }
+        if (!player.getAbilities().flying) {
+            syncFlightStateNow(player, state, CultivationLogic.getData(player));
+            return;
+        }
         PlayerCultivationData data = CultivationLogic.getData(player);
         FlightEligibility elig = getFlightEligibility(player, data);
         if (!elig.canFly()) {
@@ -217,11 +297,18 @@ public final class FlightHandler {
             syncFlightStateNow(player, state, data);
             return;
         }
-        if (data.realm().level() < 3 || elig.escapeBps() <= 0.0f) {
+        if (data.realm().level() < 4 || elig.escapeBps() <= 0.0f) {
             state.escapeLightEnabled = false;
             state.escapeLightActive = false;
             state.escapeChargeTicks = 0;
             player.displayClientMessage(Component.translatable("message.aewcys_immortality.escape_requires_golden_core")
+                    .withStyle(ChatFormatting.GOLD), true);
+            syncFlightStateNow(player, state, data);
+            return;
+        }
+        if (!player.isCreative() && state.spiritExhausted) {
+            int missing = Math.max(1, (int) Math.ceil(getRelaunchSpiritThreshold(player) - data.spiritEnergy()));
+            player.displayClientMessage(Component.translatable("message.aewcys_immortality.flight_locked_missing", missing)
                     .withStyle(ChatFormatting.GOLD), true);
             syncFlightStateNow(player, state, data);
             return;
@@ -277,18 +364,48 @@ public final class FlightHandler {
         ));
     }
 
+    private static void clearSpectatorFlightState(ServerPlayer player, ServerFlightState state, PlayerCultivationData data) {
+        boolean hadActive = state.escapeLightEnabled || state.escapeLightActive || state.escapeChargeTicks > 0
+                || state.highSpeedChunkSkip || state.landing3x3Focus || state.lastSyncedSword
+                || state.lastSyncedEscape || state.lastSyncedCharging;
+        state.escapeLightEnabled = false;
+        state.escapeLightActive = false;
+        state.escapeChargeTicks = 0;
+        state.notFlyingTicks = 0;
+        state.spiritDrainCounter = 0;
+        state.highSpeedChunkSkip = false;
+        state.slowSettleTicks = 0;
+        state.postFlightGraceTicks = 0;
+        state.lastPosX = Double.NaN;
+        state.actualBps = 0.0f;
+        if (state.landing3x3Focus) {
+            clearLandingFocus(state, true, player);
+        } else {
+            releaseLandingTicket(state);
+        }
+        if (hadActive) {
+            syncFlightStateNow(player, state, data);
+        }
+    }
+
     public static void tickServer(ServerPlayer player) {
         PlayerCultivationData data = CultivationLogic.getData(player);
         ServerFlightState state = STATES.computeIfAbsent(player.getUUID(), id -> new ServerFlightState());
+        if (player.isSpectator()) {
+            clearSpectatorFlightState(player, state, data);
+            return;
+        }
         FlightEligibility elig = getFlightEligibility(player, data);
         Abilities abilities = player.getAbilities();
-        boolean creativeLike = player.isCreative() || player.isSpectator();
+        boolean creativeLike = player.isCreative();
 
         boolean currentlyFlying = abilities.flying;
-        boolean canSustainCore = !elig.limitedDuration() || state.goldenCoreEndurance > 0;
-        boolean allowed = creativeLike || (elig.canFly() && canSustainCore);
+        if (!creativeLike && state.spiritExhausted && data.spiritEnergy() >= getRelaunchSpiritThreshold(player)) {
+            state.spiritExhausted = false;
+        }
+        boolean allowed = creativeLike || (elig.canFly() && !state.spiritExhausted);
 
-        float desiredSpeed = (elig.canFly() && canSustainCore && data.realm().level() >= 3)
+        float desiredSpeed = (elig.canFly() && !state.spiritExhausted && data.realm().level() >= 3)
                 ? Mth.clamp(elig.baseBps() / 225.0f, 0.005f, 0.55f)
                 : 0.05f;
         boolean dirtyAbilities = false;
@@ -312,7 +429,8 @@ public final class FlightHandler {
             }
         }
 
-        if (Math.abs(abilities.getFlyingSpeed() - desiredSpeed) > 0.004f) {
+        if (!player.isSpectator() && (!player.isCreative() || data.realm().level() >= 3)
+                && Math.abs(abilities.getFlyingSpeed() - desiredSpeed) > 0.004f) {
             abilities.setFlyingSpeed(desiredSpeed);
             dirtyAbilities = true;
         }
@@ -320,16 +438,12 @@ public final class FlightHandler {
             player.onUpdateAbilities();
         }
 
-        if (!creativeLike && elig.limitedDuration() && currentlyFlying && allowed) {
-            state.goldenCoreEndurance = Math.max(0, state.goldenCoreEndurance - 1);
-        } else {
-            state.goldenCoreEndurance = Math.min(GOLDEN_CORE_MAX_ENDURANCE, state.goldenCoreEndurance + 3);
-        }
+        state.goldenCoreEndurance = GOLDEN_CORE_MAX_ENDURANCE;
 
-        // Strictly [F] toggles Escape-Light (遁光化虹, Realm >= 3 only) with brief charge-up -> explosive launch
-        boolean canEngageEscape = elig.canFly() && data.realm().level() >= 3 && canSustainCore
+        // Strictly [F] toggles Escape-Light (遁光化虹, Realm >= 4 元婴+ only) with brief charge-up -> explosive launch
+        boolean canEngageEscape = elig.canFly() && data.realm().level() >= 4 && (creativeLike || !state.spiritExhausted)
                 && currentlyFlying && state.escapeLightEnabled;
-        if (data.realm().level() < 3) {
+        if (data.realm().level() < 4) {
             state.escapeLightEnabled = false;
             state.escapeChargeTicks = 0;
         }
@@ -338,21 +452,31 @@ public final class FlightHandler {
             state.escapeChargeTicks--;
         }
         boolean escapeNow = canEngageEscape && !chargingNow;
-        boolean swordFlyingNow = elig.canFly() && canSustainCore && currentlyFlying && elig.swordFlight();
+        boolean swordFlyingNow = elig.canFly() && (creativeLike || !state.spiritExhausted) && currentlyFlying && elig.swordFlight();
 
-        if (currentlyFlying && elig.canFly() && canSustainCore) {
+        if (currentlyFlying && elig.canFly() && (creativeLike || !state.spiritExhausted)) {
             state.notFlyingTicks = 0;
             player.fallDistance = 0.0f;
             if (!creativeLike && (++state.spiritDrainCounter % 10 == 0)) {
-                double cost = switch (data.realm().level()) {
-                    case 2 -> escapeNow ? 2.4 : 0.9;
-                    case 3 -> escapeNow ? 3.0 : 0.7;
-                    default -> escapeNow ? 2.0 : 0.3;
-                };
-                if (data.spiritEnergy() >= cost) {
+                boolean ctrlBoost = !escapeNow && player.isSprinting();
+                double cost = getFlightSpiritCostPerSec(data, escapeNow, ctrlBoost) * 0.5
+                        * WorldRulesSavedData.getCurrent(player.serverLevel()).flightCostScale();
+                if (data.spiritEnergy() > cost) {
                     consumeSpiritQuiet(player, data, cost);
-                } else if (data.realm().level() == 2) {
+                } else {
                     consumeSpiritQuiet(player, data, data.spiritEnergy());
+                    state.spiritExhausted = true;
+                    state.escapeLightEnabled = false;
+                    state.escapeChargeTicks = 0;
+                    escapeNow = false;
+                    chargingNow = false;
+                    swordFlyingNow = false;
+                    abilities.flying = false;
+                    abilities.mayfly = false;
+                    player.onUpdateAbilities();
+                    player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 80, 0, true, false, true));
+                    player.displayClientMessage(Component.translatable("message.aewcys_immortality.flight_exhausted")
+                            .withStyle(ChatFormatting.GOLD), true);
                 }
             }
         } else {
@@ -387,7 +511,7 @@ public final class FlightHandler {
         // Speed-driven chunk deferral: skip transient ChunkMap tracking when cruising fast, then isolate 3x3 first on stop.
         // Hold brief 0.4s deceleration hysteresis after entering 3x3 landing focus so trailing speed frames don't flap it.
         boolean allowSpeedReenterSkip = !state.landing3x3Focus || state.landingFocusTicks >= 8;
-        boolean fastBySpeed = currentlyFlying && elig.canFly() && data.realm().level() >= 3 && canSustainCore && !player.onGround()
+        boolean fastBySpeed = currentlyFlying && elig.canFly() && data.realm().level() >= 3 && (creativeLike || !state.spiritExhausted) && !player.onGround()
                 && (escapeNow
                 || (player.isSprinting() && getEffectiveCtrlSprintBps(data) >= CHUNK_SKIP_ENTER_BPS)
                 || (allowSpeedReenterSkip && (!state.highSpeedChunkSkip
@@ -425,7 +549,7 @@ public final class FlightHandler {
         var chunkSource = player.serverLevel().getChunkSource();
         ChunkPos curChunkPos = player.chunkPosition();
         boolean centerReadyNow = isChunkReadyToSend(chunkSource.chunkMap, curChunkPos.x, curChunkPos.z);
-        if (elig.canFly() && canSustainCore && !player.onGround()) {
+        if (elig.canFly() && (creativeLike || !state.spiritExhausted) && !player.onGround()) {
             if (!currentlyFlying && !centerReadyNow && player.getY() < 260.0) {
                 player.fallDistance = 0.0f;
                 Vec3 sv = player.getDeltaMovement();
@@ -475,9 +599,8 @@ public final class FlightHandler {
                 p.meditating(), p.qiShieldEnabled(), p.lightBodyEnabled()
         ));
         player.setData(AewcysImmortalityRegistries.CULTIVATION_DATA.get(), updated);
-        if (player.tickCount % 20 == 0 || next <= 0.5) {
-            AewcysImmortalityNetwork.syncCultivationData(player);
-        }
+        // Always sync on every 0.5s drain tick so client Spirit Orb & countdown never drift out of phase
+        AewcysImmortalityNetwork.syncCultivationData(player);
     }
 
     private static void flushStoppedChunksWith3x3Priority(ServerPlayer player, ServerFlightState state) {
@@ -581,7 +704,7 @@ public final class FlightHandler {
     }
 
     public static boolean shouldSkipChunkMove(ServerPlayer player) {
-        if (player == null || !player.getAbilities().flying || player.onGround()) {
+        if (player == null || player.isSpectator() || !player.getAbilities().flying || player.onGround()) {
             return false;
         }
         ServerFlightState state = STATES.get(player.getUUID());
@@ -590,7 +713,7 @@ public final class FlightHandler {
     }
 
     public static boolean isLanding3x3Focus(ServerPlayer player) {
-        if (player == null) {
+        if (player == null || player.isSpectator()) {
             return false;
         }
         ServerFlightState state = STATES.get(player.getUUID());
@@ -602,7 +725,7 @@ public final class FlightHandler {
      * while flying, landing on decelerating chunks, or awaiting 3x3 chunk generation on the Server thread.
      */
     public static boolean shouldNonBlockEntitySetPos(ServerPlayer player) {
-        if (player == null) {
+        if (player == null || player.isSpectator()) {
             return false;
         }
         ServerFlightState state = STATES.get(player.getUUID());
@@ -625,7 +748,7 @@ public final class FlightHandler {
     }
 
     public static boolean isFlightPhysicsGraceActive(ServerPlayer player) {
-        if (player == null) {
+        if (player == null || player.isSpectator()) {
             return false;
         }
         ServerFlightState state = STATES.get(player.getUUID());
@@ -645,7 +768,7 @@ public final class FlightHandler {
     }
 
     public static boolean isEscapeLightActive(Player player) {
-        if (player == null) {
+        if (player == null || player.isSpectator()) {
             return false;
         }
         ServerFlightState state = STATES.get(player.getUUID());
@@ -653,7 +776,7 @@ public final class FlightHandler {
     }
 
     public static boolean isHighSpeedAuthorized(ServerPlayer player) {
-        if (player == null) {
+        if (player == null || player.isSpectator()) {
             return false;
         }
         ServerFlightState state = STATES.get(player.getUUID());
@@ -661,7 +784,9 @@ public final class FlightHandler {
                 || state.highSpeedChunkSkip || state.postFlightGraceTicks > 0)) {
             return true;
         }
-        return player.getAbilities().flying && CultivationLogic.getData(player).realm().level() >= 3;
+        PlayerCultivationData data = CultivationLogic.getData(player);
+        return player.getAbilities().flying && data.realm().level() >= 3
+                && getEffectiveCtrlSprintBps(data) >= 180.0f;
     }
 
     public static int getGoldenCoreEndurance(Player player) {
@@ -682,6 +807,7 @@ public final class FlightHandler {
             state.escapeLightEnabled = false;
             state.escapeLightActive = false;
             state.escapeChargeTicks = 0;
+            state.spiritExhausted = false;
             state.postFlightGraceTicks = 0;
             state.lastPosX = Double.NaN;
         }

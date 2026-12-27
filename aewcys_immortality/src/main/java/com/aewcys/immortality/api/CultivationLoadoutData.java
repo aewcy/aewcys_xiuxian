@@ -44,7 +44,7 @@ public record CultivationLoadoutData(List<ItemStack> items) {
         if (slot < 0 || slot >= SLOT_COUNT) {
             return ItemStack.EMPTY;
         }
-        return items.get(slot);
+        return items.get(slot).copy();
     }
 
     public CultivationLoadoutData withSlot(int slot, ItemStack stack) {

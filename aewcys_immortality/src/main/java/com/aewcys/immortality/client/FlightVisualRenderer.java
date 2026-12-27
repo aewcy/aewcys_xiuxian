@@ -2,6 +2,7 @@ package com.aewcys.immortality.client;
 
 import com.aewcys.immortality.AewcysImmortalityMod;
 import com.aewcys.immortality.api.PlayerCultivationData;
+import com.aewcys.immortality.client.ui.MeridianDantianRenderer;
 import com.aewcys.immortality.client.ui.XianxiaWidgets;
 import com.aewcys.immortality.logic.FlightHandler;
 import com.aewcys.immortality.network.SyncFlightStatePayload;
@@ -67,7 +68,7 @@ public final class FlightVisualRenderer {
     private static final int SPEED_RAIN_COUNT = 56;
     private static final Map<Integer, Float> FLAT_BLEND_MAP = new ConcurrentHashMap<>();
     private static final Map<Integer, Float> FLIGHT_YAW_MAP = new ConcurrentHashMap<>();
-    private static final Set<Integer> PUSHED_FLAT_POSE = new HashSet<>();
+    private static final Map<Integer, Integer> PUSHED_FLAT_POSE_DEPTH = new ConcurrentHashMap<>();
 
     private static float smoothedFovBoost = 0.0f;
     private static float launchFovKick = 0.0f;
@@ -82,6 +83,7 @@ public final class FlightVisualRenderer {
     private static volatile boolean localForceAborted = false;
     private static boolean clientOptimisticEscapeDesired = false;
     private static boolean sawServerConfirmEscape = false;
+    private static int clientOptimisticWaitTicks = 0;
     private static int clientOptimisticChargeTicks = 0;
     private static int launchBurstTicks = 0;
     private static int sonicBoomCooldown = 0;
@@ -92,7 +94,7 @@ public final class FlightVisualRenderer {
     }
 
     public static boolean isSwordFlying(Player player) {
-        if (player == null || !player.getAbilities().flying) {
+        if (player == null || player.isSpectator() || !player.getAbilities().flying) {
             return false;
         }
         SyncFlightStatePayload fs = ClientCultivationCache.getFlightState(player.getId());
@@ -106,7 +108,7 @@ public final class FlightVisualRenderer {
     }
 
     public static boolean isFreeAirFlying(Player player) {
-        if (player == null || !player.getAbilities().flying || isSwordFlying(player)) {
+        if (player == null || player.isSpectator() || !player.getAbilities().flying || isSwordFlying(player)) {
             return false;
         }
         if (player instanceof LocalPlayer) {
@@ -117,17 +119,18 @@ public final class FlightVisualRenderer {
     }
 
     public static boolean canLocalStartEscape(Player player) {
-        if (player == null || !player.getAbilities().flying) {
+        if (player == null || player.isSpectator() || !player.getAbilities().flying) {
             return false;
         }
         PlayerCultivationData data = ClientCultivationCache.get();
-        return data.realm().level() >= 3 && FlightHandler.getFlightEligibility(player, data).canFly();
+        return data.realm().level() >= 4 && FlightHandler.getFlightEligibility(player, data).canFly();
     }
 
     public static void beginOptimisticChargeClient() {
         localForceAborted = false;
         clientOptimisticEscapeDesired = true;
         sawServerConfirmEscape = false;
+        clientOptimisticWaitTicks = 12;
         clientOptimisticChargeTicks = FlightHandler.ESCAPE_CHARGE_TICKS;
     }
 
@@ -135,6 +138,7 @@ public final class FlightVisualRenderer {
         localForceAborted = true;
         clientOptimisticEscapeDesired = false;
         sawServerConfirmEscape = false;
+        clientOptimisticWaitTicks = 0;
         clientOptimisticChargeTicks = 0;
         prevEscapeActive = false;
         prevChargingActive = false;
@@ -152,6 +156,7 @@ public final class FlightVisualRenderer {
                 if (!localForceAborted) {
                     clientOptimisticEscapeDesired = true;
                     sawServerConfirmEscape = true;
+                    clientOptimisticWaitTicks = 0;
                     if (payload.escapeLightActive()) {
                         clientOptimisticChargeTicks = 0;
                     }
@@ -160,17 +165,19 @@ public final class FlightVisualRenderer {
                 localForceAborted = false;
                 clientOptimisticEscapeDesired = false;
                 sawServerConfirmEscape = false;
-            } else if (sawServerConfirmEscape) {
-                // Server legitimately terminated Escape-Light after previously confirming it (landing/exhaustion/exit)
+                clientOptimisticWaitTicks = 0;
+            } else if (sawServerConfirmEscape || clientOptimisticWaitTicks <= 0) {
+                // Server terminated Escape-Light or refused start after RTT grace window
                 clientOptimisticEscapeDesired = false;
                 sawServerConfirmEscape = false;
+                clientOptimisticWaitTicks = 0;
                 clientOptimisticChargeTicks = 0;
             }
         }
     }
 
     public static boolean isEscapeLightClient(Player player) {
-        if (player == null || !player.getAbilities().flying) {
+        if (player == null || player.isSpectator() || !player.getAbilities().flying) {
             return false;
         }
         if (player == Minecraft.getInstance().player) {
@@ -186,7 +193,7 @@ public final class FlightVisualRenderer {
     }
 
     public static boolean isEscapeChargingClient(Player player) {
-        if (player == null || !player.getAbilities().flying) {
+        if (player == null || player.isSpectator() || !player.getAbilities().flying) {
             return false;
         }
         if (player == Minecraft.getInstance().player) {
@@ -276,7 +283,7 @@ public final class FlightVisualRenderer {
         boolean flying = player.getAbilities().flying;
         int realm = data.realm().level();
 
-        if (!flying || realm < 2) {
+        if (!flying || player.isSpectator() || realm < 2) {
             smoothedFovBoost = Mth.lerp(0.20f, smoothedFovBoost, 0.0f);
             launchFovKick = Mth.lerp(0.20f, launchFovKick, 0.0f);
             smoothedSpeedBps = Mth.lerp(0.25f, smoothedSpeedBps, 0.0f);
@@ -353,7 +360,7 @@ public final class FlightVisualRenderer {
         // Golden Core+ (Realm 3+) obeys panel tuning & Escape-Light scroll throttle with zero horizontal speed lock
         if (chargingActive) {
             player.setDeltaMovement(player.getDeltaMovement().scale(0.88));
-        } else if (escapeActive && realm >= 3) {
+        } else if (escapeActive && realm >= 4) {
             float targetBpt = FlightHandler.clampMaxBptSpeed(escapeBps);
             if (justDetonated) {
                 player.setDeltaMovement(look.scale(targetBpt * 0.96));
@@ -387,6 +394,13 @@ public final class FlightVisualRenderer {
 
         if (clientOptimisticChargeTicks > 0) {
             clientOptimisticChargeTicks--;
+        }
+        if (clientOptimisticWaitTicks > 0) {
+            clientOptimisticWaitTicks--;
+            if (clientOptimisticWaitTicks == 0 && clientOptimisticEscapeDesired && !sawServerConfirmEscape) {
+                clientOptimisticEscapeDesired = false;
+                clientOptimisticChargeTicks = 0;
+            }
         }
 
         float actualBps = (float) (player.getDeltaMovement().length() * 20.0);
@@ -462,7 +476,7 @@ public final class FlightVisualRenderer {
     public static void renderScreenSpeedRain(GuiGraphics gg, DeltaTracker deltaTracker) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
-        if (player == null || mc.options.hideGui || mc.screen != null || !player.getAbilities().flying) {
+        if (player == null || player.isSpectator() || mc.options.hideGui || mc.screen != null || !player.getAbilities().flying) {
             return;
         }
         int realm = ClientCultivationCache.get().realm().level();
@@ -563,7 +577,7 @@ public final class FlightVisualRenderer {
     public static void renderFlightSideHud(GuiGraphics gg, DeltaTracker deltaTracker) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
-        if (player == null || mc.options.hideGui || !player.getAbilities().flying) {
+        if (player == null || player.isSpectator() || mc.options.hideGui || !player.getAbilities().flying) {
             return;
         }
         PlayerCultivationData cultData = ClientCultivationCache.get();
@@ -576,7 +590,7 @@ public final class FlightVisualRenderer {
         int sh = gg.guiHeight();
         int cx = sw / 2;
 
-        int boxW = 136;
+        int boxW = 164;
         int boxH = 38;
         int bx = Math.min(sw - boxW - 6, cx + 96);
         int by = sh - boxH - 4;
@@ -622,35 +636,61 @@ public final class FlightVisualRenderer {
         String altStr = "高 " + alt;
         gg.drawString(mc.font, altStr, bx + boxW - mc.font.width(altStr) - 6, by + 16, 0xFF9EB5AE, true);
 
-        // Row 3: Scroll throttle & [F] hint
+        // Row 3: Live remaining flight time countdown for current flight mode + [F]/[Ctrl] hint
+        double drainPerSec = FlightHandler.getFlightSpiritCostPerSec(cultData, escape, ctrlBoost)
+                * ClientCultivationCache.getWorldRules().flightCostScale();
+        double regenPerSec = player.getAttributeValue(AewcysImmortalityRegistries.SPIRIT_REGEN);
+        String remText = formatRemainingFlightTime(cultData.spiritEnergy(), drainPerSec, regenPerSec);
+        int remCol = (drainPerSec > regenPerSec && (cultData.spiritEnergy() / Math.max(0.1, drainPerSec - regenPerSec)) <= 10.0)
+                ? 0xFFFF9A66
+                : (escape ? 0xFF7BE8FF : 0xFF9EE8CF);
+
         if (charging) {
             gg.drawString(mc.font, "蓄势破空...", bx + 6, by + 27, 0xFFFFDF7A, true);
             String closeHint = "[F] 取消";
             gg.drawString(mc.font, closeHint, bx + boxW - mc.font.width(closeHint) - 6, by + 27, 0xFFE5BA58, true);
         } else if (escape) {
             int pct = Math.round(cultData.tuning().escapeFlightScale() * 100.0f);
-            gg.drawString(mc.font, "滚轮调速 " + pct + "%", bx + 6, by + 27, 0xFF7BE8FF, true);
+            String leftText = player.isCreative()
+                    ? ("滚轮调速 " + pct + "%")
+                    : (remText + " · " + pct + "%");
+            gg.drawString(mc.font, leftText, bx + 6, by + 27, player.isCreative() ? 0xFF7BE8FF : remCol, true);
             String closeHint = "[F] 收光";
             gg.drawString(mc.font, closeHint, bx + boxW - mc.font.width(closeHint) - 6, by + 27, 0xFFE5BA58, true);
         } else if (realm == 2) {
-            gg.drawString(mc.font, "踏剑凌风", bx + 6, by + 27, 0xFF8CA69E, true);
+            String leftText = player.isCreative() ? "踏剑凌风" : remText;
+            gg.drawString(mc.font, leftText, bx + 6, by + 27, player.isCreative() ? 0xFF8CA69E : remCol, true);
             String swordHint = "[Ctrl] 疾飞";
             gg.drawString(mc.font, swordHint, bx + boxW - mc.font.width(swordHint) - 6, by + 27, 0xFFB8C4BC, true);
-        } else if (realm == 3 && !player.isCreative()) {
-            float ratio = fs != null ? fs.goldenCoreEnduranceRatio() : 1.0f;
-            int barW = 58;
-            gg.fill(bx + 6, by + 29, bx + 6 + barW, by + 33, 0xFF232C30);
-            gg.fill(bx + 6, by + 29, bx + 6 + Math.round(barW * Mth.clamp(ratio, 0f, 1f)), by + 33, 0xFFE0B446);
-            String boostHint = "[F] 化虹";
-            gg.drawString(mc.font, boostHint, bx + boxW - mc.font.width(boostHint) - 6, by + 27, 0xFFD9C28E, true);
+        } else if (realm == 3) {
+            String leftText = player.isCreative()
+                    ? ("限速 " + Math.round(cultData.tuning().cruiseFlightScale() * 100.0f) + "%")
+                    : remText;
+            gg.drawString(mc.font, leftText, bx + 6, by + 27, player.isCreative() ? 0xFF8C9B96 : remCol, true);
+            String coreHint = "[Ctrl] 疾飞";
+            gg.drawString(mc.font, coreHint, bx + boxW - mc.font.width(coreHint) - 6, by + 27, 0xFFB8C4BC, true);
         } else {
             int pct = Math.round(cultData.tuning().cruiseFlightScale() * 100.0f);
-            String leftHint = chunkSkip ? "预载加速" : ("限速 " + pct + "%");
-            int leftCol = chunkSkip ? 0xFF66E8B8 : 0xFF8C9B96;
+            String leftHint = player.isCreative()
+                    ? (chunkSkip ? "预载加速" : ("限速 " + pct + "%"))
+                    : remText;
+            int leftCol = player.isCreative() ? (chunkSkip ? 0xFF66E8B8 : 0xFF8C9B96) : remCol;
             gg.drawString(mc.font, leftHint, bx + 6, by + 27, leftCol, true);
             String boostHint = "[F] 化虹";
             gg.drawString(mc.font, boostHint, bx + boxW - mc.font.width(boostHint) - 6, by + 27, 0xFFD9C28E, true);
         }
+    }
+
+    private static String formatRemainingFlightTime(double currentSpirit, double drainPerSec, double regenPerSec) {
+        double net = drainPerSec - regenPerSec;
+        if (net <= 0.1) {
+            return "续航无忧";
+        }
+        int secs = Math.max(0, (int) Math.floor(Math.max(0.0, currentSpirit) / net));
+        if (secs >= 60) {
+            return String.format("余 %d分%02d秒", secs / 60, secs % 60);
+        }
+        return "余 " + secs + "秒";
     }
 
     @SubscribeEvent
@@ -663,7 +703,7 @@ public final class FlightVisualRenderer {
     @SubscribeEvent
     static void onCalculateCameraDistance(CalculateDetachedCameraDistanceEvent event) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player != null && mc.player.getAbilities().flying && ClientCultivationCache.get().realm().level() >= 2) {
+        if (mc.player != null && !mc.player.isSpectator() && mc.player.getAbilities().flying && ClientCultivationCache.get().realm().level() >= 2) {
             if (smoothedCamDist > 4.05f) {
                 event.setDistance(Math.max(event.getDistance(), smoothedCamDist));
             } else if (smoothedCamDist < 3.92f) {
@@ -676,7 +716,7 @@ public final class FlightVisualRenderer {
     static void onComputeCameraAngles(ViewportEvent.ComputeCameraAngles event) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
-        if (player == null || !player.getAbilities().flying || ClientCultivationCache.get().realm().level() < 2) {
+        if (player == null || player.isSpectator() || !player.getAbilities().flying || ClientCultivationCache.get().realm().level() < 2) {
             return;
         }
         if (Math.abs(smoothedCamRoll) > 0.02f) {
@@ -695,8 +735,11 @@ public final class FlightVisualRenderer {
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     static void onRenderPlayerPre(RenderPlayerEvent.Pre event) {
+        if (MeridianDantianRenderer.isRenderingPortrait()) {
+            return;
+        }
         Player player = event.getEntity();
-        if (!player.getAbilities().flying) {
+        if (player.isSpectator() || !player.getAbilities().flying) {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
@@ -709,7 +752,7 @@ public final class FlightVisualRenderer {
         if (flatBlend > 0.02f) {
             PoseStack poseStack = event.getPoseStack();
             poseStack.pushPose();
-            PUSHED_FLAT_POSE.add(player.getId());
+            PUSHED_FLAT_POSE_DEPTH.merge(player.getId(), 1, Integer::sum);
 
             float bodyYaw = Mth.lerp(event.getPartialTick(), player.yBodyRotO, player.yBodyRot);
             float flightYaw = FLIGHT_YAW_MAP.getOrDefault(player.getId(), bodyYaw);
@@ -731,9 +774,18 @@ public final class FlightVisualRenderer {
 
     @SubscribeEvent
     static void onRenderPlayerPost(RenderPlayerEvent.Post event) {
+        if (MeridianDantianRenderer.isRenderingPortrait()) {
+            return;
+        }
         Player player = event.getEntity();
         PoseStack poseStack = event.getPoseStack();
-        if (PUSHED_FLAT_POSE.remove(player.getId())) {
+        Integer depth = PUSHED_FLAT_POSE_DEPTH.get(player.getId());
+        if (depth != null && depth > 0) {
+            if (depth == 1) {
+                PUSHED_FLAT_POSE_DEPTH.remove(player.getId());
+            } else {
+                PUSHED_FLAT_POSE_DEPTH.put(player.getId(), depth - 1);
+            }
             poseStack.popPose();
         }
 
