@@ -83,7 +83,7 @@ public class CultivationMainScreen extends Screen {
         if (realm < 2 && activeTab == 1) {
             activeTab = 0;
         }
-        if (realm < 1 && activeTab == 2) {
+        if (activeTab == 2) {
             activeTab = 0;
         }
         if (realm < 2) {
@@ -129,20 +129,6 @@ public class CultivationMainScreen extends Screen {
                 }
         ));
         int nextTabIdx = 1;
-        if (realm >= 1) {
-            this.addRenderableWidget(new XianxiaWidgets.XianxiaTabButton(
-                    tabX + nextTabIdx * tabStep, this.topPos + 11, tabW, 20,
-                    Component.literal("五元·加点"),
-                    activeTab == 2 && !showSettingsView,
-                    () -> {
-                        activeTab = 2;
-                        showSettingsView = false;
-                        showTuningSubView = false;
-                        this.rebuildWidgets();
-                    }
-            ));
-            nextTabIdx++;
-        }
         if (realm >= 2) {
             this.addRenderableWidget(new XianxiaWidgets.XianxiaTabButton(
                     tabX + nextTabIdx * tabStep, this.topPos + 11, tabW, 20,
@@ -175,35 +161,38 @@ public class CultivationMainScreen extends Screen {
             buildSettingsButtons();
         } else if (activeTab == 0) {
             buildInnerVisionButtons(this.lastSeenData);
-        } else if (activeTab == 2 && realm >= 1) {
-            buildFiveStatsButtons(this.lastSeenData);
         }
     }
 
-    private void buildFiveStatsButtons(PlayerCultivationData d) {
+    private int computeEmbeddedRadarY(PlayerCultivationData d) {
+        int ry = this.rightY + 10;
+        int cursorY = ry + 24 + (d.realm().level() >= 2 ? 12 : 0);
+        int barY = cursorY + 7;
+        return barY + 56;
+    }
+
+    private void buildEmbeddedRadarButtons(PlayerCultivationData d) {
         int rx = this.rightX + 10;
         int rw = this.rightW - 20;
-        int rowStart = this.rightY + 34;
-        int rowStride = 28;
+        int areaY = computeEmbeddedRadarY(d);
+        int areaH = (this.rightY + this.rightH - 25) - areaY;
+        if (areaH < 54) {
+            return;
+        }
         int unspent = d.stats().unspentPoints();
+        var st = d.stats();
         for (int i = 0; i < 5; i++) {
             final int statIdx = i;
-            int ry = rowStart + i * rowStride;
-            XianxiaWidgets.XianxiaButton plus1 = new XianxiaWidgets.XianxiaButton(
-                    rx + rw - 52, ry + 5, 23, 15, Component.literal("+1"),
+            int[] lay = com.aewcys.immortality.client.ui.FiveStatsRadarRenderer
+                    .computeCompactVertexLayout(rx, areaY, rw, areaH, this.font, i, st.getStat(i));
+            XianxiaWidgets.XianxiaButton plusBtn = new XianxiaWidgets.XianxiaButton(
+                    lay[2], lay[3], 11, 11, Component.literal("+"),
                     XianxiaWidgets.ButtonStyle.JADE,
-                    btn -> PacketDistributor.sendToServer(new com.aewcys.immortality.network.AllocateStatPayload(statIdx, 1))
+                    btn -> PacketDistributor.sendToServer(
+                            new com.aewcys.immortality.network.AllocateStatPayload(statIdx, Screen.hasShiftDown() ? 5 : 1))
             );
-            plus1.active = unspent >= 1;
-            this.addRenderableWidget(plus1);
-
-            XianxiaWidgets.XianxiaButton plus5 = new XianxiaWidgets.XianxiaButton(
-                    rx + rw - 26, ry + 5, 23, 15, Component.literal("+5"),
-                    XianxiaWidgets.ButtonStyle.CRIMSON_GOLD,
-                    btn -> PacketDistributor.sendToServer(new com.aewcys.immortality.network.AllocateStatPayload(statIdx, 5))
-            );
-            plus5.active = unspent >= 5;
-            this.addRenderableWidget(plus5);
+            plusBtn.active = unspent >= 1;
+            this.addRenderableWidget(plusBtn);
         }
     }
 
@@ -271,6 +260,10 @@ public class CultivationMainScreen extends Screen {
                         this.rebuildWidgets();
                     }
             ));
+        }
+
+        if (realm >= 1) {
+            buildEmbeddedRadarButtons(d);
         }
     }
 
@@ -429,62 +422,11 @@ public class CultivationMainScreen extends Screen {
 
         if (showSettingsView) {
             renderSettingsView(gg);
-        } else if (activeTab == 2 && d.realm().level() >= 1) {
-            renderFiveStatsTab(gg, d, mouseX, mouseY);
         } else if (activeTab == 1 && d.realm().level() >= 2) {
             renderLoadoutTab(gg, d, mouseX, mouseY);
         } else {
             renderInnerVisionTab(gg, d, mouseX, mouseY);
         }
-    }
-
-    private void renderFiveStatsTab(GuiGraphics gg, PlayerCultivationData d, int mouseX, int mouseY) {
-        MeridianDantianRenderer.renderHeroStage(gg, this.font, this.heroX, this.heroY, this.heroW, this.heroH, d, mouseX, mouseY);
-        int rx = this.rightX + 10;
-        int rw = this.rightW - 20;
-        int ry = this.rightY + 8;
-        var st = d.stats();
-        var rules = ClientCultivationCache.getWorldRules();
-        float s = rules.statPointEffectScale();
-
-        gg.drawString(this.font, "【五元根骨 · 属性加点】", rx, ry, XianxiaWidgets.CINNABAR, false);
-        String ptBadge = "待分配：" + st.unspentPoints() + " 点";
-        int badgeCol = st.unspentPoints() > 0 ? 0xFF1F7A54 : XianxiaWidgets.INK_MUTED;
-        gg.drawString(this.font, ptBadge, rx + rw - this.font.width(ptBadge), ry, badgeCol, false);
-        XianxiaWidgets.drawDivider(gg, rx, ry + 13, rw);
-        gg.drawString(this.font, "1-15点满额 · 16-30点七折 · 31+点四折（寿终轮回清零）", rx, ry + 16, XianxiaWidgets.INK_MUTED, false);
-
-        String[] names = {"体魄", "锋芒", "神识", "气海", "道心"};
-        String[] descTemplates = {
-                "血量+%.0f%% · 减伤+%.1f%%",
-                "物攻+%.0f%% · 采掘+%.0f%%",
-                "法伤+%.0f%% · 神识+%.0f%%",
-                "灵力+%.0f%% · 回灵+%.0f%%",
-                "修速+%.0f%% · 抗毒+%.0f%%"
-        };
-        int rowStart = this.rightY + 34;
-        int rowStride = 28;
-        for (int i = 0; i < 5; i++) {
-            int raw = st.getStat(i);
-            double eff = PlayerCultivationData.StatsState.effectivePoints(raw);
-            int y = rowStart + i * rowStride;
-            XianxiaWidgets.drawInnerCard(gg, rx, y, rw, 25, 0xB8FBF5E8, XianxiaWidgets.PAPER_BORDER);
-
-            String title = names[i] + "  " + raw;
-            gg.drawString(this.font, title, rx + 6, y + 4, XianxiaWidgets.INK_DARK, false);
-            String effect = switch (i) {
-                case 0 -> String.format(descTemplates[0], eff * 4.0 * s, Math.min(60.0, eff * 1.2 * s));
-                case 1 -> String.format(descTemplates[1], eff * 4.0 * s, eff * 2.5 * s);
-                case 2 -> String.format(descTemplates[2], eff * 4.0 * s, eff * 4.0 * s);
-                case 3 -> String.format(descTemplates[3], eff * 4.0 * s, eff * 3.5 * s);
-                default -> String.format(descTemplates[4], eff * 3.5 * s, eff * 3.0 * s);
-            };
-            String fitEffect = this.font.plainSubstrByWidth(effect, Math.max(90, rw - 64));
-            gg.drawString(this.font, fitEffect, rx + 6, y + 14, XianxiaWidgets.JADE_PRIMARY, false);
-        }
-
-        String foot = "提示：神识探矿留待功法阶段联动；当前总已投 " + st.totalAllocated() + " 点";
-        gg.drawString(this.font, this.font.plainSubstrByWidth(foot, rw), rx, this.rightY + this.rightH - 12, XianxiaWidgets.INK_MUTED, false);
     }
 
     private void renderInnerVisionTab(GuiGraphics gg, PlayerCultivationData d, int mouseX, int mouseY) {
@@ -561,7 +503,7 @@ public class CultivationMainScreen extends Screen {
                 ? Math.max(1.0, CultivationLogic.getMaxSpiritEnergy(this.minecraft.player))
                 : Math.max(1.0, d.realm().baseMaxSpiritEnergy());
         float spRatio = (float) Mth.clamp(d.spiritEnergy() / maxSp, 0.0, 1.0);
-        XianxiaWidgets.drawProgressBar(gg, this.font, rx, barY + 14, rw, 7, spRatio,
+        XianxiaWidgets.drawProgressBar(gg, this.font, rx, barY + 12, rw, 7, spRatio,
                 0xFF206C94, 0xFF56B4E0, "丹田灵力", String.format("%.0f/%.0f", d.spiritEnergy(), maxSp));
 
         float tox = d.pillToxicity();
@@ -569,25 +511,29 @@ public class CultivationMainScreen extends Screen {
         int toxDark = tox >= 50f ? 0xFFA62828 : (tox >= 25f ? 0xFF9E6418 : 0xFF6A5878);
         int toxBright = tox >= 50f ? 0xFFDB5858 : (tox >= 25f ? 0xFFD99A3B : 0xFFA086B8);
         int toxTextCol = tox >= 50f ? XianxiaWidgets.CINNABAR : (tox >= 25f ? XianxiaWidgets.GOLD_ACCENT : XianxiaWidgets.INK_MUTED);
-        XianxiaWidgets.drawFixedProgressBar(gg, this.font, rx, barY + 28, rw,
+        XianxiaWidgets.drawFixedProgressBar(gg, this.font, rx, barY + 24, rw,
                 48, Math.min(82, Math.max(66, Math.round(rw * 0.28f))), 7,
                 toxRatio, toxDark, toxBright, "丹毒积郁", String.format("%.0f/100", tox), toxTextCol);
 
-        int statusY = barY + 44;
+        int statusY = barY + 36;
         long nowTick = this.minecraft != null && this.minecraft.level != null ? this.minecraft.level.getGameTime() : 0L;
         double insight = this.minecraft != null && this.minecraft.player != null
                 ? CultivationAPI.getInsight(this.minecraft.player) : 10.0;
         String mindDesc = describeMindset(d.mindset(), d.dao().isMindsetLocked(nowTick), creative);
         String insDesc = describeInsight(insight, creative);
-        String mindLine = "心境：" + mindDesc + " · 悟性：" + insDesc;
+        String extraStatus = buildExtraStatusLine(d, nowTick, creative);
+        String mindLine = "心境：" + mindDesc + " · 悟性：" + insDesc
+                + (extraStatus.isEmpty() ? "" : " · " + extraStatus);
         gg.drawString(this.font, this.font.plainSubstrByWidth(mindLine, rw), rx, statusY,
                 (d.mindset() < 20f || d.mindset() > 85f) && !d.dao().isMindsetLocked(nowTick)
                         ? XianxiaWidgets.CINNABAR : XianxiaWidgets.INK_DARK, false);
 
-        String extraStatus = buildExtraStatusLine(d, nowTick, creative);
-        if (!extraStatus.isEmpty()) {
-            gg.drawString(this.font, this.font.plainSubstrByWidth(extraStatus, rw),
-                    rx, statusY + 12, tox >= 50f ? XianxiaWidgets.CINNABAR : XianxiaWidgets.JADE_PRIMARY, false);
+        // Embedded compact element-colored Five-Stat Pentagon Radar Chart
+        int radarY = computeEmbeddedRadarY(d);
+        int radarH = (this.rightY + this.rightH - 25) - radarY;
+        if (radarH >= 54) {
+            com.aewcys.immortality.client.ui.FiveStatsRadarRenderer.renderCompactRadar(
+                    gg, this.font, rx, radarY, rw, radarH, d, mouseX, mouseY);
         }
     }
 

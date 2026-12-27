@@ -532,12 +532,13 @@ public final class CultivationHudOverlay {
 
         int food = Mth.clamp(mc.player.getFoodData().getFoodLevel(), 0, 20);
         float sat = Mth.clamp(mc.player.getFoodData().getSaturationLevel(), 0.0f, 20.0f);
-        float ratio = food / 20.0f;
-        boolean hungry = mc.player.hasEffect(MobEffects.HUNGER);
+        boolean bigu = ClientCultivationCache.get().realm().level() >= 2;
+        float ratio = bigu ? 1.0f : (food / 20.0f);
+        boolean hungry = !bigu && mc.player.hasEffect(MobEffects.HUNGER);
 
-        int fillTop = hungry ? 0xFF7CA038 : 0xFFE69B3A;
-        int fillBot = hungry ? 0xFF42591C : 0xFF9C5418;
-        int borderCol = food <= 6 ? 0xFFFF9666 : 0xFFD9A642;
+        int fillTop = bigu ? 0xFF39A383 : (hungry ? 0xFF7CA038 : 0xFFE69B3A);
+        int fillBot = bigu ? 0xFF1A5E4A : (hungry ? 0xFF42591C : 0xFF9C5418);
+        int borderCol = (!bigu && food <= 6) ? 0xFFFF9666 : 0xFFD9A642;
 
         // Dark jade-slate trough
         gg.fill(x, y, x + barW, y + barH, 0xE6111618);
@@ -547,8 +548,8 @@ public final class CultivationHudOverlay {
             gg.fill(x + 1, y + 1, x + 1 + fillW, y + 2, 0x38FFFFFF);
         }
 
-        // Pale-gold saturation buffer ribbon along bottom 2px inside the bar
-        if (sat > 0.0f) {
+        // Pale-gold saturation buffer ribbon along bottom 2px inside the bar (only pre-Bigu)
+        if (!bigu && sat > 0.0f) {
             float satRatio = Mth.clamp(sat / 20.0f, 0.0f, 1.0f);
             int satW = Math.max(3, Math.round((barW - 2) * satRatio));
             gg.fill(x + 1, y + barH - 3, x + 1 + satW, y + barH - 1, 0xFFF5DE7A);
@@ -560,8 +561,8 @@ public final class CultivationHudOverlay {
         gg.fill(x, y, x + 1, y + barH, borderCol);
         gg.fill(x + barW - 1, y, x + barW, y + barH, borderCol);
 
-        // Crisp centered numeric readout matching the HP bar
-        String numText = food + "/20";
+        // Crisp centered readout matching the HP bar (辟谷 at Foundation+, food/20 before)
+        String numText = bigu ? "辟谷" : (food + "/20");
         int rawW = mc.font.width(numText);
         float scale = Math.min(0.80f, (barW - 6.0f) / Math.max(1.0f, rawW));
         gg.pose().pushPose();

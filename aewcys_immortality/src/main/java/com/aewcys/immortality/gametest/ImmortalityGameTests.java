@@ -1138,8 +1138,10 @@ public class ImmortalityGameTests {
                 net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(AewcysImmortalityMod.MODID, "ore_high_spirit_stone")).config();
         var supCfg = (com.aewcys.immortality.worldgen.SpiritStoneOreVeinFeature.Config) cfgReg.get(
                 net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(AewcysImmortalityMod.MODID, "ore_supreme_spirit_stone")).config();
-        helper.assertTrue(highCfg.discardChanceOnAirExposure() > 0.0f,
-                "High-grade ore vein must enable air-exposure discard check");
+        helper.assertTrue(highCfg.discardChanceOnAirExposure() == 0.0f,
+                "High-grade ore vein must disable air-exposure discard (only supreme hides from air)");
+        helper.assertTrue(supCfg.discardChanceOnAirExposure() > 0.0f,
+                "Supreme-grade ore vein must enable air-exposure discard check");
 
         // Solid 7x7x7 stone buffer -> buried center vein must always be 1..5 blocks
         BlockPos stoneBase = new BlockPos((origin.getX() & ~15) + 8, origin.getY() + 10, (origin.getZ() & ~15) + 8);
@@ -1298,6 +1300,27 @@ public class ImmortalityGameTests {
         CultivationLogic.tickPlayer(immortal);
         helper.assertTrue(immortal.getHealth() > beforeHeal,
                 "Out-of-combat cultivator must slowly regenerate % HP");
+
+        // 5) Bigu (辟谷): Foundation+ keeps food at 20 (zero saturation/exhaustion), Qi Refining still gets hungry
+        CultivationAPI.debugSetRealm(immortal, CultivationRealm.QI_REFINING, 0);
+        immortal.getFoodData().setFoodLevel(8);
+        immortal.getFoodData().setSaturation(2.0f);
+        CultivationLogic.tickPlayer(immortal);
+        helper.assertTrue(immortal.getFoodData().getFoodLevel() == 8,
+                "Qi Refining cultivator (< Foundation) must still consume mortal food");
+
+        CultivationAPI.debugSetRealm(immortal, CultivationRealm.FOUNDATION, 0);
+        immortal.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                net.minecraft.world.effect.MobEffects.HUNGER, 200, 0));
+        immortal.getFoodData().setFoodLevel(8);
+        immortal.getFoodData().setSaturation(5.0f);
+        immortal.getFoodData().setExhaustion(3.0f);
+        CultivationLogic.tickPlayer(immortal);
+        helper.assertTrue(immortal.getFoodData().getFoodLevel() == 20
+                        && immortal.getFoodData().getSaturationLevel() == 0.0f
+                        && immortal.getFoodData().getExhaustionLevel() == 0.0f
+                        && !immortal.hasEffect(net.minecraft.world.effect.MobEffects.HUNGER),
+                "Foundation+ cultivator must maintain Bigu (food=20, sat=0, exh=0, no Hunger effect)");
 
         helper.succeed();
     }

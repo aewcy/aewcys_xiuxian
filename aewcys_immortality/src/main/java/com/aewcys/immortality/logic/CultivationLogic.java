@@ -24,6 +24,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -529,6 +530,23 @@ public final class CultivationLogic {
         if (!player.isCreative() && !player.isSpectator() && data.ageYears() >= data.maxLifespanYears()) {
             triggerReincarnation(player, true);
             return;
+        }
+
+        // Bigu (辟谷): Foundation+ (realm >= 2) no longer needs mortal food; Mortal & Qi Refining still eat normally.
+        if (data.realm().level() >= 2 && !player.isCreative() && !player.isSpectator()) {
+            var fd = player.getFoodData();
+            if (fd.getFoodLevel() < 20) {
+                fd.setFoodLevel(20);
+            }
+            if (fd.getSaturationLevel() > 0.0f) {
+                fd.setSaturation(0.0f);
+            }
+            if (fd.getExhaustionLevel() > 0.0f) {
+                fd.setExhaustion(0.0f);
+            }
+            if (player.hasEffect(MobEffects.HUNGER)) {
+                player.removeEffect(MobEffects.HUNGER);
+            }
         }
 
         // Enforce Putuan-only meditation: leaving a Putuan stops meditating; seated tested cultivators meditate automatically

@@ -112,6 +112,16 @@ public class AewcysImmortalityClient {
         static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
             event.registerEntityRenderer(AewcysImmortalityRegistries.PUTUAN_SEAT.get(), NoopRenderer::new);
         }
+
+        @SubscribeEvent
+        static void onAddEntityLayers(EntityRenderersEvent.AddLayers event) {
+            for (var skin : event.getSkins()) {
+                net.minecraft.client.renderer.entity.EntityRenderer<?> renderer = event.getSkin(skin);
+                if (renderer instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer playerRenderer) {
+                    playerRenderer.addLayer(new com.aewcys.immortality.client.ui.SeatedLotusRenderLayer(playerRenderer));
+                }
+            }
+        }
     }
 
     @EventBusSubscriber(modid = AewcysImmortalityMod.MODID, value = Dist.CLIENT)

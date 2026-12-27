@@ -2,6 +2,7 @@ package com.aewcys.immortality.mixin;
 
 import com.aewcys.immortality.client.FlightVisualRenderer;
 import com.aewcys.immortality.client.ui.MeridianDantianRenderer;
+import com.aewcys.immortality.client.ui.SeatedLotusModelHelper;
 import com.aewcys.immortality.entity.PutuanSeatEntity;
 import com.aewcys.immortality.item.SpiritStoneItem;
 import net.minecraft.client.model.HumanoidModel;
@@ -42,24 +43,40 @@ public abstract class PlayerModelMixin<T extends LivingEntity> extends HumanoidM
             return;
         }
 
+        // Always restore vanilla leg visibility when leaving lotus meditation
+        this.rightLeg.visible = true;
+        this.leftLeg.visible = true;
+        this.rightPants.visible = true;
+        this.leftPants.visible = true;
+        SeatedLotusModelHelper.setSuppressArmorLegs(false);
+
         if (MeridianDantianRenderer.isRenderingPortrait()) {
-            this.head.setRotation(0.0f, 0.0f, 0.0f);
-            this.body.setRotation(0.0f, 0.0f, 0.0f);
-            this.rightArm.setRotation(-0.08f, 0.0f, 0.08f);
-            this.leftArm.setRotation(-0.08f, 0.0f, -0.08f);
-            this.rightLeg.setRotation(0.0f, 0.0f, 0.03f);
-            this.leftLeg.setRotation(0.0f, 0.0f, -0.03f);
+            // Calm traditional Daoist meditation pose (articulated thigh+shin legs drawn by SeatedLotusRenderLayer)
+            float breathe = Mth.sin(ageInTicks * 0.07f) * 0.020f;
+            this.head.setRotation(0.05f + breathe * 0.4f, 0.0f, 0.0f);
+            this.body.setRotation(0.03f, 0.0f, 0.0f);
+            this.rightArm.setRotation(-0.68f + breathe, -0.32f, 0.14f);
+            this.leftArm.setRotation(-0.68f + breathe, 0.32f, -0.14f);
+            this.rightLeg.visible = false;
+            this.leftLeg.visible = false;
+            this.rightPants.visible = false;
+            this.leftPants.visible = false;
+            SeatedLotusModelHelper.setSuppressArmorLegs(true);
             syncOverlays();
             return;
         }
 
         if (player.getVehicle() instanceof PutuanSeatEntity) {
-            float breathe = Mth.sin(ageInTicks * 0.08f) * 0.025f;
-            this.body.setRotation(0.02f, 0.0f, 0.0f);
-            this.rightLeg.setRotation(-1.46f, -0.58f, 0.04f);
-            this.leftLeg.setRotation(-1.44f, 0.58f, -0.04f);
-            this.rightArm.setRotation(-0.62f + breathe, -0.24f, -0.10f);
-            this.leftArm.setRotation(-0.62f + breathe, 0.24f, 0.10f);
+            float breathe = Mth.sin(ageInTicks * 0.08f) * 0.022f;
+            this.head.setRotation(0.05f + breathe * 0.4f, 0.0f, 0.0f);
+            this.body.setRotation(0.03f, 0.0f, 0.0f);
+            this.rightArm.setRotation(-0.68f + breathe, -0.32f, 0.14f);
+            this.leftArm.setRotation(-0.68f + breathe, 0.32f, -0.14f);
+            this.rightLeg.visible = false;
+            this.leftLeg.visible = false;
+            this.rightPants.visible = false;
+            this.leftPants.visible = false;
+            SeatedLotusModelHelper.setSuppressArmorLegs(true);
             syncOverlays();
         } else if (FlightVisualRenderer.isSwordFlying(player)) {
             this.rightLeg.setRotation(-0.14f, 0.06f, 0.05f);

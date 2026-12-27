@@ -23,6 +23,7 @@
     ],
     "min_blocks": 1,
     "max_blocks": 2,
-    "prefer_middle_range": false
+    "prefer_middle_range": false,
+    "discard_chance_on_air_exposure": 0.75
   }
 }
