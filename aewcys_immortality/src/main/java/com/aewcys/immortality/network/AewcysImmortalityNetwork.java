@@ -55,10 +55,20 @@ public final class AewcysImmortalityNetwork {
                 SyncLoadoutPayload.STREAM_CODEC,
                 SyncLoadoutPayload::handleClient
         );
+        registrar.playToClient(
+                StartSpiritOrbRitualPayload.TYPE,
+                StartSpiritOrbRitualPayload.STREAM_CODEC,
+                StartSpiritOrbRitualPayload::handleClient
+        );
         registrar.playToServer(
                 EquipLoadoutPayload.TYPE,
                 EquipLoadoutPayload.STREAM_CODEC,
                 EquipLoadoutPayload::handleServer
+        );
+        registrar.playToServer(
+                EquipGongfaPayload.TYPE,
+                EquipGongfaPayload.STREAM_CODEC,
+                EquipGongfaPayload::handleServer
         );
         registrar.playToServer(
                 UpdateTuningPayload.TYPE,
@@ -108,6 +118,15 @@ public final class AewcysImmortalityNetwork {
         }
         var loadout = player.getData(com.aewcys.immortality.registry.AewcysImmortalityRegistries.CULTIVATION_LOADOUT.get());
         PacketDistributor.sendToPlayer(player, new SyncLoadoutPayload(loadout));
+    }
+
+    public static void sendSpiritOrbRitual(ServerPlayer player, StartSpiritOrbRitualPayload payload) {
+        if (player == null || player.connection == null
+                || player.connection.getConnection().channel() == null
+                || !player.connection.hasChannel(StartSpiritOrbRitualPayload.TYPE)) {
+            return;
+        }
+        PacketDistributor.sendToPlayer(player, payload);
     }
 
     public static void syncFlightState(ServerPlayer player, SyncFlightStatePayload payload) {

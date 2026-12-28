@@ -58,4 +58,8 @@ public final class ClientHooks {
             mc.setScreen(new DebugCultivationScreen());
         }
     }
+
+    public static void startSpiritOrbRitual(boolean newlyTested, int durationMs, java.util.List<Integer> roots, boolean primordial) {
+        com.aewcys.immortality.client.render.SpiritTestingOrbRenderer.startRitual(newlyTested, durationMs, roots, primordial);
+    }
 }

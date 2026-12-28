@@ -107,13 +107,120 @@ public final class XianxiaWidgets {
         }
     }
 
+    public enum IconKind {
+        INNER_TAB,
+        SWORD_TAB,
+        XP,
+        SPIRIT,
+        TOXICITY,
+        MINDSET,
+        HEALTH,
+        ATTACK,
+        SPELL,
+        MINING,
+        ARMOR
+    }
+
+    public static void drawMiniIcon(GuiGraphics gg, int x, int y, IconKind kind, int primaryCol) {
+        switch (kind) {
+            case INNER_TAB -> {
+                // Tiny lotus / seated figure glyph (7x7)
+                gg.fill(x + 3, y, x + 4, y + 1, primaryCol);
+                gg.fill(x + 2, y + 1, x + 5, y + 3, primaryCol);
+                gg.fill(x + 1, y + 3, x + 6, y + 5, primaryCol);
+                gg.fill(x, y + 5, x + 7, y + 6, 0xFFB8882C);
+                gg.fill(x + 2, y + 6, x + 5, y + 7, primaryCol);
+            }
+            case SWORD_TAB -> {
+                // Crisp diagonal jade-gold blade (7x7)
+                gg.fill(x + 5, y, x + 7, y + 2, primaryCol);
+                gg.fill(x + 4, y + 1, x + 6, y + 3, primaryCol);
+                gg.fill(x + 3, y + 2, x + 5, y + 4, primaryCol);
+                gg.fill(x + 1, y + 3, x + 4, y + 4, 0xFFB8882C);
+                gg.fill(x + 2, y + 4, x + 3, y + 5, 0xFFB8882C);
+                gg.fill(x, y + 5, x + 2, y + 7, 0xFF6B4C22);
+            }
+            case XP -> {
+                // Four-point golden star spark (7x7)
+                gg.fill(x + 3, y, x + 4, y + 7, 0xFFC89B3C);
+                gg.fill(x, y + 3, x + 7, y + 4, 0xFFC89B3C);
+                gg.fill(x + 2, y + 2, x + 5, y + 5, 0xFFEAC86B);
+                gg.fill(x + 3, y + 3, x + 4, y + 4, 0xFFFFF8E2);
+            }
+            case SPIRIT -> {
+                // Glazed azure Qi orb (7x7)
+                gg.fill(x + 2, y, x + 5, y + 7, 0xFF1F6A8E);
+                gg.fill(x, y + 2, x + 7, y + 5, 0xFF1F6A8E);
+                gg.fill(x + 1, y + 1, x + 6, y + 6, 0xFF42A8D8);
+                gg.fill(x + 2, y + 1, x + 4, y + 3, 0xFFC2F0FF);
+            }
+            case TOXICITY -> {
+                // Muted plum-cinnabar droplet (7x7)
+                gg.fill(x + 3, y, x + 4, y + 2, primaryCol);
+                gg.fill(x + 2, y + 2, x + 5, y + 3, primaryCol);
+                gg.fill(x + 1, y + 3, x + 6, y + 6, primaryCol);
+                gg.fill(x + 2, y + 6, x + 5, y + 7, primaryCol);
+                gg.fill(x + 2, y + 4, x + 3, y + 5, 0xAAEEDDF2);
+            }
+            case MINDSET -> {
+                // Serene mini lotus bud (7x7)
+                gg.fill(x + 3, y, x + 4, y + 2, 0xFF288266);
+                gg.fill(x + 2, y + 2, x + 5, y + 5, 0xFF46A888);
+                gg.fill(x, y + 3, x + 2, y + 5, 0xFF288266);
+                gg.fill(x + 5, y + 3, x + 7, y + 5, 0xFF288266);
+                gg.fill(x + 1, y + 5, x + 6, y + 6, 0xFFB8882C);
+            }
+            case HEALTH -> {
+                // Compact cinnabar heart (7x6)
+                gg.fill(x + 1, y, x + 3, y + 1, 0xFFB52D2B);
+                gg.fill(x + 4, y, x + 6, y + 1, 0xFFB52D2B);
+                gg.fill(x, y + 1, x + 7, y + 3, 0xFFCC3B38);
+                gg.fill(x + 1, y + 3, x + 6, y + 4, 0xFFB52D2B);
+                gg.fill(x + 2, y + 4, x + 5, y + 5, 0xFF912220);
+                gg.fill(x + 3, y + 5, x + 4, y + 6, 0xFF912220);
+                gg.fill(x + 1, y + 1, x + 2, y + 2, 0x99FFD8D8);
+            }
+            case ATTACK -> {
+                gg.fill(x + 4, y, x + 6, y + 2, 0xFFA23228);
+                gg.fill(x + 3, y + 2, x + 5, y + 4, 0xFFA23228);
+                gg.fill(x + 1, y + 3, x + 4, y + 4, 0xFF8C5B10);
+                gg.fill(x, y + 5, x + 2, y + 6, 0xFF543C20);
+            }
+            case SPELL -> {
+                gg.fill(x + 2, y, x + 5, y + 1, 0xFF5E4296);
+                gg.fill(x + 1, y + 1, x + 6, y + 5, 0xFF7B5AC0);
+                gg.fill(x + 2, y + 5, x + 5, y + 6, 0xFF5E4296);
+                gg.fill(x + 2, y + 2, x + 4, y + 4, 0xFFE6DCFF);
+            }
+            case MINING -> {
+                gg.fill(x + 1, y, x + 6, y + 2, 0xFF286C8E);
+                gg.fill(x + 5, y + 1, x + 6, y + 3, 0xFF286C8E);
+                gg.fill(x + 3, y + 2, x + 4, y + 6, 0xFF6B4C22);
+            }
+            case ARMOR -> {
+                gg.fill(x + 1, y, x + 6, y + 1, 0xFF5F6D70);
+                gg.fill(x, y + 1, x + 7, y + 4, 0xFF7E8D90);
+                gg.fill(x + 1, y + 4, x + 6, y + 5, 0xFF5F6D70);
+                gg.fill(x + 2, y + 5, x + 5, y + 6, 0xFF4D585A);
+                gg.fill(x + 2, y + 1, x + 4, y + 3, 0x66FFFFFF);
+            }
+        }
+    }
+
     public static final class XianxiaTabButton extends AbstractButton {
         private final boolean selected;
+        private final IconKind icon;
         private final Runnable onPress;
 
         public XianxiaTabButton(int x, int y, int width, int height, Component message,
                                 boolean selected, Runnable onPress) {
+            this(x, y, width, height, message, null, selected, onPress);
+        }
+
+        public XianxiaTabButton(int x, int y, int width, int height, Component message,
+                                IconKind icon, boolean selected, Runnable onPress) {
             super(x, y, width, height, message);
+            this.icon = icon;
             this.selected = selected;
             this.onPress = onPress;
         }
@@ -146,8 +253,15 @@ public final class XianxiaWidgets {
             }
 
             Font font = Minecraft.getInstance().font;
-            gg.drawString(font, getMessage(), x + (w - font.width(getMessage())) / 2,
-                    y + (h - font.lineHeight) / 2 + 1, textCol, false);
+            int textW = font.width(getMessage());
+            int totalW = icon != null ? 10 + textW : textW;
+            int startX = x + (w - totalW) / 2;
+            int ty = y + (h - font.lineHeight) / 2 + 1;
+            if (icon != null) {
+                drawMiniIcon(gg, startX, y + (h - 7) / 2, icon, selected ? 0xFF175B43 : INK_MUTED);
+                startX += 10;
+            }
+            gg.drawString(font, getMessage(), startX, ty, textCol, false);
         }
 
         @Override

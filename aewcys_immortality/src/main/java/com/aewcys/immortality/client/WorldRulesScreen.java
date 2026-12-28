@@ -35,7 +35,7 @@ public class WorldRulesScreen extends Screen {
     protected void init() {
         super.init();
         this.panelW = Mth.clamp(Math.round(this.width * 0.72f), 400, 560);
-        this.panelH = Mth.clamp(Math.round(this.height * 0.80f), 240, 360);
+        this.panelH = Math.min(Math.max(240, this.height - 6), Mth.clamp(Math.round(this.height * 0.86f), 288, 386));
         this.leftPos = (this.width - this.panelW) / 2;
         this.topPos = (this.height - this.panelH) / 2;
 
@@ -76,50 +76,50 @@ public class WorldRulesScreen extends Screen {
                 v -> draft = new WorldCultivationRules(v, draft.powerScale(), draft.spiritScale(), draft.realmSuppressionRatio(),
                         draft.flightCostScale(), draft.pointsPerSubStage(), draft.majorBreakthroughPointsScalePct(),
                         draft.grantQualityBonusPoints(), draft.statPointEffectScale(),
-                        draft.fallImmuneAtGoldenCore(), draft.envResistAtGoldenCore(), draft.vanillaBossAsQiRefining()));
+                        draft.fallImmuneAtGoldenCore(), draft.envResistAtGoldenCore(), draft.vanillaBossAsQiRefining(), draft.deathPenaltyMode()));
         addFloatRow(leftCol, rowStart + rowH, colW, "攻击/法伤倍率", -0.25f, 0.25f, 0.1f, 5.0f,
                 () -> draft.powerScale(),
                 v -> draft = new WorldCultivationRules(draft.healthScale(), v, draft.spiritScale(), draft.realmSuppressionRatio(),
                         draft.flightCostScale(), draft.pointsPerSubStage(), draft.majorBreakthroughPointsScalePct(),
                         draft.grantQualityBonusPoints(), draft.statPointEffectScale(),
-                        draft.fallImmuneAtGoldenCore(), draft.envResistAtGoldenCore(), draft.vanillaBossAsQiRefining()));
+                        draft.fallImmuneAtGoldenCore(), draft.envResistAtGoldenCore(), draft.vanillaBossAsQiRefining(), draft.deathPenaltyMode()));
         addFloatRow(leftCol, rowStart + rowH * 2, colW, "灵力/回灵倍率", -0.25f, 0.25f, 0.1f, 5.0f,
                 () -> draft.spiritScale(),
                 v -> draft = new WorldCultivationRules(draft.healthScale(), draft.powerScale(), v, draft.realmSuppressionRatio(),
                         draft.flightCostScale(), draft.pointsPerSubStage(), draft.majorBreakthroughPointsScalePct(),
                         draft.grantQualityBonusPoints(), draft.statPointEffectScale(),
-                        draft.fallImmuneAtGoldenCore(), draft.envResistAtGoldenCore(), draft.vanillaBossAsQiRefining()));
+                        draft.fallImmuneAtGoldenCore(), draft.envResistAtGoldenCore(), draft.vanillaBossAsQiRefining(), draft.deathPenaltyMode()));
         addFloatRow(leftCol, rowStart + rowH * 3, colW, "跨境减伤/每境", -0.05f, 0.05f, 0.0f, 0.90f,
                 () -> draft.realmSuppressionRatio(),
                 v -> draft = new WorldCultivationRules(draft.healthScale(), draft.powerScale(), draft.spiritScale(), v,
                         draft.flightCostScale(), draft.pointsPerSubStage(), draft.majorBreakthroughPointsScalePct(),
                         draft.grantQualityBonusPoints(), draft.statPointEffectScale(),
-                        draft.fallImmuneAtGoldenCore(), draft.envResistAtGoldenCore(), draft.vanillaBossAsQiRefining()));
+                        draft.fallImmuneAtGoldenCore(), draft.envResistAtGoldenCore(), draft.vanillaBossAsQiRefining(), draft.deathPenaltyMode()));
 
         addFloatRow(rightCol, rowStart, colW, "飞行耗灵倍率", -0.2f, 0.2f, 0.1f, 5.0f,
                 () -> draft.flightCostScale(),
                 v -> draft = new WorldCultivationRules(draft.healthScale(), draft.powerScale(), draft.spiritScale(), draft.realmSuppressionRatio(),
                         v, draft.pointsPerSubStage(), draft.majorBreakthroughPointsScalePct(),
                         draft.grantQualityBonusPoints(), draft.statPointEffectScale(),
-                        draft.fallImmuneAtGoldenCore(), draft.envResistAtGoldenCore(), draft.vanillaBossAsQiRefining()));
+                        draft.fallImmuneAtGoldenCore(), draft.envResistAtGoldenCore(), draft.vanillaBossAsQiRefining(), draft.deathPenaltyMode()));
         addIntRow(rightCol, rowStart + rowH, colW, "每小阶点数", -1, 1, 0, 5,
                 () -> draft.pointsPerSubStage(),
                 v -> draft = new WorldCultivationRules(draft.healthScale(), draft.powerScale(), draft.spiritScale(), draft.realmSuppressionRatio(),
                         draft.flightCostScale(), v, draft.majorBreakthroughPointsScalePct(),
                         draft.grantQualityBonusPoints(), draft.statPointEffectScale(),
-                        draft.fallImmuneAtGoldenCore(), draft.envResistAtGoldenCore(), draft.vanillaBossAsQiRefining()));
+                        draft.fallImmuneAtGoldenCore(), draft.envResistAtGoldenCore(), draft.vanillaBossAsQiRefining(), draft.deathPenaltyMode()));
         addIntRow(rightCol, rowStart + rowH * 2, colW, "大境点数%", -25, 25, 0, 300,
                 () -> draft.majorBreakthroughPointsScalePct(),
                 v -> draft = new WorldCultivationRules(draft.healthScale(), draft.powerScale(), draft.spiritScale(), draft.realmSuppressionRatio(),
                         draft.flightCostScale(), draft.pointsPerSubStage(), v,
                         draft.grantQualityBonusPoints(), draft.statPointEffectScale(),
-                        draft.fallImmuneAtGoldenCore(), draft.envResistAtGoldenCore(), draft.vanillaBossAsQiRefining()));
+                        draft.fallImmuneAtGoldenCore(), draft.envResistAtGoldenCore(), draft.vanillaBossAsQiRefining(), draft.deathPenaltyMode()));
         addFloatRow(rightCol, rowStart + rowH * 3, colW, "五维收益倍率", -0.1f, 0.1f, 0.1f, 3.0f,
                 () -> draft.statPointEffectScale(),
                 v -> draft = new WorldCultivationRules(draft.healthScale(), draft.powerScale(), draft.spiritScale(), draft.realmSuppressionRatio(),
                         draft.flightCostScale(), draft.pointsPerSubStage(), draft.majorBreakthroughPointsScalePct(),
                         draft.grantQualityBonusPoints(), v,
-                        draft.fallImmuneAtGoldenCore(), draft.envResistAtGoldenCore(), draft.vanillaBossAsQiRefining()));
+                        draft.fallImmuneAtGoldenCore(), draft.envResistAtGoldenCore(), draft.vanillaBossAsQiRefining(), draft.deathPenaltyMode()));
 
         // Boolean rule toggles
         int togY = rowStart + rowH * 4 + 6;
@@ -132,7 +132,7 @@ public class WorldRulesScreen extends Screen {
                             draft.realmSuppressionRatio(), draft.flightCostScale(), draft.pointsPerSubStage(),
                             draft.majorBreakthroughPointsScalePct(), !draft.grantQualityBonusPoints(),
                             draft.statPointEffectScale(), draft.fallImmuneAtGoldenCore(),
-                            draft.envResistAtGoldenCore(), draft.vanillaBossAsQiRefining());
+                            draft.envResistAtGoldenCore(), draft.vanillaBossAsQiRefining(), draft.deathPenaltyMode());
                     this.rebuildWidgets();
                 }
         ));
@@ -145,7 +145,7 @@ public class WorldRulesScreen extends Screen {
                             draft.realmSuppressionRatio(), draft.flightCostScale(), draft.pointsPerSubStage(),
                             draft.majorBreakthroughPointsScalePct(), draft.grantQualityBonusPoints(),
                             draft.statPointEffectScale(), !draft.fallImmuneAtGoldenCore(),
-                            draft.envResistAtGoldenCore(), draft.vanillaBossAsQiRefining());
+                            draft.envResistAtGoldenCore(), draft.vanillaBossAsQiRefining(), draft.deathPenaltyMode());
                     this.rebuildWidgets();
                 }
         ));
@@ -158,7 +158,7 @@ public class WorldRulesScreen extends Screen {
                             draft.realmSuppressionRatio(), draft.flightCostScale(), draft.pointsPerSubStage(),
                             draft.majorBreakthroughPointsScalePct(), draft.grantQualityBonusPoints(),
                             draft.statPointEffectScale(), draft.fallImmuneAtGoldenCore(),
-                            !draft.envResistAtGoldenCore(), draft.vanillaBossAsQiRefining());
+                            !draft.envResistAtGoldenCore(), draft.vanillaBossAsQiRefining(), draft.deathPenaltyMode());
                     this.rebuildWidgets();
                 }
         ));
@@ -171,13 +171,26 @@ public class WorldRulesScreen extends Screen {
                             draft.realmSuppressionRatio(), draft.flightCostScale(), draft.pointsPerSubStage(),
                             draft.majorBreakthroughPointsScalePct(), draft.grantQualityBonusPoints(),
                             draft.statPointEffectScale(), draft.fallImmuneAtGoldenCore(),
-                            draft.envResistAtGoldenCore(), !draft.vanillaBossAsQiRefining());
+                            draft.envResistAtGoldenCore(), !draft.vanillaBossAsQiRefining(), draft.deathPenaltyMode());
+                    this.rebuildWidgets();
+                }
+        ));
+
+        this.addRenderableWidget(new XianxiaWidgets.XianxiaButton(
+                leftCol, togY + 46, innerW, 19,
+                Component.literal("死亡惩罚规则：" + draft.deathPenaltyLabel() + "（点此切换：一死重修 / 跌落一境 / 保留修为）"),
+                draft.deathPenaltyMode() == WorldCultivationRules.DEATH_REINCARNATE
+                        ? XianxiaWidgets.ButtonStyle.CRIMSON_GOLD
+                        : (draft.deathPenaltyMode() == WorldCultivationRules.DEATH_DROP_REALM
+                        ? XianxiaWidgets.ButtonStyle.JADE : XianxiaWidgets.ButtonStyle.SUBTLE),
+                btn -> {
+                    draft = draft.withDeathPenalty((draft.deathPenaltyMode() + 1) % 3);
                     this.rebuildWidgets();
                 }
         ));
 
         // Bottom actions
-        int botY = this.topPos + this.panelH - 32;
+        int botY = this.topPos + this.panelH - 28;
         int saveW = 140;
         this.addRenderableWidget(new XianxiaWidgets.XianxiaButton(
                 this.leftPos + this.panelW / 2 - saveW - 6, botY, saveW, 20,
@@ -253,7 +266,7 @@ public class WorldRulesScreen extends Screen {
         int rowStart = this.topPos + 60;
         int rowH = 26;
 
-        gg.drawString(this.font, "天道调律 · 世界规则设置（仅创造/OP）",
+        gg.drawString(this.font, "天道调律 · 世界规则设置（仅房主/OP/创造）",
                 this.leftPos + padX, this.topPos + 14, XianxiaWidgets.CINNABAR, false);
         String hint = "[\\] 开关 · 雷电不受境界减伤";
         gg.drawString(this.font, hint, this.leftPos + this.panelW - padX - this.font.width(hint),
@@ -269,10 +282,11 @@ public class WorldRulesScreen extends Screen {
         drawValRow(gg, rightCol, rowStart + rowH * 2, colW, "大境点数%", draft.majorBreakthroughPointsScalePct() + "%");
         drawValRow(gg, rightCol, rowStart + rowH * 3, colW, "五维收益倍率", String.format("×%.2f", draft.statPointEffectScale()));
 
-        String foot = String.format("真仙基准 · 血量 %d · 攻击 ×%.0f · 每高一境减伤 %d%%",
+        String foot = String.format("真仙基准 · 血量 %d · 攻击 ×%.0f · 每高一境减伤 %d%% · 死亡：%s",
                 Math.round(3200.0f * draft.healthScale()),
                 120.0f * draft.powerScale(),
-                Math.round(draft.realmSuppressionRatio() * 100.0f));
+                Math.round(draft.realmSuppressionRatio() * 100.0f),
+                draft.deathPenaltyLabel());
         gg.drawString(this.font, foot,
                 this.leftPos + (this.panelW - this.font.width(foot)) / 2,
                 this.topPos + this.panelH - 46, XianxiaWidgets.JADE_PRIMARY, false);

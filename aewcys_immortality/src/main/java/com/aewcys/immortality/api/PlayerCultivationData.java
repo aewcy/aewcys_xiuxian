@@ -20,18 +20,23 @@ public record PlayerCultivationData(
         LifecycleState lifecycle,
         TuningState tuning,
         DaoState dao,
-        StatsState stats
+        StatsState stats,
+        GongfaState gongfa
 ) {
     public PlayerCultivationData(IdentityState identity, ProgressionState progression, LifecycleState lifecycle) {
-        this(identity, progression, lifecycle, TuningState.DEFAULT, DaoState.DEFAULT, StatsState.DEFAULT);
+        this(identity, progression, lifecycle, TuningState.DEFAULT, DaoState.DEFAULT, StatsState.DEFAULT, GongfaState.DEFAULT);
     }
 
     public PlayerCultivationData(IdentityState identity, ProgressionState progression, LifecycleState lifecycle, TuningState tuning) {
-        this(identity, progression, lifecycle, tuning, DaoState.DEFAULT, StatsState.DEFAULT);
+        this(identity, progression, lifecycle, tuning, DaoState.DEFAULT, StatsState.DEFAULT, GongfaState.DEFAULT);
     }
 
     public PlayerCultivationData(IdentityState identity, ProgressionState progression, LifecycleState lifecycle, TuningState tuning, DaoState dao) {
-        this(identity, progression, lifecycle, tuning, dao, StatsState.DEFAULT);
+        this(identity, progression, lifecycle, tuning, dao, StatsState.DEFAULT, GongfaState.DEFAULT);
+    }
+
+    public PlayerCultivationData(IdentityState identity, ProgressionState progression, LifecycleState lifecycle, TuningState tuning, DaoState dao, StatsState stats) {
+        this(identity, progression, lifecycle, tuning, dao, stats, GongfaState.DEFAULT);
     }
 
     public static final long TICKS_PER_YEAR = 12000L; // 0.5 Minecraft game day = 1 lifespan year
@@ -54,7 +59,8 @@ public record PlayerCultivationData(
             LifecycleState.DEFAULT,
             TuningState.DEFAULT,
             DaoState.DEFAULT,
-            StatsState.DEFAULT
+            StatsState.DEFAULT,
+            GongfaState.DEFAULT
     );
 
     public static final Codec<PlayerCultivationData> CODEC = RecordCodecBuilder.create(inst -> inst.group(
@@ -63,7 +69,8 @@ public record PlayerCultivationData(
             LifecycleState.CODEC.fieldOf("lifecycle").forGetter(PlayerCultivationData::lifecycle),
             TuningState.CODEC.optionalFieldOf("tuning", TuningState.DEFAULT).forGetter(PlayerCultivationData::tuning),
             DaoState.CODEC.optionalFieldOf("dao", DaoState.DEFAULT).forGetter(PlayerCultivationData::dao),
-            StatsState.CODEC.optionalFieldOf("stats", StatsState.DEFAULT).forGetter(PlayerCultivationData::stats)
+            StatsState.CODEC.optionalFieldOf("stats", StatsState.DEFAULT).forGetter(PlayerCultivationData::stats),
+            GongfaState.CODEC.optionalFieldOf("gongfa", GongfaState.DEFAULT).forGetter(PlayerCultivationData::gongfa)
     ).apply(inst, PlayerCultivationData::new));
 
     public static final StreamCodec<ByteBuf, PlayerCultivationData> STREAM_CODEC = new StreamCodec<>() {
@@ -75,7 +82,8 @@ public record PlayerCultivationData(
                     LifecycleState.STREAM_CODEC.decode(buf),
                     TuningState.STREAM_CODEC.decode(buf),
                     DaoState.STREAM_CODEC.decode(buf),
-                    StatsState.STREAM_CODEC.decode(buf)
+                    StatsState.STREAM_CODEC.decode(buf),
+                    GongfaState.STREAM_CODEC.decode(buf)
             );
         }
 
@@ -87,6 +95,7 @@ public record PlayerCultivationData(
             TuningState.STREAM_CODEC.encode(buf, value.tuning());
             DaoState.STREAM_CODEC.encode(buf, value.dao());
             StatsState.STREAM_CODEC.encode(buf, value.stats());
+            GongfaState.STREAM_CODEC.encode(buf, value.gongfa());
         }
     };
 
@@ -594,10 +603,80 @@ public record PlayerCultivationData(
         }
     }
 
+    public record GongfaState(
+            List<String> learnedIds,
+            String equippedMainId
+    ) {
+        public static final GongfaState DEFAULT = new GongfaState(List.of(), "");
+
+        public static final Codec<GongfaState> CODEC = RecordCodecBuilder.create(inst -> inst.group(
+                Codec.STRING.listOf().optionalFieldOf("learned_ids", List.of()).forGetter(GongfaState::learnedIds),
+                Codec.STRING.optionalFieldOf("equipped_main_id", "").forGetter(GongfaState::equippedMainId)
+        ).apply(inst, GongfaState::new));
+
+        public static final StreamCodec<ByteBuf, GongfaState> STREAM_CODEC = new StreamCodec<>() {
+            @Override
+            public GongfaState decode(ByteBuf buf) {
+                int count = Mth.clamp(ByteBufCodecs.VAR_INT.decode(buf), 0, 256);
+                java.util.ArrayList<String> list = new java.util.ArrayList<>(count);
+                for (int i = 0; i < count; i++) {
+                    list.add(ByteBufCodecs.STRING_UTF8.decode(buf));
+                }
+                String equipped = ByteBufCodecs.STRING_UTF8.decode(buf);
+                return new GongfaState(list, equipped);
+            }
+
+            @Override
+            public void encode(ByteBuf buf, GongfaState v) {
+                ByteBufCodecs.VAR_INT.encode(buf, v.learnedIds().size());
+                for (String id : v.learnedIds()) {
+                    ByteBufCodecs.STRING_UTF8.encode(buf, id);
+                }
+                ByteBufCodecs.STRING_UTF8.encode(buf, v.equippedMainId());
+            }
+        };
+
+        public GongfaState {
+            java.util.LinkedHashSet<String> dedup = new java.util.LinkedHashSet<>();
+            if (learnedIds != null) {
+                for (String id : learnedIds) {
+                    if (id != null && !id.isBlank()) {
+                        dedup.add(id.trim());
+                    }
+                }
+            }
+            learnedIds = List.copyOf(dedup);
+            String eq = equippedMainId == null ? "" : equippedMainId.trim();
+            equippedMainId = (!eq.isEmpty() && learnedIds.contains(eq)) ? eq : "";
+        }
+
+        public boolean hasLearned(String id) {
+            return id != null && learnedIds.contains(id);
+        }
+
+        public GongfaState withLearned(String id) {
+            if (id == null || id.isBlank() || learnedIds.contains(id)) {
+                return this;
+            }
+            java.util.ArrayList<String> next = new java.util.ArrayList<>(learnedIds);
+            next.add(id.trim());
+            return new GongfaState(next, equippedMainId);
+        }
+
+        public GongfaState withEquipped(String id) {
+            String eq = id == null ? "" : id.trim();
+            if (!eq.isEmpty() && !learnedIds.contains(eq)) {
+                return this;
+            }
+            return new GongfaState(learnedIds, eq);
+        }
+    }
+
     public PlayerCultivationData {
         dao = dao != null ? dao : DaoState.DEFAULT;
         tuning = tuning != null ? tuning : TuningState.DEFAULT;
         stats = stats != null ? stats : StatsState.DEFAULT;
+        gongfa = gongfa != null ? gongfa : GongfaState.DEFAULT;
     }
 
     // Convenience accessors
@@ -698,6 +777,22 @@ public record PlayerCultivationData(
         return identity.startMode() != StartMode.UNDECIDED && identity.rootTested();
     }
 
+    public boolean hasLearnedGongfa(String id) {
+        return gongfa.hasLearned(id);
+    }
+
+    public GongfaDefinition equippedGongfa() {
+        return GongfaDefinition.get(gongfa.equippedMainId());
+    }
+
+    public boolean hasEquippedMainGongfa() {
+        return equippedGongfa() != null;
+    }
+
+    public boolean canGainCultivationXp() {
+        return canCultivate() && hasEquippedMainGongfa();
+    }
+
     public boolean canSeeSpiritRoots() {
         return identity.startMode() == StartMode.NORMAL || identity.rootTested();
     }
@@ -727,26 +822,30 @@ public record PlayerCultivationData(
     }
 
     public PlayerCultivationData withIdentity(IdentityState next) {
-        return new PlayerCultivationData(next, progression, lifecycle, tuning, dao, stats);
+        return new PlayerCultivationData(next, progression, lifecycle, tuning, dao, stats, gongfa);
     }
 
     public PlayerCultivationData withProgression(ProgressionState next) {
-        return new PlayerCultivationData(identity, next, lifecycle, tuning, dao, stats);
+        return new PlayerCultivationData(identity, next, lifecycle, tuning, dao, stats, gongfa);
     }
 
     public PlayerCultivationData withLifecycle(LifecycleState next) {
-        return new PlayerCultivationData(identity, progression, next, tuning, dao, stats);
+        return new PlayerCultivationData(identity, progression, next, tuning, dao, stats, gongfa);
     }
 
     public PlayerCultivationData withTuning(TuningState next) {
-        return new PlayerCultivationData(identity, progression, lifecycle, next != null ? next : TuningState.DEFAULT, dao, stats);
+        return new PlayerCultivationData(identity, progression, lifecycle, next != null ? next : TuningState.DEFAULT, dao, stats, gongfa);
     }
 
     public PlayerCultivationData withDao(DaoState next) {
-        return new PlayerCultivationData(identity, progression, lifecycle, tuning, next != null ? next : DaoState.DEFAULT, stats);
+        return new PlayerCultivationData(identity, progression, lifecycle, tuning, next != null ? next : DaoState.DEFAULT, stats, gongfa);
     }
 
     public PlayerCultivationData withStats(StatsState next) {
-        return new PlayerCultivationData(identity, progression, lifecycle, tuning, dao, next != null ? next : StatsState.DEFAULT);
+        return new PlayerCultivationData(identity, progression, lifecycle, tuning, dao, next != null ? next : StatsState.DEFAULT, gongfa);
+    }
+
+    public PlayerCultivationData withGongfa(GongfaState next) {
+        return new PlayerCultivationData(identity, progression, lifecycle, tuning, dao, stats, next != null ? next : GongfaState.DEFAULT);
     }
 }

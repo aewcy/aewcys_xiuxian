@@ -29,7 +29,7 @@ import java.util.List;
  * full 1000-point Five-Element root breakdown when inspected again.
  */
 public class SpiritTestingOrbItem extends Item {
-    private static final int USE_DURATION_TICKS = 24;
+    public static final int USE_DURATION_TICKS = 24; // 1.2s activation hold; ritual then runs hands-free (15s new / 5s inspect)
 
     public SpiritTestingOrbItem(Properties properties) {
         super(properties);
@@ -53,30 +53,18 @@ public class SpiritTestingOrbItem extends Item {
     }
 
     @Override
+    public void onUseTick(Level level, LivingEntity entity, ItemStack stack, int remainingUseDuration) {
+        int elapsed = USE_DURATION_TICKS - remainingUseDuration;
+        if (!level.isClientSide() && (elapsed == 8 || elapsed == 18) && entity instanceof ServerPlayer player) {
+            level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE,
+                    SoundSource.PLAYERS, 0.35f, elapsed == 8 ? 0.85f : 1.05f);
+        }
+    }
+
+    @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
         if (!level.isClientSide() && entity instanceof ServerPlayer player) {
-            PlayerCultivationData current = CultivationLogic.getData(player);
-            boolean newlyTested = !current.rootTested();
-            PlayerCultivationData updated = newlyTested
-                    ? CultivationLogic.performSpiritRootTest(player, player.getRandom())
-                    : current;
-
-            if (level instanceof ServerLevel sl) {
-                sl.sendParticles(ParticleTypes.ENCHANT, player.getX(), player.getY() + 1.2, player.getZ(),
-                        28, 0.45, 0.55, 0.45, 0.12);
-            }
-            level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0f, 1.1f);
-
-            BodyElement.RootClassification rc = updated.rootClassification();
-            player.sendSystemMessage(Component.translatable(
-                    newlyTested ? "message.aewcys_immortality.orb_tested" : "message.aewcys_immortality.orb_inspected",
-                    rc.grade().displayName(), updated.aptitude()
-            ).withStyle(ChatFormatting.AQUA));
-
-            List<Integer> roots = updated.spiritRoots();
-            player.sendSystemMessage(Component.translatable("message.aewcys_immortality.orb_weights",
-                    roots.get(0), roots.get(1), roots.get(2), roots.get(3), roots.get(4)
-            ).withStyle(ChatFormatting.GRAY));
+            CultivationLogic.startSpiritOrbRitual(player, level);
         }
         return stack;
     }

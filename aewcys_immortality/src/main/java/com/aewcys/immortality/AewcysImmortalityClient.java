@@ -114,6 +114,16 @@ public class AewcysImmortalityClient {
         }
 
         @SubscribeEvent
+        static void onRegisterClientExtensions(net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent event) {
+            event.registerItem(new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
+                @Override
+                public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                    return com.aewcys.immortality.client.render.SpiritTestingOrbRenderer.getInstance();
+                }
+            }, AewcysImmortalityRegistries.SPIRIT_TESTING_ORB.get());
+        }
+
+        @SubscribeEvent
         static void onAddEntityLayers(EntityRenderersEvent.AddLayers event) {
             for (var skin : event.getSkins()) {
                 net.minecraft.client.renderer.entity.EntityRenderer<?> renderer = event.getSkin(skin);
@@ -192,7 +202,7 @@ public class AewcysImmortalityClient {
             }
             while (WORLD_RULES_KEY.consumeClick()) {
                 if (mc.player != null && mc.screen == null) {
-                    if (mc.player.isCreative() || mc.player.hasPermissions(2)) {
+                    if (mc.player.isCreative() || mc.player.hasPermissions(2) || mc.hasSingleplayerServer()) {
                         mc.setScreen(new com.aewcys.immortality.client.WorldRulesScreen());
                     } else {
                         mc.player.displayClientMessage(

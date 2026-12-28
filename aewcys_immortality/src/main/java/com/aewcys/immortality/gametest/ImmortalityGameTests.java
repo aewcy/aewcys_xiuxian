@@ -90,14 +90,26 @@ public class ImmortalityGameTests {
         CultivationAPI.addCultivationXp(player, 80.0, false);
         helper.assertTrue(CultivationAPI.getData(player).cultivationXp() == 0.0, "Untested mortal must not gain XP");
 
-        // Use Spirit Testing Orb
+        // Use Spirit Testing Orb -> locks root immediately, starts ritual, delivers 《引气诀》 cleanly on Act 3 flush
         ItemStack orb = new ItemStack(AewcysImmortalityRegistries.SPIRIT_TESTING_ORB.get());
         player.setItemInHand(InteractionHand.MAIN_HAND, orb);
         orb.getItem().finishUsingItem(orb, helper.getLevel(), player);
+        CultivationLogic.flushPendingOrbAnnouncement(player);
 
+        // Orb must grant 1x starter 《引气诀》 manual (NOT auto-learned or auto-equipped)
         PlayerCultivationData after = CultivationAPI.getData(player);
         helper.assertTrue(after.rootTested(), "Spirit Testing Orb must mark rootTested=true");
         helper.assertTrue(after.canCultivate(), "Player can cultivate after testing roots");
+        helper.assertFalse(after.hasEquippedMainGongfa(), "Testing orb must not auto-equip starter Gongfa");
+        boolean gotStarterBook = false;
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            var gd = com.aewcys.immortality.api.GongfaDefinition.fromStack(player.getInventory().getItem(i));
+            if (gd != null && com.aewcys.immortality.api.GongfaDefinition.YINQI_JUE_ID.equals(gd.id())) {
+                gotStarterBook = true;
+                break;
+            }
+        }
+        helper.assertTrue(gotStarterBook, "Spirit Testing Orb must grant starter 《引气诀》 book");
         int sum = after.spiritRoots().stream().mapToInt(Integer::intValue).sum();
         helper.assertTrue(sum == 1000, "Normalized Spirit Root weights must sum to 1000, got " + sum);
 
@@ -116,25 +128,58 @@ public class ImmortalityGameTests {
         helper.assertTrue(CultivationAPI.getData(player).cultivationXp() == 0.0,
                 "Player must not gain meditation XP without sitting on a Putuan");
 
-        // Place Putuan and sit via block interaction -> enters meditation & gains pre-Qi XP
+        // Place Putuan and sit BEFORE learning/equipping 《引气诀》 -> enters meditation seat, 0 XP
         BlockPos absPos = helper.absolutePos(new BlockPos(1, 1, 1));
         helper.getLevel().setBlockAndUpdate(absPos, AewcysImmortalityRegistries.PUTUAN_BLOCK.get().defaultBlockState());
         BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(absPos), Direction.UP, absPos, false);
         helper.getLevel().getBlockState(absPos).useWithoutItem(helper.getLevel(), player, hit);
         helper.assertTrue(player.getVehicle() instanceof PutuanSeatEntity, "Right-clicking Putuan must seat player");
         helper.assertTrue(CultivationAPI.getData(player).meditating(), "Sitting on Putuan must start meditation");
-
         player.tickCount = 40;
         CultivationLogic.tickPlayer(player);
+        helper.assertTrue(CultivationAPI.getData(player).cultivationXp() == 0.0,
+                "Sitting on Putuan WITHOUT an equipped Gongfa must grant 0 XP");
+        CultivationAPI.addCultivationXp(player, 50.0, true);
+        helper.assertTrue(CultivationAPI.getData(player).cultivationXp() == 0.0,
+                "Pill XP WITHOUT an equipped Gongfa must be rejected");
+
+        // Learn and equip 《引气诀》 -> meditation now grants pre-Qi XP
+        ItemStack yinqiBook = com.aewcys.immortality.api.GongfaDefinition.createBookStack(
+                com.aewcys.immortality.api.GongfaDefinition.YINQI_JUE);
+        player.setItemInHand(InteractionHand.MAIN_HAND, yinqiBook);
+        yinqiBook.getItem().finishUsingItem(yinqiBook, helper.getLevel(), player);
+        helper.assertTrue(yinqiBook.isEmpty(), "Learning 《引气诀》 must consume 1 book copy");
+        helper.assertTrue(CultivationAPI.getData(player).hasLearnedGongfa(
+                com.aewcys.immortality.api.GongfaDefinition.YINQI_JUE_ID), "Must record learned 《引气诀》");
+        helper.assertFalse(CultivationAPI.getData(player).hasEquippedMainGongfa(),
+                "Learning book must not auto-equip before player chooses it");
+        // Duplicate copy is preserved cleanly without waste
+        ItemStack dupBook = com.aewcys.immortality.api.GongfaDefinition.createBookStack(
+                com.aewcys.immortality.api.GongfaDefinition.YINQI_JUE);
+        dupBook.getItem().finishUsingItem(dupBook, helper.getLevel(), player);
+        helper.assertTrue(dupBook.getCount() == 1, "Duplicate learned book must not be consumed");
+
+        helper.assertTrue(CultivationLogic.equipMainGongfa(player,
+                com.aewcys.immortality.api.GongfaDefinition.YINQI_JUE_ID), "Equipping learned 《引气诀》 must succeed");
+        player.tickCount = 60;
+        CultivationLogic.tickPlayer(player);
         helper.assertTrue(CultivationAPI.getData(player).cultivationXp() > 0.0,
-                "Tested mortal sitting on Putuan must gain pre-Qi XP while meditating");
+                "Tested mortal sitting on Putuan WITH equipped 《引气诀》 must gain pre-Qi XP");
 
         // Dismounting / standing up must end meditation immediately
         player.stopRiding();
-        player.tickCount = 41;
+        player.tickCount = 61;
         CultivationLogic.tickPlayer(player);
         helper.assertFalse(CultivationAPI.getData(player).meditating(),
                 "Leaving Putuan must end meditation");
+
+        // Reincarnation must clear learned & equipped Gongfa
+        CultivationLogic.triggerReincarnation(player, false);
+        PlayerCultivationData reborn = CultivationAPI.getData(player);
+        helper.assertFalse(reborn.hasLearnedGongfa(com.aewcys.immortality.api.GongfaDefinition.YINQI_JUE_ID),
+                "Reincarnation must clear learned Gongfa");
+        helper.assertFalse(reborn.hasEquippedMainGongfa(),
+                "Reincarnation must clear equipped main Gongfa");
         helper.succeed();
     }
 
@@ -198,6 +243,8 @@ public class ImmortalityGameTests {
     public static void tieredBreakthroughAndHeavenDaoFoundation(GameTestHelper helper) {
         ServerPlayer player = makeTestPlayer(helper, "breakthrough_tester");
         CultivationLogic.selectNormalMode(player, new int[]{200, 200, 200, 200, 200}, 125);
+        CultivationLogic.learnGongfa(player, com.aewcys.immortality.api.GongfaDefinition.YINQI_JUE);
+        CultivationLogic.equipMainGongfa(player, com.aewcys.immortality.api.GongfaDefinition.YINQI_JUE_ID);
         helper.assertTrue(CultivationAPI.getData(player).rootClassification().primordial(),
                 "200x5 must classify as hidden Primordial Harmony Dao Root");
 
@@ -523,6 +570,8 @@ public class ImmortalityGameTests {
         // 2) Verify Qi Refining cultivator gains XP & 2.5x Qi regen only when seated, and block removal cleans seat
         ServerPlayer player = makeTestPlayer(helper, "putuan_sitter");
         CultivationLogic.selectNormalMode(player, new int[]{820, 45, 45, 45, 45}, 110);
+        CultivationLogic.learnGongfa(player, com.aewcys.immortality.api.GongfaDefinition.YINQI_JUE);
+        CultivationLogic.equipMainGongfa(player, com.aewcys.immortality.api.GongfaDefinition.YINQI_JUE_ID);
         CultivationAPI.debugSetRealm(player, CultivationRealm.QI_REFINING, 0);
         CultivationAPI.consumeSpiritEnergy(player, CultivationAPI.getData(player).spiritEnergy());
 
@@ -1287,6 +1336,43 @@ public class ImmortalityGameTests {
             CultivationLogic.recalculateAttributes(immortal, CultivationLogic.getData(immortal));
             helper.assertTrue(immortal.getMaxHealth() < 100.0f,
                     "Applying restrained preset must live-recalculate Golden Core MAX_HEALTH (got " + immortal.getMaxHealth() + ")");
+
+            // Verify all 3 world death penalty modes behave strictly according to rule
+            ServerPlayer victim = makeTestPlayer(helper, "death_rule_tester");
+            CultivationLogic.selectNormalMode(victim, new int[]{820, 45, 45, 45, 45}, 100);
+            CultivationLogic.learnGongfa(victim, com.aewcys.immortality.api.GongfaDefinition.YINQI_JUE);
+            CultivationLogic.equipMainGongfa(victim, com.aewcys.immortality.api.GongfaDefinition.YINQI_JUE_ID);
+            CultivationAPI.debugSetRealm(victim, CultivationRealm.GOLDEN_CORE, 2);
+
+            // KEEP_ALL -> preserves realm & Gongfa
+            com.aewcys.immortality.logic.WorldRulesSavedData.updateAndBroadcast(
+                    level, com.aewcys.immortality.api.WorldCultivationRules.DEFAULT.withDeathPenalty(
+                            com.aewcys.immortality.api.WorldCultivationRules.DEATH_KEEP_ALL));
+            CultivationLogic.applyDeathPenalty(victim);
+            helper.assertTrue(CultivationAPI.getData(victim).realm() == CultivationRealm.GOLDEN_CORE
+                    && CultivationAPI.getData(victim).hasEquippedMainGongfa(),
+                    "DEATH_KEEP_ALL must preserve realm and equipped Gongfa");
+
+            // DROP_REALM -> Golden Core -> Foundation, subStage 0, keeps Gongfa
+            com.aewcys.immortality.logic.WorldRulesSavedData.updateAndBroadcast(
+                    level, com.aewcys.immortality.api.WorldCultivationRules.DEFAULT.withDeathPenalty(
+                            com.aewcys.immortality.api.WorldCultivationRules.DEATH_DROP_REALM));
+            CultivationLogic.applyDeathPenalty(victim);
+            helper.assertTrue(CultivationAPI.getData(victim).realm() == CultivationRealm.FOUNDATION
+                    && CultivationAPI.getData(victim).subStage() == 0
+                    && CultivationAPI.getData(victim).hasEquippedMainGongfa(),
+                    "DEATH_DROP_REALM must drop one major realm while keeping learned Gongfa");
+
+            // REINCARNATE (default) -> back to Mortal, UNDECIDED, clears Gongfa & 5-stats
+            com.aewcys.immortality.logic.WorldRulesSavedData.updateAndBroadcast(
+                    level, com.aewcys.immortality.api.WorldCultivationRules.DEFAULT);
+            CultivationLogic.applyDeathPenalty(victim);
+            PlayerCultivationData afterDeath = CultivationAPI.getData(victim);
+            helper.assertTrue(afterDeath.realm() == CultivationRealm.MORTAL
+                    && afterDeath.startMode() == StartMode.UNDECIDED
+                    && !afterDeath.hasEquippedMainGongfa()
+                    && afterDeath.stats().unspentPoints() == 0,
+                    "DEATH_REINCARNATE (default) must fully reset to Mortal/UNDECIDED and clear Gongfa & stats");
         } finally {
             com.aewcys.immortality.logic.WorldRulesSavedData.updateAndBroadcast(
                     level, com.aewcys.immortality.api.WorldCultivationRules.DEFAULT);
@@ -1321,6 +1407,66 @@ public class ImmortalityGameTests {
                         && immortal.getFoodData().getExhaustionLevel() == 0.0f
                         && !immortal.hasEffect(net.minecraft.world.effect.MobEffects.HUNGER),
                 "Foundation+ cultivator must maintain Bigu (food=20, sat=0, exh=0, no Hunger effect)");
+
+        // 6) Four reusable Gongfa book carrier tiers (下/中/上/天品), stackable up to 64 & slotable in SLOT_TECHNIQUE
+        com.aewcys.immortality.item.GongfaBookItem[] books = {
+                AewcysImmortalityRegistries.LOW_GRADE_GONGFA_BOOK.get(),
+                AewcysImmortalityRegistries.MID_GRADE_GONGFA_BOOK.get(),
+                AewcysImmortalityRegistries.HIGH_GRADE_GONGFA_BOOK.get(),
+                AewcysImmortalityRegistries.HEAVEN_GRADE_GONGFA_BOOK.get()
+        };
+        for (int i = 0; i < books.length; i++) {
+            ItemStack s1 = new ItemStack(books[i], 2);
+            ItemStack s2 = new ItemStack(books[i], 3);
+            helper.assertTrue(books[i].grade().tier() == i,
+                    "GongfaBook tier mismatch at index " + i);
+            helper.assertTrue(s1.getMaxStackSize() == 64,
+                    "GongfaBook must stack up to 64 for identical copies: " + books[i].grade().itemId());
+            helper.assertTrue(ItemStack.isSameItemSameComponents(s1, s2),
+                    "Same-tier blank GongfaBooks must be stackable: " + books[i].grade().itemId());
+            helper.assertTrue(CultivationAPI.setLoadoutSlot(immortal, CultivationLoadoutData.SLOT_TECHNIQUE, s1.copyWithCount(1)),
+                    "GongfaBook must fit in SLOT_TECHNIQUE: " + books[i].grade().itemId());
+        }
+        helper.assertFalse(ItemStack.isSameItemSameComponents(new ItemStack(books[0]), new ItemStack(books[1])),
+                "Different-tier GongfaBooks must not stack together");
+        CultivationAPI.setLoadoutSlot(immortal, CultivationLoadoutData.SLOT_TECHNIQUE, ItemStack.EMPTY);
+
+        // 7) Research-backed Qi Refining pacing & 4x root gap check (Heavenly ~15m vs Five-Muddled ~93m; Tier-1 pill saves >5m for pseudo root)
+        double qiTotalXp = 0.0;
+        for (int s = 0; s < 4; s++) {
+            qiTotalXp += CultivationRealm.QI_REFINING.xpRequiredForSubStage(s);
+        }
+        double fastBase = CultivationLogic.getBaseMeditationXpPerSecond(CultivationRealm.QI_REFINING)
+                * com.aewcys.immortality.api.BodyElement.RootGrade.HEAVENLY_SINGLE.cultivationMultiplier() * 1.25;
+        double slowBase = CultivationLogic.getBaseMeditationXpPerSecond(CultivationRealm.QI_REFINING)
+                * com.aewcys.immortality.api.BodyElement.RootGrade.FIVE_MUDDLED.cultivationMultiplier() * 0.80;
+        double fastMin = qiTotalXp / (fastBase * 60.0);
+        double slowMin = qiTotalXp / (slowBase * 60.0);
+        double rootGap = com.aewcys.immortality.api.BodyElement.RootGrade.HEAVENLY_SINGLE.cultivationMultiplier()
+                / com.aewcys.immortality.api.BodyElement.RootGrade.FIVE_MUDDLED.cultivationMultiplier();
+        double pillSavedMinSlow = 65.0 / (slowBase * 60.0);
+        helper.assertTrue(rootGap >= 3.8, "Heavenly vs Five-Muddled root multiplier gap must be >= 3.8x, got " + rootGap);
+        helper.assertTrue(fastMin >= 13.0 && fastMin <= 17.0,
+                "Qi Refining Heavenly+125 pacing should be ~15 min, got " + fastMin);
+        helper.assertTrue(slowMin >= 85.0 && slowMin <= 100.0,
+                "Qi Refining Five-Muddled+80 pacing should be ~93 min, got " + slowMin);
+        helper.assertTrue(pillSavedMinSlow >= 4.5,
+                "1 Tier-1 Qi Gathering Pill must save >= 4.5 min for Five-Muddled root, got " + pillSavedMinSlow);
+
+        // 8) Cultivation XP pill right-click blocker when no Gongfa is equipped
+        if (net.neoforged.fml.ModList.get().isLoaded("aewcys_alchemy")) {
+            net.minecraft.world.item.Item qiPill = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("aewcys_alchemy", "qi_gathering_pill"));
+            helper.assertTrue(qiPill != net.minecraft.world.item.Items.AIR, "qi_gathering_pill must resolve when alchemy loaded");
+            ServerPlayer bare = makeTestPlayer(helper, "pill_gate_tester");
+            CultivationLogic.selectNormalMode(bare, new int[]{820, 45, 45, 45, 45}, 100);
+            helper.assertTrue(com.aewcys.immortality.event.CultivationEventHandler.isCultivationXpPillBlocked(
+                    bare, new ItemStack(qiPill)), "Pure XP pill must be blocked without equipped Gongfa");
+            CultivationLogic.learnGongfa(bare, com.aewcys.immortality.api.GongfaDefinition.YINQI_JUE);
+            CultivationLogic.equipMainGongfa(bare, com.aewcys.immortality.api.GongfaDefinition.YINQI_JUE_ID);
+            helper.assertFalse(com.aewcys.immortality.event.CultivationEventHandler.isCultivationXpPillBlocked(
+                    bare, new ItemStack(qiPill)), "Pure XP pill must be allowed once main Gongfa is equipped");
+        }
 
         helper.succeed();
     }

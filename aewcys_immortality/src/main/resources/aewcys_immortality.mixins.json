@@ -12,6 +12,7 @@
   "client": [
     "EntityRendererMixin",
     "HumanoidArmorLayerMixin",
+    "ItemInHandLayerMixin",
     "LevelRendererMixin",
     "PlayerModelMixin"
   ],

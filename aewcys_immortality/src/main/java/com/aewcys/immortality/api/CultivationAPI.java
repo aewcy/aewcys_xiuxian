@@ -43,6 +43,14 @@ public final class CultivationAPI {
         return getData(player).realm().level();
     }
 
+    public static boolean hasEquippedMainGongfa(Player player) {
+        return getData(player).hasEquippedMainGongfa();
+    }
+
+    public static String getEquippedGongfaId(Player player) {
+        return getData(player).gongfa().equippedMainId();
+    }
+
     public static double getSpellPower(Player player) {
         return getSpellPower(player, -1);
     }

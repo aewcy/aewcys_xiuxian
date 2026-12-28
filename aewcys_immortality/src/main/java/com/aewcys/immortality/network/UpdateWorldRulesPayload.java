@@ -38,7 +38,12 @@ public record UpdateWorldRulesPayload(WorldCultivationRules rules) implements Cu
     }
 
     public static boolean canEditRules(ServerPlayer player) {
-        return player != null && (player.isCreative() || player.hasPermissions(2));
+        if (player == null) {
+            return false;
+        }
+        return player.isCreative()
+                || player.hasPermissions(2)
+                || (player.getServer() != null && player.getServer().isSingleplayerOwner(player.getGameProfile()));
     }
 
     public static void handleServer(UpdateWorldRulesPayload payload, IPayloadContext context) {

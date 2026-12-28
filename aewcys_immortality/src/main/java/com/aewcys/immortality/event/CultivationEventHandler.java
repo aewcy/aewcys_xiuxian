@@ -11,15 +11,20 @@ import com.aewcys.immortality.logic.FlightHandler;
 import com.aewcys.immortality.registry.AewcysImmortalityRegistries;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -29,12 +34,38 @@ import net.neoforged.neoforge.event.entity.EntityMountEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+
+import java.util.Set;
 
 /**
  * Registers player attributes, world-time aging ticks, realm perks, combat XP, and commands.
  */
 public final class CultivationEventHandler {
+    private static final Set<ResourceLocation> CULTIVATION_XP_PILLS = Set.of(
+            ResourceLocation.fromNamespaceAndPath("aewcys_alchemy", "qi_gathering_pill"),
+            ResourceLocation.fromNamespaceAndPath("aewcys_alchemy", "yellowbud_pill"),
+            ResourceLocation.fromNamespaceAndPath("aewcys_alchemy", "purple_sun_condense_pill"),
+            ResourceLocation.fromNamespaceAndPath("aewcys_alchemy", "azure_lotus_nascent_pill"),
+            ResourceLocation.fromNamespaceAndPath("aewcys_alchemy", "tianyuan_harmony_qi_pill"),
+            ResourceLocation.fromNamespaceAndPath("aewcys_alchemy", "ziwei_creation_pill")
+    );
+
+    public static boolean isCultivationXpPillBlocked(Player player, ItemStack stack) {
+        if (player == null || stack == null || stack.isEmpty()) {
+            return false;
+        }
+        ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        if (!CULTIVATION_XP_PILLS.contains(itemId)) {
+            return false;
+        }
+        PlayerCultivationData data = player.level().isClientSide()
+                ? com.aewcys.immortality.client.ClientCultivationCache.get()
+                : CultivationLogic.getData(player);
+        return !data.canGainCultivationXp();
+    }
+
     private CultivationEventHandler() {
     }
 
@@ -84,9 +115,13 @@ public final class CultivationEventHandler {
             if (event.getEntity() instanceof ServerPlayer player) {
                 com.aewcys.immortality.item.SpiritStoneItem.abortOrFinalizeSession(player);
                 FlightHandler.onPlayerDimensionOrRespawn(player);
-                CultivationLogic.recalculateAttributes(player, CultivationLogic.getData(player));
-                com.aewcys.immortality.network.AewcysImmortalityNetwork.syncCultivationData(player);
-                com.aewcys.immortality.network.AewcysImmortalityNetwork.syncLoadout(player);
+                if (!event.isEndConquered()) {
+                    CultivationLogic.applyDeathPenalty(player);
+                } else {
+                    CultivationLogic.recalculateAttributes(player, CultivationLogic.getData(player));
+                    com.aewcys.immortality.network.AewcysImmortalityNetwork.syncCultivationData(player);
+                    com.aewcys.immortality.network.AewcysImmortalityNetwork.syncLoadout(player);
+                }
             }
         }
 
@@ -103,8 +138,24 @@ public final class CultivationEventHandler {
         @SubscribeEvent
         public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
             if (event.getEntity() instanceof ServerPlayer player) {
+                CultivationLogic.flushPendingOrbAnnouncement(player);
                 com.aewcys.immortality.item.SpiritStoneItem.abortOrFinalizeOnLogout(player);
                 FlightHandler.onPlayerLoggedOut(player);
+            }
+        }
+
+        @SubscribeEvent
+        public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
+            if (isCultivationXpPillBlocked(event.getEntity(), event.getItemStack())) {
+                event.setCanceled(true);
+                event.setCancellationResult(InteractionResult.FAIL);
+                if (!event.getLevel().isClientSide()) {
+                    event.getEntity().displayClientMessage(
+                            Component.translatable("message.aewcys_immortality.gongfa_required_for_pill")
+                                    .withStyle(ChatFormatting.YELLOW), true);
+                    event.getLevel().playSound(null, event.getEntity().blockPosition(),
+                            SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.PLAYERS, 0.7f, 0.7f);
+                }
             }
         }
 
@@ -265,11 +316,11 @@ public final class CultivationEventHandler {
                 FlightHandler.onPlayerDimensionOrRespawn(victim);
             }
 
-            // 2) Combat cultivation XP from slaying hostile mobs
+            // 2) Subtle combat cultivation XP from slaying hostile mobs (kept modest so combat doesn't bypass Putuan/pills)
             if (event.getEntity() instanceof Enemy && event.getSource().getEntity() instanceof ServerPlayer killer) {
                 PlayerCultivationData kData = CultivationLogic.getData(killer);
-                if (kData.canCultivate()) {
-                    double gain = Math.min(25.0, Math.max(2.0, event.getEntity().getMaxHealth() * 0.25));
+                if (kData.canGainCultivationXp()) {
+                    double gain = Math.min(4.0, Math.max(0.5, event.getEntity().getMaxHealth() * 0.06));
                     CultivationAPI.addCultivationXp(killer, gain, false);
                 }
             }

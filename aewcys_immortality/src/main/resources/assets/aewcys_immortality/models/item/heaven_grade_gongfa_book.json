@@ -1,0 +1,23 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "aewcys_immortality:item/gongfa_book_3d",
+    "textures": {
+      "cover": "aewcys_immortality:item/heaven_grade_gongfa_book_3d"
+    }
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "aewcys_immortality:item/heaven_grade_gongfa_book"
+      }
+    },
+    "fixed": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "aewcys_immortality:item/heaven_grade_gongfa_book"
+      }
+    }
+  }
+}

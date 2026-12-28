@@ -2,12 +2,16 @@ package com.aewcys.immortality.registry;
 
 import com.aewcys.immortality.AewcysImmortalityMod;
 import com.aewcys.immortality.api.CultivationLoadoutData;
+import com.aewcys.immortality.api.GongfaBookGrade;
+import com.aewcys.immortality.api.GongfaData;
+import com.aewcys.immortality.api.GongfaDefinition;
 import com.aewcys.immortality.api.PlayerCultivationData;
 import com.aewcys.immortality.api.SpiritStoneData;
 import com.aewcys.immortality.api.SpiritStoneGrade;
 import com.aewcys.immortality.block.PutuanBlock;
 import com.aewcys.immortality.entity.PutuanSeatEntity;
 import com.aewcys.immortality.item.DebugRealmItem;
+import com.aewcys.immortality.item.GongfaBookItem;
 import com.aewcys.immortality.item.GuidingJadeSlipItem;
 import com.aewcys.immortality.item.SpiritStoneItem;
 import com.aewcys.immortality.item.SpiritTestingOrbItem;
@@ -114,6 +118,12 @@ public final class AewcysImmortalityRegistries {
             DATA_COMPONENTS.register("spirit_stone_data", () -> DataComponentType.<SpiritStoneData>builder()
                     .persistent(SpiritStoneData.CODEC)
                     .networkSynchronized(SpiritStoneData.STREAM_CODEC)
+                    .build());
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<GongfaData>> GONGFA_DATA =
+            DATA_COMPONENTS.register("gongfa_data", () -> DataComponentType.<GongfaData>builder()
+                    .persistent(GongfaData.CODEC)
+                    .networkSynchronized(GongfaData.STREAM_CODEC)
                     .build());
 
     public static final Supplier<MenuType<CultivationMenu>> CULTIVATION_MENU = MENUS.register(
@@ -302,6 +312,26 @@ public final class AewcysImmortalityRegistries {
             props -> new SpiritStoneItem(SpiritStoneGrade.SUPREME, props.stacksTo(64).rarity(SpiritStoneGrade.SUPREME.rarity()))
     );
 
+    public static final DeferredItem<GongfaBookItem> LOW_GRADE_GONGFA_BOOK = ITEMS.registerItem(
+            GongfaBookGrade.LOW.itemId(),
+            props -> new GongfaBookItem(GongfaBookGrade.LOW, props.stacksTo(64).rarity(GongfaBookGrade.LOW.rarity()))
+    );
+
+    public static final DeferredItem<GongfaBookItem> MID_GRADE_GONGFA_BOOK = ITEMS.registerItem(
+            GongfaBookGrade.MID.itemId(),
+            props -> new GongfaBookItem(GongfaBookGrade.MID, props.stacksTo(64).rarity(GongfaBookGrade.MID.rarity()))
+    );
+
+    public static final DeferredItem<GongfaBookItem> HIGH_GRADE_GONGFA_BOOK = ITEMS.registerItem(
+            GongfaBookGrade.HIGH.itemId(),
+            props -> new GongfaBookItem(GongfaBookGrade.HIGH, props.stacksTo(64).rarity(GongfaBookGrade.HIGH.rarity()))
+    );
+
+    public static final DeferredItem<GongfaBookItem> HEAVEN_GRADE_GONGFA_BOOK = ITEMS.registerItem(
+            GongfaBookGrade.HEAVEN.itemId(),
+            props -> new GongfaBookItem(GongfaBookGrade.HEAVEN, props.stacksTo(64).rarity(GongfaBookGrade.HEAVEN.rarity()))
+    );
+
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> AEWCYS_IMMORTALITY_TAB = CREATIVE_TABS.register(
             "main",
             () -> CreativeModeTab.builder()
@@ -323,6 +353,11 @@ public final class AewcysImmortalityRegistries {
                         output.accept(DEEPSLATE_HIGH_GRADE_SPIRIT_STONE_ORE_ITEM.get());
                         output.accept(SUPREME_GRADE_SPIRIT_STONE_ORE_ITEM.get());
                         output.accept(DEEPSLATE_SUPREME_GRADE_SPIRIT_STONE_ORE_ITEM.get());
+                        output.accept(GongfaDefinition.createBookStack(GongfaDefinition.YINQI_JUE));
+                        output.accept(LOW_GRADE_GONGFA_BOOK.get());
+                        output.accept(MID_GRADE_GONGFA_BOOK.get());
+                        output.accept(HIGH_GRADE_GONGFA_BOOK.get());
+                        output.accept(HEAVEN_GRADE_GONGFA_BOOK.get());
                         output.accept(DEBUG_REALM_JADE.get());
                     })
                     .build()

@@ -3,9 +3,11 @@ package com.aewcys.immortality.client;
 import com.aewcys.immortality.AewcysImmortalityMod;
 import com.aewcys.immortality.api.BodyElement;
 import com.aewcys.immortality.api.StartMode;
+import com.aewcys.immortality.api.WorldCultivationRules;
 import com.aewcys.immortality.client.ui.SpiritRootArrayWidget;
 import com.aewcys.immortality.client.ui.XianxiaWidgets;
 import com.aewcys.immortality.network.SelectStartModePayload;
+import com.aewcys.immortality.network.UpdateWorldRulesPayload;
 import com.aewcys.immortality.registry.AewcysImmortalityRegistries;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.GuiGraphics;
@@ -27,7 +29,7 @@ public class StartModeScreen extends Screen {
             AewcysImmortalityMod.MODID, "textures/gui/xuanzhi_scroll.png");
 
     private static final int PANEL_W = 384;
-    private static final int PANEL_H = 228;
+    private static final int PANEL_H = 252;
 
     private static final String[] PRESET_NAMES = {
             "均衡混元",
@@ -52,9 +54,30 @@ public class StartModeScreen extends Screen {
 
     private int presetIdx = 0;
     private int aptitudeIdx = 1;
+    private int deathPenaltyDraft = WorldCultivationRules.DEATH_REINCARNATE;
 
     public StartModeScreen() {
         super(Component.translatable("screen.aewcys_immortality.start_mode.title"));
+        this.deathPenaltyDraft = ClientCultivationCache.getWorldRules().deathPenaltyMode();
+    }
+
+    private boolean canEditWorldRule() {
+        return this.minecraft != null && this.minecraft.player != null
+                && (this.minecraft.player.isCreative()
+                || this.minecraft.player.hasPermissions(2)
+                || this.minecraft.hasSingleplayerServer());
+    }
+
+    private void syncDeathRuleIfPrivileged() {
+        if (!canEditWorldRule()) {
+            return;
+        }
+        WorldCultivationRules cur = ClientCultivationCache.getWorldRules();
+        if (cur.deathPenaltyMode() != deathPenaltyDraft) {
+            WorldCultivationRules updated = cur.withDeathPenalty(deathPenaltyDraft);
+            ClientCultivationCache.setWorldRules(updated);
+            PacketDistributor.sendToServer(new UpdateWorldRulesPayload(updated));
+        }
     }
 
     @Override
@@ -89,6 +112,7 @@ public class StartModeScreen extends Screen {
                 Component.literal("正常入道 · 踏入仙途"),
                 XianxiaWidgets.ButtonStyle.JADE,
                 btn -> {
+                    syncDeathRuleIfPrivileged();
                     int[] r = PRESET_ROOTS[presetIdx];
                     PacketDistributor.sendToServer(new SelectStartModePayload(
                             StartMode.NORMAL,
@@ -106,6 +130,7 @@ public class StartModeScreen extends Screen {
                 Component.literal("真实修仙 · 问道测灵"),
                 XianxiaWidgets.ButtonStyle.CRIMSON_GOLD,
                 btn -> {
+                    syncDeathRuleIfPrivileged();
                     PacketDistributor.sendToServer(new SelectStartModePayload(
                             StartMode.TRUE_CULTIVATION,
                             List.of(200, 200, 200, 200, 200),
@@ -114,6 +139,24 @@ public class StartModeScreen extends Screen {
                     this.onClose();
                 }
         ));
+
+        // Bottom World Death Rule bar (editable ONLY by Host / OP / Creative)
+        if (canEditWorldRule()) {
+            this.addRenderableWidget(new XianxiaWidgets.XianxiaButton(
+                    left + 14, top + 224, PANEL_W - 28, 19,
+                    Component.literal("全服死亡规则：" + WorldCultivationRules.deathPenaltyLabel(deathPenaltyDraft)
+                            + "（房主/OP可调：一死重修 / 跌落一境 / 保留修为）"),
+                    deathPenaltyDraft == WorldCultivationRules.DEATH_REINCARNATE
+                            ? XianxiaWidgets.ButtonStyle.CRIMSON_GOLD
+                            : (deathPenaltyDraft == WorldCultivationRules.DEATH_DROP_REALM
+                            ? XianxiaWidgets.ButtonStyle.JADE : XianxiaWidgets.ButtonStyle.SUBTLE),
+                    btn -> {
+                        deathPenaltyDraft = (deathPenaltyDraft + 1) % 3;
+                        syncDeathRuleIfPrivileged();
+                        this.rebuildWidgets();
+                    }
+            ));
+        }
     }
 
     @Override
@@ -159,6 +202,11 @@ public class StartModeScreen extends Screen {
         gg.pose().scale(2.0f, 2.0f, 1.0f);
         gg.renderItem(orbStack, 0, 0);
         gg.pose().popPose();
+
+        if (!canEditWorldRule()) {
+            String ruleText = "当前世界死亡规则：" + ClientCultivationCache.getWorldRules().deathPenaltyLabel() + "（由房主/OP统一设置）";
+            gg.drawString(this.font, ruleText, cx - this.font.width(ruleText) / 2, top + 229, XianxiaWidgets.INK_MUTED, false);
+        }
 
         String[] rightLines = {
                 "开局隐去先天灵根与资质",

@@ -22,24 +22,43 @@ public record WorldCultivationRules(
         float statPointEffectScale,
         boolean fallImmuneAtGoldenCore,
         boolean envResistAtGoldenCore,
-        boolean vanillaBossAsQiRefining
+        boolean vanillaBossAsQiRefining,
+        int deathPenaltyMode
 ) {
+    public static final int DEATH_REINCARNATE = 0; // 一死重修（默认）
+    public static final int DEATH_DROP_REALM = 1;  // 跌落一境
+    public static final int DEATH_KEEP_ALL = 2;    // 保留修为
+
+    public WorldCultivationRules(
+            float healthScale, float powerScale, float spiritScale,
+            float realmSuppressionRatio, float flightCostScale,
+            int pointsPerSubStage, int majorBreakthroughPointsScalePct,
+            boolean grantQualityBonusPoints, float statPointEffectScale,
+            boolean fallImmuneAtGoldenCore, boolean envResistAtGoldenCore,
+            boolean vanillaBossAsQiRefining
+    ) {
+        this(healthScale, powerScale, spiritScale, realmSuppressionRatio, flightCostScale,
+                pointsPerSubStage, majorBreakthroughPointsScalePct, grantQualityBonusPoints,
+                statPointEffectScale, fallImmuneAtGoldenCore, envResistAtGoldenCore,
+                vanillaBossAsQiRefining, DEATH_REINCARNATE);
+    }
+
     public static final WorldCultivationRules DEFAULT = new WorldCultivationRules(
             1.0f, 1.0f, 1.0f, 0.50f, 1.0f,
             1, 100, true, 1.0f,
-            true, true, true
+            true, true, true, DEATH_REINCARNATE
     );
 
     public static final WorldCultivationRules PRESET_RESTRAINED = new WorldCultivationRules(
             0.25f, 0.20f, 1.0f, 0.35f, 1.0f,
             1, 100, true, 0.8f,
-            true, true, true
+            true, true, true, DEATH_REINCARNATE
     );
 
     public static final WorldCultivationRules PRESET_OVERPOWERED = new WorldCultivationRules(
             2.0f, 2.5f, 1.5f, 0.65f, 0.8f,
             2, 125, true, 1.25f,
-            true, true, true
+            true, true, true, DEATH_REINCARNATE
     );
 
     public static final Codec<WorldCultivationRules> CODEC = RecordCodecBuilder.create(inst -> inst.group(
@@ -54,7 +73,8 @@ public record WorldCultivationRules(
             Codec.FLOAT.optionalFieldOf("stat_point_effect_scale", 1.0f).forGetter(WorldCultivationRules::statPointEffectScale),
             Codec.BOOL.optionalFieldOf("fall_immune_at_golden_core", true).forGetter(WorldCultivationRules::fallImmuneAtGoldenCore),
             Codec.BOOL.optionalFieldOf("env_resist_at_golden_core", true).forGetter(WorldCultivationRules::envResistAtGoldenCore),
-            Codec.BOOL.optionalFieldOf("vanilla_boss_as_qi_refining", true).forGetter(WorldCultivationRules::vanillaBossAsQiRefining)
+            Codec.BOOL.optionalFieldOf("vanilla_boss_as_qi_refining", true).forGetter(WorldCultivationRules::vanillaBossAsQiRefining),
+            Codec.INT.optionalFieldOf("death_penalty_mode", DEATH_REINCARNATE).forGetter(WorldCultivationRules::deathPenaltyMode)
     ).apply(inst, WorldCultivationRules::new));
 
     public static final StreamCodec<ByteBuf, WorldCultivationRules> STREAM_CODEC = new StreamCodec<>() {
@@ -72,7 +92,8 @@ public record WorldCultivationRules(
                     buf.readFloat(),
                     buf.readBoolean(),
                     buf.readBoolean(),
-                    buf.readBoolean()
+                    buf.readBoolean(),
+                    buf.readInt()
             );
         }
 
@@ -90,6 +111,7 @@ public record WorldCultivationRules(
             buf.writeBoolean(v.fallImmuneAtGoldenCore());
             buf.writeBoolean(v.envResistAtGoldenCore());
             buf.writeBoolean(v.vanillaBossAsQiRefining());
+            buf.writeInt(v.deathPenaltyMode());
         }
     };
 
@@ -102,6 +124,26 @@ public record WorldCultivationRules(
         pointsPerSubStage = Mth.clamp(pointsPerSubStage, 0, 5);
         majorBreakthroughPointsScalePct = Mth.clamp(majorBreakthroughPointsScalePct, 0, 300);
         statPointEffectScale = PlayerCultivationData.clampFinite(statPointEffectScale, 0.1f, 3.0f, 1.0f);
+        deathPenaltyMode = Mth.clamp(deathPenaltyMode, DEATH_REINCARNATE, DEATH_KEEP_ALL);
+    }
+
+    public WorldCultivationRules withDeathPenalty(int mode) {
+        return new WorldCultivationRules(healthScale, powerScale, spiritScale, realmSuppressionRatio,
+                flightCostScale, pointsPerSubStage, majorBreakthroughPointsScalePct,
+                grantQualityBonusPoints, statPointEffectScale,
+                fallImmuneAtGoldenCore, envResistAtGoldenCore, vanillaBossAsQiRefining, mode);
+    }
+
+    public String deathPenaltyLabel() {
+        return deathPenaltyLabel(deathPenaltyMode);
+    }
+
+    public static String deathPenaltyLabel(int mode) {
+        return switch (Mth.clamp(mode, DEATH_REINCARNATE, DEATH_KEEP_ALL)) {
+            case DEATH_DROP_REALM -> "跌落一境";
+            case DEATH_KEEP_ALL -> "保留修为";
+            default -> "一死重修";
+        };
     }
 
     public int majorBreakthroughPoints(CultivationRealm targetRealm) {

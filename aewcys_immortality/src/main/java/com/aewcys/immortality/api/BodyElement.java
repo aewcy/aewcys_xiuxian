@@ -69,12 +69,12 @@ public enum BodyElement {
     }
 
     public enum RootGrade {
-        PRIMORDIAL("root_grade.aewcys_immortality.primordial", ChatFormatting.LIGHT_PURPLE, 1.65f, 0.0f),
-        HEAVENLY_SINGLE("root_grade.aewcys_immortality.heavenly_single", ChatFormatting.GOLD, 1.50f, 0.0f),
-        DUAL("root_grade.aewcys_immortality.dual", ChatFormatting.AQUA, 1.25f, 0.03f),
-        TRIPLE("root_grade.aewcys_immortality.triple", ChatFormatting.GREEN, 1.05f, 0.06f),
-        QUAD("root_grade.aewcys_immortality.quad", ChatFormatting.WHITE, 0.90f, 0.10f),
-        FIVE_MUDDLED("root_grade.aewcys_immortality.five_muddled", ChatFormatting.GRAY, 0.78f, 0.15f);
+        PRIMORDIAL("root_grade.aewcys_immortality.primordial", ChatFormatting.LIGHT_PURPLE, 1.80f, 0.0f),
+        HEAVENLY_SINGLE("root_grade.aewcys_immortality.heavenly_single", ChatFormatting.GOLD, 1.60f, 0.0f),
+        DUAL("root_grade.aewcys_immortality.dual", ChatFormatting.AQUA, 1.15f, 0.03f),
+        TRIPLE("root_grade.aewcys_immortality.triple", ChatFormatting.GREEN, 0.82f, 0.06f),
+        QUAD("root_grade.aewcys_immortality.quad", ChatFormatting.WHITE, 0.58f, 0.10f),
+        FIVE_MUDDLED("root_grade.aewcys_immortality.five_muddled", ChatFormatting.GRAY, 0.40f, 0.15f);
 
         private final String translationKey;
         private final ChatFormatting color;

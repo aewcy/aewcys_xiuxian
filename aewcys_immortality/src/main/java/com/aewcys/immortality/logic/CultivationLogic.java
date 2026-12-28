@@ -7,6 +7,7 @@ import com.aewcys.immortality.api.CultivationEvents;
 import com.aewcys.immortality.api.CultivationLoadoutData;
 import com.aewcys.immortality.api.CultivationRealm;
 import com.aewcys.immortality.api.FoundationGrade;
+import com.aewcys.immortality.api.GongfaDefinition;
 import com.aewcys.immortality.api.PlayerCultivationData;
 import com.aewcys.immortality.api.StartMode;
 import com.aewcys.immortality.entity.PutuanSeatEntity;
@@ -34,6 +35,9 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.NeoForge;
 
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Core server-side cultivation mechanics: attribute scaling, world-time aging,
@@ -50,6 +54,11 @@ public final class CultivationLogic {
     private static final ResourceLocation MOD_INSIGHT = id("dao_insight");
     private static final ResourceLocation MOD_BODY_HEALTH = id("body_temper_health");
     private static final ResourceLocation MOD_BODY_ARMOR = id("body_temper_armor");
+
+    private record PendingOrbAnnouncement(long announceAtGameTime, boolean newlyTested) {
+    }
+
+    private static final Map<UUID, PendingOrbAnnouncement> PENDING_ORB_ANNOUNCEMENTS = new ConcurrentHashMap<>();
 
     public record BreakthroughOutcome(
             boolean attempted,
@@ -240,7 +249,10 @@ public final class CultivationLogic {
                 * (daoResonance ? 1.20 : 1.0)
                 * (dao.hongmengPhysique() ? 1.15 : 1.0)
                 * (1.0 + effQi * 0.035 * statScale);
+        GongfaDefinition equippedGongfa = data.equippedGongfa();
+        double gongfaMult = equippedGongfa != null ? equippedGongfa.effectiveMultiplierForRealm(realm) : 1.0;
         double speed = rc.grade().cultivationMultiplier() * fGrade.cultivationBonusMultiplier() * (data.aptitude() / 100.0)
+                * gongfaMult
                 * (1.0 + Math.max(0.0, (insightVal - 10.0) * 0.01))
                 * (calmMind ? 1.12 : (chaoticMind ? 0.85 : 1.0))
                 * (daoResonance ? 1.25 : 1.0)
@@ -438,6 +450,7 @@ public final class CultivationLogic {
                         data.lifecycle().lastNirvanaTriggerTick()
                 ));
         saveAndSync(player, next);
+        grantStarterGongfaIfMissing(player, next);
         BodyElement.RootClassification rc = next.rootClassification();
         player.sendSystemMessage(Component.translatable("message.aewcys_immortality.normal_start_confirmed",
                 rc.grade().displayName(), next.maxLifespanYears()).withStyle(ChatFormatting.GREEN));
@@ -475,6 +488,10 @@ public final class CultivationLogic {
     }
 
     public static PlayerCultivationData performSpiritRootTest(ServerPlayer player, RandomSource random) {
+        return performSpiritRootTest(player, random, true);
+    }
+
+    public static PlayerCultivationData performSpiritRootTest(ServerPlayer player, RandomSource random, boolean grantStarterBookNow) {
         PlayerCultivationData data = getData(player);
         if (data.startMode() == StartMode.UNDECIDED) {
             selectTrueCultivationMode(player);
@@ -492,11 +509,174 @@ public final class CultivationLogic {
                 data.reincarnationCount(), data.starterItemsGranted()
         ));
         saveAndSync(player, next);
+        if (grantStarterBookNow) {
+            giveItemOrDrop(player, GongfaDefinition.createBookStack(GongfaDefinition.YINQI_JUE));
+        }
         NeoForge.EVENT_BUS.post(new CultivationEvents.SpiritRootTestedEvent(player, list, aptitude));
         return next;
     }
 
+    /**
+     * Triggers the hands-free Spirit Testing Orb ritual:
+     * Immediately rolls & locks roots server-side (zero reroll exploit), starts the client's 15s (new)
+     * or 5s (inspect) ceremony, and defers the result chat message + 《引气诀》 grant to Act 3.
+     */
+    public static void startSpiritOrbRitual(ServerPlayer player, net.minecraft.world.level.Level level) {
+        if (player == null || level == null) {
+            return;
+        }
+        if (PENDING_ORB_ANNOUNCEMENTS.containsKey(player.getUUID())) {
+            return;
+        }
+        PlayerCultivationData current = getData(player);
+        boolean newlyTested = !current.rootTested();
+        PlayerCultivationData updated = newlyTested
+                ? performSpiritRootTest(player, player.getRandom(), false)
+                : current;
+
+        int durationMs = newlyTested ? 15_000 : 5_000;
+        long revealDelayTicks = newlyTested ? 200L : 70L; // 10.0s (Act 3 of 15s) / 3.5s (Act 3 of 5s)
+
+        if (level instanceof ServerLevel sl) {
+            sl.sendParticles(ParticleTypes.ENCHANT, player.getX(), player.getY() + 1.2, player.getZ(),
+                    16, 0.45, 0.45, 0.45, 0.08);
+        }
+        level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE,
+                SoundSource.PLAYERS, 0.7f, 0.92f);
+
+        AewcysImmortalityNetwork.sendSpiritOrbRitual(player,
+                new com.aewcys.immortality.network.StartSpiritOrbRitualPayload(
+                        newlyTested, durationMs, updated.spiritRoots(), updated.rootClassification().primordial()));
+
+        long announceAt = level.getGameTime() + revealDelayTicks;
+        PENDING_ORB_ANNOUNCEMENTS.put(player.getUUID(), new PendingOrbAnnouncement(announceAt, newlyTested));
+    }
+
+    public static void flushPendingOrbAnnouncement(ServerPlayer player) {
+        PendingOrbAnnouncement pending = PENDING_ORB_ANNOUNCEMENTS.remove(player.getUUID());
+        if (pending == null) {
+            return;
+        }
+        PlayerCultivationData data = getData(player);
+        BodyElement.RootClassification rc = data.rootClassification();
+        if (player.level() instanceof ServerLevel sl) {
+            sl.sendParticles(ParticleTypes.ENCHANT, player.getX(), player.getY() + 1.2, player.getZ(),
+                    28, 0.45, 0.55, 0.45, 0.12);
+        }
+        player.level().playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME,
+                SoundSource.PLAYERS, 0.9f, 1.15f);
+        player.sendSystemMessage(Component.translatable(
+                pending.newlyTested() ? "message.aewcys_immortality.orb_tested" : "message.aewcys_immortality.orb_inspected",
+                rc.grade().displayName(), data.aptitude()
+        ).withStyle(ChatFormatting.AQUA));
+        List<Integer> roots = data.spiritRoots();
+        player.sendSystemMessage(Component.translatable("message.aewcys_immortality.orb_weights",
+                roots.get(0), roots.get(1), roots.get(2), roots.get(3), roots.get(4)
+        ).withStyle(ChatFormatting.GRAY));
+        if (pending.newlyTested()) {
+            grantStarterGongfaIfMissing(player, data);
+            player.sendSystemMessage(Component.translatable("message.aewcys_immortality.orb_starter_gongfa")
+                    .withStyle(ChatFormatting.GOLD));
+        }
+    }
+
+    public static void cancelPendingOrbAnnouncement(ServerPlayer player) {
+        PENDING_ORB_ANNOUNCEMENTS.remove(player.getUUID());
+    }
+
+    public static void grantStarterGongfaIfMissing(ServerPlayer player, PlayerCultivationData data) {
+        if (data.hasLearnedGongfa(GongfaDefinition.YINQI_JUE_ID)) {
+            return;
+        }
+        var inv = player.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            GongfaDefinition def = GongfaDefinition.fromStack(inv.getItem(i));
+            if (def != null && GongfaDefinition.YINQI_JUE_ID.equals(def.id())) {
+                return;
+            }
+        }
+        giveItemOrDrop(player, GongfaDefinition.createBookStack(GongfaDefinition.YINQI_JUE));
+    }
+
+    public static boolean learnGongfa(ServerPlayer player, GongfaDefinition def) {
+        if (player == null || def == null) {
+            return false;
+        }
+        PlayerCultivationData data = getData(player);
+        if (!data.canCultivate()) {
+            player.displayClientMessage(Component.translatable("message.aewcys_immortality.gongfa_need_test_root")
+                    .withStyle(ChatFormatting.YELLOW), true);
+            return false;
+        }
+        if (data.hasLearnedGongfa(def.id())) {
+            player.displayClientMessage(Component.translatable("message.aewcys_immortality.gongfa_already_learned",
+                    def.displayName()).withStyle(ChatFormatting.GRAY), true);
+            return false;
+        }
+        PlayerCultivationData next = data.withGongfa(data.gongfa().withLearned(def.id()));
+        saveAndSync(player, next);
+        if (player.level() instanceof ServerLevel sl) {
+            sl.sendParticles(ParticleTypes.ENCHANT, player.getX(), player.getY() + 1.1, player.getZ(),
+                    24, 0.4, 0.45, 0.4, 0.08);
+        }
+        player.level().playSound(null, player.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE,
+                SoundSource.PLAYERS, 0.8f, 1.15f);
+        player.sendSystemMessage(Component.translatable("message.aewcys_immortality.gongfa_learned",
+                def.displayName()).withStyle(ChatFormatting.GOLD));
+        return true;
+    }
+
+    public static boolean equipMainGongfa(ServerPlayer player, String gongfaId) {
+        if (player == null) {
+            return false;
+        }
+        PlayerCultivationData data = getData(player);
+        String trimmed = gongfaId == null ? "" : gongfaId.trim();
+        if (trimmed.isEmpty()) {
+            if (data.gongfa().equippedMainId().isEmpty()) {
+                return false;
+            }
+            saveAndSync(player, data.withGongfa(data.gongfa().withEquipped("")));
+            player.displayClientMessage(Component.translatable("message.aewcys_immortality.gongfa_unequipped")
+                    .withStyle(ChatFormatting.GRAY), true);
+            return true;
+        }
+        GongfaDefinition def = GongfaDefinition.get(trimmed);
+        if (def == null || !data.hasLearnedGongfa(trimmed)) {
+            return false;
+        }
+        saveAndSync(player, data.withGongfa(data.gongfa().withEquipped(trimmed)));
+        player.level().playSound(null, player.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP,
+                SoundSource.PLAYERS, 0.6f, 1.2f);
+        player.displayClientMessage(Component.translatable("message.aewcys_immortality.gongfa_equipped",
+                def.displayName()).withStyle(ChatFormatting.GREEN), true);
+        return true;
+    }
+
+    /**
+     * Base meditation XP/second per realm before spirit-root, aptitude, Gongfa, and mindset multipliers.
+     * Research-backed Xianxia curve (4x Heavenly vs Five-Muddled root gap; 6.25x incl. aptitude):
+     * Qi Refining (1,160 XP) -> Heavenly+125 ~15 min | Triple+100 ~36 min | Five-Muddled+80 ~93 min
+     * (1 Tier-1 Qi Gathering Pill saves ~5+ min for a Five-Muddled cultivator, making alchemy meaningful).
+     */
+    public static double getBaseMeditationXpPerSecond(CultivationRealm realm) {
+        return switch (realm) {
+            case MORTAL -> 0.50;
+            case QI_REFINING -> 0.65;
+            case FOUNDATION -> 1.15;
+            case GOLDEN_CORE -> 1.90;
+            case NASCENT_SOUL -> 3.00;
+            case DEITY_TRANSFORM -> 4.50;
+            case DAO_HARMONY -> 6.40;
+            case IMMORTAL -> 9.00;
+        };
+    }
+
     public static void tickPlayer(ServerPlayer player) {
+        PendingOrbAnnouncement pendingOrb = PENDING_ORB_ANNOUNCEMENTS.get(player.getUUID());
+        if (pendingOrb != null && player.level().getGameTime() >= pendingOrb.announceAtGameTime()) {
+            flushPendingOrbAnnouncement(player);
+        }
         PlayerCultivationData data = getData(player);
         long nowWorld = player.level().getDayTime();
         long prevWorld = data.lifecycle().lastWorldTime();
@@ -568,6 +748,10 @@ public final class CultivationLogic {
                     p.pillToxicity(), p.bodyTemper(), p.breakthroughPity(),
                     true, p.qiShieldEnabled(), p.lightBodyEnabled()
             ));
+            if (!data.hasEquippedMainGongfa()) {
+                player.displayClientMessage(Component.translatable("message.aewcys_immortality.gongfa_required_to_meditate")
+                        .withStyle(ChatFormatting.YELLOW), true);
+            }
             needsSync = true;
         }
 
@@ -577,12 +761,17 @@ public final class CultivationLogic {
             double regen = player.getAttributeValue(AewcysImmortalityRegistries.SPIRIT_REGEN);
             if (data.meditating() && onPutuan) {
                 regen *= 2.5;
-                double xpGain = (1.5 + data.realm().level() * 1.2) * getCultivationSpeed(player);
-                data = addXpInternal(data, xpGain);
-                if (player.level() instanceof ServerLevel sl) {
-                    sl.sendParticles(ParticleTypes.ENCHANT,
-                            player.getX(), player.getY() + 0.85, player.getZ(),
-                            3, 0.35, 0.25, 0.35, 0.02);
+                if (data.hasEquippedMainGongfa()) {
+                    double xpGain = getBaseMeditationXpPerSecond(data.realm()) * getCultivationSpeed(player);
+                    data = addXpInternal(data, xpGain);
+                    if (player.level() instanceof ServerLevel sl) {
+                        sl.sendParticles(ParticleTypes.ENCHANT,
+                                player.getX(), player.getY() + 0.85, player.getZ(),
+                                3, 0.35, 0.25, 0.35, 0.02);
+                    }
+                } else if (player.tickCount % 100 == 0) {
+                    player.displayClientMessage(Component.translatable("message.aewcys_immortality.gongfa_required_to_meditate")
+                            .withStyle(ChatFormatting.YELLOW), true);
                 }
             }
             double nextSpirit = data.realm().level() >= 1 ? Math.min(maxSpirit, data.spiritEnergy() + regen) : 0.0;
@@ -677,7 +866,7 @@ public final class CultivationLogic {
     }
 
     private static PlayerCultivationData addXpInternal(PlayerCultivationData data, double amount) {
-        if (!data.canCultivate() || !Double.isFinite(amount) || amount <= 0.0) {
+        if (!data.canGainCultivationXp() || !Double.isFinite(amount) || amount <= 0.0) {
             return data;
         }
         var p = data.progression();
@@ -717,6 +906,13 @@ public final class CultivationLogic {
         if (!data.canCultivate()) {
             return;
         }
+        if (!data.hasEquippedMainGongfa()) {
+            if (fromPill) {
+                player.displayClientMessage(Component.translatable("message.aewcys_immortality.gongfa_required_for_pill")
+                        .withStyle(ChatFormatting.YELLOW), true);
+            }
+            return;
+        }
         double effective = rawXp * (fromPill ? (data.pillToxicity() >= 60.0f ? 0.65 : 1.0) : getCultivationSpeed(player));
         int oldSub = data.subStage();
         PlayerCultivationData updated = addXpInternal(data, effective);
@@ -735,26 +931,39 @@ public final class CultivationLogic {
         }
     }
 
-    public static BreakthroughOutcome attemptBreakthrough(ServerPlayer player) {
-        PlayerCultivationData data = getData(player);
-        if (!data.canCultivate()) {
-            player.sendSystemMessage(Component.translatable("message.aewcys_immortality.cannot_cultivate_yet").withStyle(ChatFormatting.RED));
-            return new BreakthroughOutcome(false, false, false, data.realm(), data.subStage(), data.realm(), data.subStage(), 0f, data.foundationGrade(), data.goldenCoreGrade());
-        }
+    public record BreakthroughPreview(
+            boolean ready,
+            boolean isApex,
+            CultivationRealm currentRealm,
+            CultivationRealm targetRealm,
+            float baseChance,
+            float pillBonus,
+            float stabilityBonus,
+            float pityBonus,
+            float mindsetAdj,
+            float toxPenalty,
+            float rootPenalty,
+            float finalChance,
+            boolean hasMatchingPill,
+            float matchingBoostStrength,
+            FoundationGrade projectedFoundation,
+            int projectedCoreGrade
+    ) {
+    }
+
+    /**
+     * Pure shared breakthrough chance & quality calculation used identically by BOTH server roll
+     * and client hover breakdown tooltip so displayed percentages never drift from real mechanics.
+     */
+    public static BreakthroughPreview computeBreakthroughPreview(PlayerCultivationData data, long nowGameTime) {
         CultivationRealm realm = data.realm();
         if (realm.isHighest() && data.subStage() >= 3) {
-            player.sendSystemMessage(Component.translatable("message.aewcys_immortality.already_apex").withStyle(ChatFormatting.GOLD));
-            return new BreakthroughOutcome(false, false, false, realm, data.subStage(), realm, data.subStage(), 1f, data.foundationGrade(), data.goldenCoreGrade());
+            return new BreakthroughPreview(false, true, realm, realm, 1f, 0f, 0f, 0f, 0f, 0f, 0f, 1f,
+                    false, 0f, data.foundationGrade(), data.goldenCoreGrade());
         }
-
         boolean ready = realm == CultivationRealm.MORTAL
                 ? data.cultivationXp() >= 60.0 || data.lifecycle().breakthroughBoostTier() >= 1
                 : data.subStage() >= 3 && data.cultivationXp() >= realm.xpRequiredForSubStage(3);
-        if (!ready) {
-            player.sendSystemMessage(Component.translatable("message.aewcys_immortality.xp_not_full").withStyle(ChatFormatting.YELLOW));
-            return new BreakthroughOutcome(false, false, false, realm, data.subStage(), realm, data.subStage(), 0f, data.foundationGrade(), data.goldenCoreGrade());
-        }
-
         CultivationRealm target = realm.next();
         float baseChance = Math.max(0.30f, 0.85f - realm.level() * 0.08f);
         boolean hasMatchingBoost = data.lifecycle().breakthroughBoostTier() >= target.level();
@@ -766,13 +975,52 @@ public final class CultivationLogic {
         float pityBonus = data.breakthroughPity() * 0.01f;
         float toxPenalty = data.pillToxicity() * 0.0025f;
         float rootPenalty = data.rootClassification().grade().breakthroughPenalty();
-        long nowTime = player.level().getGameTime();
-        boolean lockedMind = data.dao().isMindsetLocked(nowTime) || data.dao().hongmengPhysique();
+        boolean lockedMind = data.dao().isMindsetLocked(nowGameTime) || data.dao().hongmengPhysique();
         float mindsetAdj = lockedMind || data.dao().isOptimalMindset()
                 ? 0.04f
                 : ((data.mindset() < 20.0f || data.mindset() > 85.0f) ? -0.06f : 0.0f);
+        float finalChance = Mth.clamp(baseChance + pillBonus + stabilityBonus + pityBonus + mindsetAdj - toxPenalty - rootPenalty, 0.10f, 1.0f);
 
-        float chance = Mth.clamp(baseChance + pillBonus + stabilityBonus + pityBonus + mindsetAdj - toxPenalty - rootPenalty, 0.10f, 1.0f);
+        FoundationGrade projFGrade = data.foundationGrade();
+        if (target == CultivationRealm.FOUNDATION) {
+            float score = data.foundationStability() + (matchingBoostStrength * 18.0f) - data.pillToxicity() * 0.4f;
+            if (score >= 100.0f && matchingBoostStrength >= 1.55f) {
+                projFGrade = FoundationGrade.HEAVEN_DAO;
+            } else if (score >= 70.0f) {
+                projFGrade = FoundationGrade.EARTH_DAO;
+            } else {
+                projFGrade = FoundationGrade.MORTAL_DAO;
+            }
+        }
+        int projCoreGrade = data.goldenCoreGrade();
+        if (target == CultivationRealm.GOLDEN_CORE) {
+            float score = data.foundationStability() + matchingBoostStrength * 15.0f - data.pillToxicity() * 0.3f;
+            projCoreGrade = Mth.clamp(10 - Math.round(score / 13.0f), 1, 9);
+        }
+        return new BreakthroughPreview(ready, false, realm, target, baseChance, pillBonus, stabilityBonus,
+                pityBonus, mindsetAdj, toxPenalty, rootPenalty, finalChance, hasMatchingBoost,
+                matchingBoostStrength, projFGrade, projCoreGrade);
+    }
+
+    public static BreakthroughOutcome attemptBreakthrough(ServerPlayer player) {
+        PlayerCultivationData data = getData(player);
+        if (!data.canCultivate()) {
+            player.sendSystemMessage(Component.translatable("message.aewcys_immortality.cannot_cultivate_yet").withStyle(ChatFormatting.RED));
+            return new BreakthroughOutcome(false, false, false, data.realm(), data.subStage(), data.realm(), data.subStage(), 0f, data.foundationGrade(), data.goldenCoreGrade());
+        }
+        BreakthroughPreview preview = computeBreakthroughPreview(data, player.level().getGameTime());
+        CultivationRealm realm = preview.currentRealm();
+        if (preview.isApex()) {
+            player.sendSystemMessage(Component.translatable("message.aewcys_immortality.already_apex").withStyle(ChatFormatting.GOLD));
+            return new BreakthroughOutcome(false, false, false, realm, data.subStage(), realm, data.subStage(), 1f, data.foundationGrade(), data.goldenCoreGrade());
+        }
+        if (!preview.ready()) {
+            player.sendSystemMessage(Component.translatable("message.aewcys_immortality.xp_not_full").withStyle(ChatFormatting.YELLOW));
+            return new BreakthroughOutcome(false, false, false, realm, data.subStage(), realm, data.subStage(), 0f, data.foundationGrade(), data.goldenCoreGrade());
+        }
+
+        CultivationRealm target = preview.targetRealm();
+        float chance = preview.finalChance();
         var preEvent = new CultivationEvents.BreakthroughPreEvent(player, realm, target, chance);
         if (NeoForge.EVENT_BUS.post(preEvent).isCanceled()) {
             return new BreakthroughOutcome(false, false, false, realm, data.subStage(), realm, data.subStage(), chance, data.foundationGrade(), data.goldenCoreGrade());
@@ -781,22 +1029,8 @@ public final class CultivationLogic {
 
         boolean success = player.getRandom().nextFloat() <= chance;
         if (success) {
-            FoundationGrade nextFGrade = data.foundationGrade();
-            if (target == CultivationRealm.FOUNDATION) {
-                float score = data.foundationStability() + (matchingBoostStrength * 18.0f) - data.pillToxicity() * 0.4f;
-                if (score >= 100.0f && matchingBoostStrength >= 1.55f) {
-                    nextFGrade = FoundationGrade.HEAVEN_DAO;
-                } else if (score >= 70.0f) {
-                    nextFGrade = FoundationGrade.EARTH_DAO;
-                } else {
-                    nextFGrade = FoundationGrade.MORTAL_DAO;
-                }
-            }
-            int nextCoreGrade = data.goldenCoreGrade();
-            if (target == CultivationRealm.GOLDEN_CORE) {
-                float score = data.foundationStability() + matchingBoostStrength * 15.0f - data.pillToxicity() * 0.3f;
-                nextCoreGrade = Mth.clamp(10 - Math.round(score / 13.0f), 1, 9);
-            }
+            FoundationGrade nextFGrade = preview.projectedFoundation();
+            int nextCoreGrade = preview.projectedCoreGrade();
 
             int nextLifespan = data.maxLifespanYears() + target.lifespanBonusYears();
             var rules = WorldRulesSavedData.getCurrent(player.serverLevel());
@@ -893,7 +1127,44 @@ public final class CultivationLogic {
         }
     }
 
+    public static void applyDeathPenalty(ServerPlayer player) {
+        int mode = WorldRulesSavedData.getCurrent(player.serverLevel()).deathPenaltyMode();
+        if (mode == com.aewcys.immortality.api.WorldCultivationRules.DEATH_KEEP_ALL) {
+            recalculateAttributes(player, getData(player));
+            AewcysImmortalityNetwork.syncCultivationData(player);
+            AewcysImmortalityNetwork.syncLoadout(player);
+            return;
+        }
+        if (mode == com.aewcys.immortality.api.WorldCultivationRules.DEATH_DROP_REALM) {
+            PlayerCultivationData data = getData(player);
+            var p = data.progression();
+            CultivationRealm nextRealm = CultivationRealm.fromLevel(Math.max(0, p.realm().level() - 1));
+            PlayerCultivationData updated = data.withProgression(new PlayerCultivationData.ProgressionState(
+                    nextRealm, 0, 0.0, 0.0,
+                    p.foundationStability(),
+                    nextRealm.level() < 2 ? FoundationGrade.NONE : p.foundationGrade(),
+                    nextRealm.level() < 3 ? 0 : p.goldenCoreGrade(),
+                    p.pillToxicity(), p.bodyTemper(), 0.0f,
+                    false, p.qiShieldEnabled(), p.lightBodyEnabled()
+            ));
+            saveAndSync(player, updated);
+            player.setHealth(player.getMaxHealth());
+            AewcysImmortalityNetwork.syncLoadout(player);
+            if (p.realm() == CultivationRealm.MORTAL) {
+                player.sendSystemMessage(Component.translatable("message.aewcys_immortality.death_drop_mortal")
+                        .withStyle(ChatFormatting.YELLOW));
+            } else {
+                player.sendSystemMessage(Component.translatable("message.aewcys_immortality.death_drop_realm",
+                        nextRealm.displayName()).withStyle(ChatFormatting.YELLOW));
+            }
+            return;
+        }
+        // Default: DEATH_REINCARNATE (一死重修)
+        triggerReincarnation(player, false);
+    }
+
     public static void triggerReincarnation(ServerPlayer player, boolean naturalOldAge) {
+        cancelPendingOrbAnnouncement(player);
         SpiritStoneItem.abortOrFinalizeSession(player);
         FlightHandler.onPlayerDimensionOrRespawn(player);
         ejectAndClearLoadout(player);

@@ -5,6 +5,7 @@ import com.aewcys.immortality.api.BodyElement;
 import com.aewcys.immortality.api.CultivationRealm;
 import com.aewcys.immortality.api.FoundationGrade;
 import com.aewcys.immortality.api.PlayerCultivationData;
+import com.aewcys.immortality.client.render.PixelSphereRenderer;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -72,11 +73,11 @@ public final class MeridianDantianRenderer {
         Minecraft mc = Minecraft.getInstance();
         int cx = stageX + stageW / 2;
 
-        // 1) Pluggable ink-wash cultivator silhouette backdrop (crop-zoomed ~1.30x so silhouette frames player grandly)
+        // 1) Pluggable serene ink-wash mountain/pagoda/mist backdrop (no colliding human silhouette!)
         ResourceLocation bgTex = resolvePortraitBackground(data);
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        gg.blit(bgTex, stageX + 2, stageY + 2, stageW - 4, stageH - 4, 46, 52, 292, 438, 384, 576);
+        gg.blit(bgTex, stageX + 2, stageY + 2, stageW - 4, stageH - 4, 0, 0, 384, 576, 384, 576);
         gg.flush();
         RenderSystem.disableBlend();
 
@@ -86,58 +87,7 @@ public final class MeridianDantianRenderer {
         int renderAnchorY = cushionY + Math.round(entityScale * 0.66f);
 
         // 2) Perspective-flattened warm Putuan cushion + soft grounded shadow (replaces flat vertical disc!)
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        int rxOuter = Math.round(entityScale * 0.68f);
-        int ryOuter = Math.round(entityScale * 0.19f);
-        drawEllipse(gg, cx, cushionY + 5, rxOuter + 4, ryOuter + 2, 0x22382D1F);
-        drawEllipse(gg, cx, cushionY + 2, rxOuter, ryOuter, 0xB89A7440);
-        drawEllipse(gg, cx, cushionY, rxOuter - 3, Math.max(4, ryOuter - 2), 0xCCB68E54);
-        drawEllipse(gg, cx, cushionY - 1, Math.round(rxOuter * 0.62f), Math.max(2, Math.round(ryOuter * 0.56f)), 0x44FAF0D8);
-        gg.flush();
-        RenderSystem.disableBlend();
-
-        // 3) Seated cross-legged cultivator model (front-locked, calm breathing via PlayerModelMixin)
-        if (mc.player != null) {
-            RENDERING_PORTRAIT.set(true);
-            float savedYBodyRot = mc.player.yBodyRot;
-            float savedYBodyRotO = mc.player.yBodyRotO;
-            float savedYHeadRot = mc.player.yHeadRot;
-            float savedYHeadRotO = mc.player.yHeadRotO;
-            float savedXRot = mc.player.getXRot();
-            float savedXRotO = mc.player.xRotO;
-            try {
-                mc.player.yBodyRot = 180.0f;
-                mc.player.yBodyRotO = 180.0f;
-                mc.player.yHeadRot = 180.0f;
-                mc.player.yHeadRotO = 180.0f;
-                mc.player.setXRot(0.0f);
-                mc.player.xRotO = 0.0f;
-
-                Quaternionf pose = new Quaternionf().rotateZ((float) Math.PI);
-                gg.enableScissor(stageX + 4, stageY + 4, stageX + stageW - 4, stageY + stageH - 22);
-                InventoryScreen.renderEntityInInventory(
-                        gg,
-                        (float) cx,
-                        (float) renderAnchorY,
-                        (float) entityScale,
-                        new Vector3f(0.0f, 0.0f, 0.0f),
-                        pose,
-                        null,
-                        mc.player
-                );
-                gg.disableScissor();
-            } finally {
-                mc.player.yBodyRot = savedYBodyRot;
-                mc.player.yBodyRotO = savedYBodyRotO;
-                mc.player.yHeadRot = savedYHeadRot;
-                mc.player.yHeadRotO = savedYHeadRotO;
-                mc.player.setXRot(savedXRot);
-                mc.player.xRotO = savedXRotO;
-                SeatedLotusModelHelper.setSuppressArmorLegs(false);
-                RENDERING_PORTRAIT.set(false);
-            }
-        }
+        drawCushionAndSeatedPlayer(gg, mc, cx, cushionY, entityScale, stageX + 4, stageY + 4, stageW - 8, stageH - 26);
 
         // 4) Anatomical meridian points aligned to SEATED posture (no hanging straight standing legs)
         double timeSec = (System.nanoTime() % 600_000_000_000L) / 1.0e9;
@@ -157,40 +107,45 @@ public final class MeridianDantianRenderer {
 
         gg.pose().pushPose();
         gg.pose().translate(0.0f, 0.0f, 180.0f);
+        gg.flush();
         RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
 
         int veinCol = meridianColor(data, pulse);
-        int veinGlow = (veinCol & 0x00FFFFFF) | 0x2E000000;
+        int veinGlow = (veinCol & 0x00FFFFFF) | 0x1E000000;
 
-        // Soft seated circulation channels (Ren/Du spine + arms resting to knees + cross-legged base arc)
-        drawVein(gg, cx, browY, cx, baseY, veinCol, veinGlow);
-        drawVein(gg, cx, neckY, cx - shoulderX, shoulderY, veinCol, veinGlow);
-        drawVein(gg, cx - shoulderX, shoulderY, cx - kneeX, kneeY, veinCol, veinGlow);
-        drawVein(gg, cx, neckY, cx + shoulderX, shoulderY, veinCol, veinGlow);
-        drawVein(gg, cx + shoulderX, shoulderY, cx + kneeX, kneeY, veinCol, veinGlow);
-        drawVein(gg, cx - kneeX, kneeY, cx, baseY, veinGlow, veinGlow);
-        drawVein(gg, cx + kneeX, kneeY, cx, baseY, veinGlow, veinGlow);
+        // Whisper-soft meridian flow strictly BELOW the face (never slashes a green line across eyes/nose!)
+        drawVein(gg, cx, neckY + 2, cx, dantianY - 12, veinGlow, veinGlow);
+        drawVein(gg, cx - 2, neckY + 3, cx - shoulderX + 2, shoulderY + 4, veinGlow, veinGlow);
+        drawVein(gg, cx + 2, neckY + 3, cx + shoulderX - 2, shoulderY + 4, veinGlow, veinGlow);
+        gg.flush();
 
         if (data.rootTested()) {
-            float cycle = (float) ((timeSec * (data.meditating() ? 0.62 : 0.28)) % 1.0);
-            int qy = Math.round(Mth.lerp(cycle, baseY, browY));
-            drawSoftDot(gg, cx, qy, 2, (veinCol & 0x00FFFFFF) | 0xD8000000);
-            drawSoftDot(gg, cx, chestY, 2, veinGlow);
+            float cycle = (float) ((timeSec * (data.meditating() ? 0.55 : 0.24)) % 1.0);
+            int qy = Math.round(Mth.lerp(cycle, baseY - 2, neckY + 4));
+            drawSoftDot(gg, cx, qy, 1, (veinCol & 0x00FFFFFF) | 0x99000000);
+            drawSoftDot(gg, cx, chestY, 1, veinGlow);
+            gg.flush();
         }
 
         // Deity Transform+ (Realm >= 5): Luminous ascending link from Dantian to Brow / Spirit Altar (泥丸宫)
         if (realm >= 5) {
-            int spiritCol = realm >= 7 ? 0xDDFCE494 : (realm >= 6 ? 0xCCF5C85E : 0xCC9BF0FF);
+            int spiritCol = realm >= 7 ? 0xCCFCE494 : (realm >= 6 ? 0xBBF5C85E : 0xBB9BF0FF);
             drawLine(gg, cx, dantianY - 12, cx, browY + 2, spiritCol);
-            drawSoftDot(gg, cx, browY, Math.round(3 + pulse * 1.5f), (spiritCol & 0x00FFFFFF) | 0x66000000);
+            drawSoftDot(gg, cx, browY, Math.round(2 + pulse * 1.2f), (spiritCol & 0x00FFFFFF) | 0x55000000);
             drawSoftDot(gg, cx, browY, 1, 0xFFFFF8DC);
+            gg.flush();
         }
 
         // 5) Smooth 96x96 procedural Dantian aura, vortex, Dao base, Golden Core, lotus & Dao wheels.
-        //    CRITICAL: call gg.flush() BEFORE disableBlend() so semi-transparent alpha blends properly!
-        int coreDrawSize = Mth.clamp(Math.round(entityScale * (realm >= 4 ? 0.62f : 0.56f)), 26, 48);
+        //    CRITICAL: flush previous fills and FORCE enableBlend() right before blit so soft alpha NEVER turns solid!
+        int coreDrawSize = Mth.clamp(Math.round(entityScale * (realm >= 4 ? 0.62f : 0.58f)), 28, 50);
         renderDantianTexture(mc, data, timeSec, pulse);
+        gg.flush();
+        RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
+        RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
+        RenderSystem.enableDepthTest();
         gg.blit(dantianTextureId, cx - coreDrawSize / 2, dantianY - coreDrawSize / 2,
                 coreDrawSize, coreDrawSize, 0, 0, DANTIAN_TEX_SIZE, DANTIAN_TEX_SIZE, DANTIAN_TEX_SIZE, DANTIAN_TEX_SIZE);
         gg.flush();
@@ -225,6 +180,82 @@ public final class MeridianDantianRenderer {
             gg.renderComponentTooltip(font, buildDantianTooltip(data), mouseX, mouseY);
         }
         gg.pose().popPose();
+    }
+
+    /**
+     * Reusable compact seated cultivator preview (no held tool, no Dantian overlay) for the Artifact Loadout tab.
+     */
+    public static void renderCompactSeatedPortrait(GuiGraphics gg, int boxX, int boxY, int boxW, int boxH,
+                                                   PlayerCultivationData data) {
+        Minecraft mc = Minecraft.getInstance();
+        ResourceLocation bgTex = resolvePortraitBackground(data);
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        gg.blit(bgTex, boxX + 1, boxY + 1, boxW - 2, boxH - 2, 0, 0, 384, 576, 384, 576);
+        gg.flush();
+        RenderSystem.disableBlend();
+
+        int cx = boxX + boxW / 2;
+        int entityScale = Mth.clamp(Math.round(Math.min(boxH * 0.49f, boxW * 0.56f)), 24, 52);
+        int cushionY = boxY + Math.round(boxH * 0.80f);
+        drawCushionAndSeatedPlayer(gg, mc, cx, cushionY, entityScale, boxX + 2, boxY + 2, boxW - 4, boxH - 4);
+    }
+
+    private static void drawCushionAndSeatedPlayer(GuiGraphics gg, Minecraft mc, int cx, int cushionY,
+                                                   int entityScale, int clipX, int clipY, int clipW, int clipH) {
+        int renderAnchorY = cushionY + Math.round(entityScale * 0.66f);
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        int rxOuter = Math.round(entityScale * 0.68f);
+        int ryOuter = Math.max(4, Math.round(entityScale * 0.19f));
+        drawEllipse(gg, cx, cushionY + 4, rxOuter + 3, ryOuter + 2, 0x22382D1F);
+        drawEllipse(gg, cx, cushionY + 2, rxOuter, ryOuter, 0xB89A7440);
+        drawEllipse(gg, cx, cushionY, Math.max(6, rxOuter - 3), Math.max(3, ryOuter - 2), 0xCCB68E54);
+        drawEllipse(gg, cx, cushionY - 1, Math.max(4, Math.round(rxOuter * 0.62f)),
+                Math.max(2, Math.round(ryOuter * 0.56f)), 0x44FAF0D8);
+        gg.flush();
+        RenderSystem.disableBlend();
+
+        if (mc.player != null) {
+            RENDERING_PORTRAIT.set(true);
+            float savedYBodyRot = mc.player.yBodyRot;
+            float savedYBodyRotO = mc.player.yBodyRotO;
+            float savedYHeadRot = mc.player.yHeadRot;
+            float savedYHeadRotO = mc.player.yHeadRotO;
+            float savedXRot = mc.player.getXRot();
+            float savedXRotO = mc.player.xRotO;
+            try {
+                mc.player.yBodyRot = 180.0f;
+                mc.player.yBodyRotO = 180.0f;
+                mc.player.yHeadRot = 180.0f;
+                mc.player.yHeadRotO = 180.0f;
+                mc.player.setXRot(0.0f);
+                mc.player.xRotO = 0.0f;
+
+                Quaternionf pose = new Quaternionf().rotateZ((float) Math.PI);
+                gg.enableScissor(clipX, clipY, clipX + clipW, clipY + clipH);
+                InventoryScreen.renderEntityInInventory(
+                        gg,
+                        (float) cx,
+                        (float) renderAnchorY,
+                        (float) entityScale,
+                        new Vector3f(0.0f, 0.0f, 0.0f),
+                        pose,
+                        null,
+                        mc.player
+                );
+                gg.disableScissor();
+            } finally {
+                mc.player.yBodyRot = savedYBodyRot;
+                mc.player.yBodyRotO = savedYBodyRotO;
+                mc.player.yHeadRot = savedYHeadRot;
+                mc.player.yHeadRotO = savedYHeadRotO;
+                mc.player.setXRot(savedXRot);
+                mc.player.xRotO = savedXRotO;
+                SeatedLotusModelHelper.setSuppressArmorLegs(false);
+                RENDERING_PORTRAIT.set(false);
+            }
+        }
     }
 
     /**
@@ -315,6 +346,7 @@ public final class MeridianDantianRenderer {
         final boolean tested = data.rootTested();
         final int coreGrade = data.goldenCoreGrade();
         final FoundationGrade fGrade = data.foundationGrade();
+        final RootAuraPalette rootPalette = buildRootAuraPalette(data);
 
         for (int py = 0; py < sz; py++) {
             for (int px = 0; px < sz; px++) {
@@ -324,22 +356,16 @@ public final class MeridianDantianRenderer {
                 float angle = (float) Math.atan2(dy, dx);
                 int out = 0;
 
-                // Whisper-soft translucent inner-vision halo rim (no heavy dark ring!)
-                if (dist < 56.0f && dist > 36.0f) {
-                    float glass = Mth.clamp(1.0f - Math.abs(dist - 47.0f) / 9.0f, 0.0f, 1.0f);
-                    out = blendOver(out, argb(Math.round(glass * 16), 0xE8, 0xDA, 0xB0));
-                }
-
                 if (realm == 0) {
-                    out = renderMortal(out, dist, angle, timeSec, pulse, tested);
+                    out = renderMortal(out, dist, angle, timeSec, pulse, tested, rootPalette);
                 } else if (realm == 1) {
-                    out = renderQiVortex(out, dist, angle, timeSec, pulse, sub);
+                    out = renderQiVortex(out, dist, angle, timeSec, pulse, sub, rootPalette);
                 } else if (realm == 2) {
-                    out = renderFoundationPool(out, dx, dy, dist, angle, timeSec, pulse, fGrade);
+                    out = renderFoundationPool(out, dx, dy, dist, angle, timeSec, pulse, fGrade, rootPalette);
                 } else if (realm == 3) {
-                    out = renderGoldenCore(out, dx, dy, dist, angle, timeSec, pulse, coreGrade);
+                    out = renderGoldenCore(out, dx, dy, dist, angle, timeSec, pulse, coreGrade, rootPalette);
                 } else {
-                    out = renderNascentAura(out, dx, dy, dist, angle, timeSec, pulse, realm);
+                    out = renderNascentAura(out, dx, dy, dist, angle, timeSec, pulse, realm, rootPalette);
                 }
 
                 img.setPixelRGBA(px, py, argbToAbgr(out));
@@ -348,7 +374,111 @@ public final class MeridianDantianRenderer {
         dantianTexture.upload();
     }
 
-    private static int renderMortal(int out, float dist, float angle, double t, float pulse, boolean tested) {
+    private record RootAuraPalette(int count, boolean primordial, int[] rgbPacked, float[] weightScale) {
+        static final RootAuraPalette EMPTY = new RootAuraPalette(0, false, new int[0], new float[0]);
+    }
+
+    private static RootAuraPalette buildRootAuraPalette(PlayerCultivationData data) {
+        if (!data.rootTested()) {
+            return RootAuraPalette.EMPTY;
+        }
+        int[] weights = BodyElement.toArray(data.spiritRoots());
+        BodyElement.RootClassification rc = data.rootClassification();
+        int count = 0;
+        int sumActive = 0;
+        for (int i = 0; i < 5; i++) {
+            if (weights[i] >= BodyElement.EFFECTIVE_ROOT_THRESHOLD) {
+                count++;
+                sumActive += weights[i];
+            }
+        }
+        if (count == 0) {
+            int dom = rc.dominant().index();
+            float[] col = PixelSphereRenderer.ELEMENT_SOFT_RGB[dom];
+            return new RootAuraPalette(1, false,
+                    new int[]{packRgb(col[0], col[1], col[2])},
+                    new float[]{1.0f});
+        }
+        int[] rgb = new int[count];
+        float[] scales = new float[count];
+        int k = 0;
+        float evenShare = 1.0f / count;
+        for (int i = 0; i < 5; i++) {
+            if (weights[i] >= BodyElement.EFFECTIVE_ROOT_THRESHOLD) {
+                float[] col = PixelSphereRenderer.ELEMENT_SOFT_RGB[i];
+                rgb[k] = packRgb(col[0], col[1], col[2]);
+                float share = weights[i] / (float) Math.max(1, sumActive);
+                scales[k] = Mth.clamp(0.80f + 0.42f * (share / evenShare - 1.0f), 0.72f, 1.24f);
+                k++;
+            }
+        }
+        return new RootAuraPalette(count, rc.primordial(), rgb, scales);
+    }
+
+    private static int applyRootWisps(int out, float dist, float angle, double t, float spinSpeed,
+                                      float rInner, float rOuter, float twistFactor, float maxAlpha,
+                                      RootAuraPalette palette) {
+        if (palette.count() == 0 || dist <= rInner || dist >= rOuter) {
+            return out;
+        }
+        float rn = (dist - rInner) / Math.max(1.0f, rOuter - rInner);
+        // Smooth bell curve fading gently to zero near inner core & outer rim
+        float radialEnv = (float) Math.sin(rn * Math.PI);
+        radialEnv = (float) Math.pow(Math.max(0.0f, radialEnv), 0.85);
+        int n = palette.count();
+        float sigma = switch (n) {
+            case 1 -> 0.56f;
+            case 2 -> 0.44f;
+            case 3 -> 0.36f;
+            case 4 -> 0.31f;
+            default -> 0.26f; // Keeps 5-element wisps cleanly separated instead of muddying together
+        };
+        float invTwoSigmaSq = 1.0f / (2.0f * sigma * sigma);
+        float primordialFade = palette.primordial() ? 0.82f : 1.0f;
+        float basePhase = (float) (t * spinSpeed) - dist * twistFactor;
+
+        if (n == 1) {
+            int col = palette.rgbPacked()[0];
+            int r = (col >>> 16) & 0xFF;
+            int g = (col >>> 8) & 0xFF;
+            int b = col & 0xFF;
+            // Single root: 2 subtle concentric bands (richer outer tint, paler inner highlight)
+            for (int arm = 0; arm < 2; arm++) {
+                float armPhase = basePhase + arm * (float) Math.PI;
+                float dA = wrapAngle(angle - armPhase);
+                float angular = (float) Math.exp(-(dA * dA) * invTwoSigmaSq);
+                float breathe = 0.88f + 0.12f * (float) Math.sin(t * 1.45 + arm * 1.8);
+                int a = Math.round(radialEnv * angular * maxAlpha * (arm == 0 ? 1.0f : 0.72f) * breathe);
+                if (a > 3) {
+                    int sr = arm == 0 ? r : Math.min(255, Math.round(Mth.lerp(0.32f, r, 255.0f)));
+                    int sg = arm == 0 ? g : Math.min(255, Math.round(Mth.lerp(0.32f, g, 255.0f)));
+                    int sb = arm == 0 ? b : Math.min(255, Math.round(Mth.lerp(0.32f, b, 255.0f)));
+                    out = blendOver(out, argb(a, sr, sg, sb));
+                }
+            }
+            return out;
+        }
+
+        float step = (float) (Math.PI * 2.0 / n);
+        for (int i = 0; i < n; i++) {
+            float armPhase = basePhase + i * step;
+            float dA = wrapAngle(angle - armPhase);
+            if (Math.abs(dA) > sigma * 2.6f) {
+                continue;
+            }
+            float angular = (float) Math.exp(-(dA * dA) * invTwoSigmaSq);
+            float breathe = 0.84f + 0.16f * (float) Math.sin(t * 1.35 + i * 1.2566);
+            int a = Math.round(radialEnv * angular * maxAlpha * palette.weightScale()[i] * primordialFade * breathe);
+            if (a > 3) {
+                int col = palette.rgbPacked()[i];
+                out = blendOver(out, argb(a, (col >>> 16) & 0xFF, (col >>> 8) & 0xFF, col & 0xFF));
+            }
+        }
+        return out;
+    }
+
+    private static int renderMortal(int out, float dist, float angle, double t, float pulse,
+                                    boolean tested, RootAuraPalette palette) {
         if (!tested) {
             if (dist < 22.0f) {
                 float g = 1.0f - dist / 22.0f;
@@ -360,12 +490,13 @@ public final class MeridianDantianRenderer {
             }
             return out;
         }
-        // Subtle wispy converging spiritual threads for awakened mortal
+        // Subtle wispy converging spiritual threads for awakened mortal (cyan core + whisper-soft root hints)
         float swirl = (float) Math.sin(angle * 3.0 + dist * 0.22 - t * 2.2) * 0.5f + 0.5f;
         if (dist < 38.0f) {
             float env = (1.0f - dist / 38.0f) * swirl * swirl;
-            out = blendOver(out, argb(Math.round(env * 120), 0x5E, 0xD4, 0xC4));
+            out = blendOver(out, argb(Math.round(env * 82), 0x5E, 0xD4, 0xC4));
         }
+        out = applyRootWisps(out, dist, angle, t, 0.92f, 6.0f, 38.0f, 0.145f, 76.0f, palette);
         if (dist < 10.0f) {
             float g = 1.0f - dist / 10.0f;
             out = blendOver(out, argb(Math.round(g * (160 + pulse * 45)), 0xB8, 0xF8, 0xED));
@@ -373,34 +504,41 @@ public final class MeridianDantianRenderer {
         return out;
     }
 
-    private static int renderQiVortex(int out, float dist, float angle, double t, float pulse, int subStage) {
-        // Multi-arm swirling cyan-white Qi vortex (faster & tighter as subStage grows 0..3)
-        float speed = 2.0f + subStage * 0.65f;
-        float rMax = 38.0f + subStage * 2.2f;
+    private static int renderQiVortex(int out, float dist, float angle, double t, float pulse,
+                                      int subStage, RootAuraPalette palette) {
+        // Silky translucent swirling Qi mist base (cyan-white spiritual energy) with whisper-soft root wisps
+        float speed = 1.6f + subStage * 0.55f;
+        float rMax = 46.0f + subStage * 2.5f;
         if (dist < rMax) {
             float n = dist / rMax;
-            float env = (float) Math.pow(1.0f - n, 0.85) * Mth.clamp(dist / 5.0f, 0.15f, 1.0f);
-            float arm1 = (float) Math.sin(angle * 3.0 + dist * 0.24 - t * speed) * 0.5f + 0.5f;
-            float arm2 = (float) Math.sin(angle * 2.0 - dist * 0.16 - t * speed * 0.65f) * 0.5f + 0.5f;
-            float mist = env * (arm1 * arm1 * 0.72f + arm2 * 0.38f);
-            out = blendOver(out, argb(Math.round(mist * (185 + subStage * 16)), 0x52, 0xD8, 0xF0));
-            out = blendOver(out, argb(Math.round(env * env * 68), 0x1A, 0x8B, 0xA8));
+            float env = (float) Math.pow(1.0f - n, 1.45) * Mth.clamp(dist / 6.0f, 0.25f, 1.0f);
+            float arm1 = (float) Math.sin(angle * 3.0 + dist * 0.22 - t * speed) * 0.5f + 0.5f;
+            float arm2 = (float) Math.sin(angle * 2.0 - dist * 0.14 - t * speed * 0.62f) * 0.5f + 0.5f;
+            float mist = env * (arm1 * arm1 * 0.70f + arm2 * 0.35f);
+            out = blendOver(out, argb(Math.round(mist * (108 + subStage * 14)), 0x4E, 0xCE, 0xE4));
+            out = blendOver(out, argb(Math.round(env * env * 44), 0x1E, 0x86, 0x9E));
         }
-        // Bright condensed vortex eye
-        if (dist < 13.0f) {
-            float g = 1.0f - dist / 13.0f;
-            out = blendOver(out, argb(Math.round(g * g * (215 + pulse * 30)), 0xE2, 0xFC, 0xFF));
+        // Subtle, delicately separated Spirit Root ribbons drifting inside the outer vortex mist
+        out = applyRootWisps(out, dist, angle, t, speed * 0.42f, 8.5f, rMax - 1.5f, 0.140f, 84.0f + subStage * 6.0f, palette);
+        // Soft pearl-white core glow
+        if (dist < 16.0f) {
+            float g = 1.0f - dist / 16.0f;
+            out = blendOver(out, argb(Math.round(g * g * (188 + pulse * 30)), 0xEA, 0xFD, 0xFF));
         }
         return out;
     }
 
     private static int renderFoundationPool(int out, float dx, float dy, float dist, float angle,
-                                            double t, float pulse, FoundationGrade fGrade) {
+                                            double t, float pulse, FoundationGrade fGrade,
+                                            RootAuraPalette palette) {
         boolean heaven = fGrade == FoundationGrade.HEAVEN_DAO;
         boolean earth = fGrade == FoundationGrade.EARTH_DAO;
         int cr = heaven ? 0xF2 : (earth ? 0x3A : 0x5C);
         int cg = heaven ? 0xC4 : (earth ? 0xB8 : 0x9E);
         int cb = heaven ? 0x4E : (earth ? 0x88 : 0x7A);
+
+        // Whisper-soft outer Spirit Root shimmer framing the Dao base pool
+        out = applyRootWisps(out, dist, angle, t, 0.55f, 33.0f, 49.0f, 0.085f, 48.0f, palette);
 
         // Circular spirit liquid pool beneath Dao base
         float poolR = 38.0f;
@@ -440,12 +578,12 @@ public final class MeridianDantianRenderer {
     }
 
     private static int renderGoldenCore(int out, float dx, float dy, float dist, float angle,
-                                        double t, float pulse, int grade) {
+                                        double t, float pulse, int grade, RootAuraPalette palette) {
         int g = grade <= 0 ? 5 : Mth.clamp(grade, 1, 9);
         boolean highGrade = g <= 3;
         float coreR = 17.5f + (9 - g) * 0.7f;
 
-        // Warm radiant solar halo
+        // Warm radiant solar halo + whisper-soft outer root aura wisps
         float auraR = 46.0f + pulse * 4.0f;
         if (dist < auraR) {
             float n = 1.0f - dist / auraR;
@@ -455,6 +593,7 @@ public final class MeridianDantianRenderer {
                 out = blendOver(out, argb(Math.round(outerViolet * 115), 0xC8, 0x72, 0xFF));
             }
         }
+        out = applyRootWisps(out, dist, angle, t, 0.52f, coreR + 8.0f, 50.0f, 0.080f, 48.0f, palette);
 
         // Rotating Dao glyph rings orbiting the Golden Core
         float ringR = coreR + 10.5f;
@@ -495,34 +634,45 @@ public final class MeridianDantianRenderer {
     }
 
     private static int renderNascentAura(int out, float dx, float dy, float dist, float angle,
-                                         double t, float pulse, int realm) {
+                                         double t, float pulse, int realm, RootAuraPalette palette) {
         boolean deity = realm >= 5;
         boolean harmony = realm >= 6;
         boolean immortal = realm >= 7;
 
+        // Delicate translucent spirit haze (NO opaque cream sticker covering chest or lotus!)
         int auraR = immortal ? 58 : (harmony ? 54 : 50);
         if (dist < auraR) {
             float n = 1.0f - dist / auraR;
-            // Warm ivory-gold / pale jade aura (avoids clashing with purple hair or Fire/Heaven roots!)
-            int ar = immortal ? 0xFF : (harmony ? 0xF2 : 0xF7);
-            int ag = immortal ? 0xDF : (harmony ? 0xCE : 0xEA);
-            int ab = immortal ? 0x82 : (harmony ? 0x7A : 0xC2);
-            out = blendOver(out, argb(Math.round(n * n * (88 + pulse * 26)), ar, ag, ab));
+            float falloff = (float) Math.pow(n, 2.35);
+            int ar = immortal ? 0xFF : (harmony ? 0xF0 : 0xB8);
+            int ag = immortal ? 0xDE : (harmony ? 0xCA : 0xEC);
+            int ab = immortal ? 0x7A : (harmony ? 0x74 : 0xDC);
+            out = blendOver(out, argb(Math.round(falloff * (54 + pulse * 18)), ar, ag, ab));
+        }
+
+        // Whisper-soft outer Spirit Root glow for Nascent/Deity (Harmony already shows 5 orbiting beads)
+        if (!harmony) {
+            out = applyRootWisps(out, dist, angle, t, 0.42f, 34.0f, auraR + 2.0f, 0.070f, 40.0f, palette);
+        }
+
+        // Whisper-thin hairline antique-gold ring enclosing the Dantian space
+        float outerRing = immortal ? 51.0f : (harmony ? 47.0f : 44.0f);
+        float rimBand = Mth.clamp(1.0f - Math.abs(dist - outerRing) / 1.5f, 0.0f, 1.0f);
+        if (rimBand > 0.0f) {
+            out = blendOver(out, argb(Math.round(rimBand * (68 + pulse * 22)), 0xE2, 0xC4, 0x76));
         }
 
         // Outer rotating Dao wheels for higher realms
         if (immortal) {
-            // Nine-Heavens sun-ray halo wheel behind the golden lotus & Nascent Soul
             float ray = (float) Math.pow(Math.max(0.0f, (float) Math.cos(angle * 9.0 + t * 0.7)), 8.0);
-            if (dist > 22.0f && dist < 56.0f) {
-                float env = 1.0f - Math.abs(dist - 39.0f) / 17.0f;
-                out = blendOver(out, argb(Math.round(ray * env * 140), 0xFF, 0xEC, 0xA8));
+            if (dist > 24.0f && dist < 56.0f) {
+                float env = 1.0f - Math.abs(dist - 40.0f) / 16.0f;
+                out = blendOver(out, argb(Math.round(ray * env * 115), 0xFF, 0xE6, 0x92));
             }
         }
         if (harmony) {
-            // Muted antique-gold Five-Element Dao ring
-            float band = Mth.clamp(1.0f - Math.abs(dist - 45.0f) / 1.8f, 0.0f, 1.0f);
-            out = blendOver(out, argb(Math.round(band * 155), 0xE8, 0xC2, 0x62));
+            float band = Mth.clamp(1.0f - Math.abs(dist - 45.0f) / 1.7f, 0.0f, 1.0f);
+            out = blendOver(out, argb(Math.round(band * 135), 0xE8, 0xC2, 0x62));
             int[] elemColors = {0xFFE8D590, 0xFF56C886, 0xFF5AC2EE, 0xFFEE6842, 0xFFC29A58};
             for (int i = 0; i < 5; i++) {
                 double a = t * 0.85 + i * (Math.PI * 2.0 / 5.0);
@@ -531,40 +681,52 @@ public final class MeridianDantianRenderer {
                 float ed = (float) Math.hypot(dx - ex, dy - ey);
                 if (ed < 4.5f) {
                     int ec = elemColors[i];
-                    out = blendOver(out, argb(Math.round((1.0f - ed / 4.5f) * 195),
+                    out = blendOver(out, argb(Math.round((1.0f - ed / 4.5f) * 185),
                             (ec >>> 16) & 0xFF, (ec >>> 8) & 0xFF, ec & 0xFF));
                 }
             }
         } else if (deity) {
-            // Subtle spirit-altar cloud ring for Deity Transform
-            float band = Mth.clamp(1.0f - Math.abs(dist - 42.0f) / 1.6f, 0.0f, 1.0f);
+            float band = Mth.clamp(1.0f - Math.abs(dist - 42.0f) / 1.5f, 0.0f, 1.0f);
             if (Math.sin(angle * 8.0 - t * 1.1) > -0.25) {
-                out = blendOver(out, argb(Math.round(band * 125), 0xA8, 0xE8, 0xF0));
+                out = blendOver(out, argb(Math.round(band * 110), 0x86, 0xDF, 0xE6));
             }
         }
 
-        // Delicate luminous ivory-gold / celadon lotus petals beneath the miniature Nascent Soul
-        float ly = dy - 16.0f;
-        float lx = dx;
-        float lDist = (float) Math.hypot(lx * 0.72f, ly * 1.95f);
-        if (lDist < 24.0f && ly > -10.0f && ly < 16.0f) {
-            float lAngle = (float) Math.atan2(ly * 1.6f, lx);
-            float petals = (float) Math.abs(Math.cos(lAngle * 4.5)) * 0.35f + 0.65f;
-            float edge = 22.0f * petals;
-            if (lDist < edge) {
-                float grad = Mth.clamp(1.0f - lDist / edge, 0.0f, 1.0f);
-                float softEdge = Mth.clamp((edge - lDist) / 4.5f, 0.0f, 1.0f);
-                int pr = immortal ? 0xFF : (harmony ? 0xF7 : 0xEA);
-                int pg = immortal ? 0xD9 : (harmony ? 0xD8 : 0xF4);
-                int pb = immortal ? 0x72 : (harmony ? 0x8E : 0xDE);
-                out = blendOver(out, argb(Math.round((78 + grad * 95) * softEdge), pr, pg, pb));
+        // Crisp, high-contrast celadon-jade & antique-gold layered lotus pedestal beneath the miniature Nascent Soul
+        float ly = dy - 16.5f;
+        float lDist = (float) Math.hypot(dx * 0.72f, ly * 2.05f);
+        if (lDist < 26.0f && ly > -10.0f && ly < 16.0f) {
+            float lAngle = (float) Math.atan2(ly * 1.75f, dx);
+            float outerPetals = (float) Math.abs(Math.cos(lAngle * 5.0)) * 0.36f + 0.64f;
+            float outerEdge = 24.5f * outerPetals;
+            if (lDist < outerEdge) {
+                float grad = Mth.clamp(1.0f - lDist / outerEdge, 0.0f, 1.0f);
+                float softEdge = Mth.clamp((outerEdge - lDist) / 2.2f, 0.0f, 1.0f);
+                // Deep jade base outer petals so the lotus silhouette pops clearly over transparent aura
+                int pr = immortal ? 0xD8 : (harmony ? 0xC6 : 0x3D);
+                int pg = immortal ? 0xA2 : (harmony ? 0x9C : 0x92);
+                int pb = immortal ? 0x3C : (harmony ? 0x4E : 0x7A);
+                out = blendOver(out, argb(Math.round((155 + grad * 75) * softEdge), pr, pg, pb));
+                // Gold-jade petal rim highlight
+                float rim = Mth.clamp(1.0f - Math.abs(lDist - outerEdge + 1.2f) / 1.4f, 0.0f, 1.0f);
+                out = blendOver(out, argb(Math.round(rim * 175), 0xEC, 0xD2, 0x8C));
+            }
+            // Inner bright warm-ivory / gold lotus crown right under the mini cultivator's folded legs
+            float innerPetals = (float) Math.abs(Math.cos((lAngle + 0.31f) * 4.0)) * 0.30f + 0.70f;
+            float innerEdge = 15.0f * innerPetals;
+            if (lDist < innerEdge && ly > -6.0f) {
+                float softInner = Mth.clamp((innerEdge - lDist) / 2.0f, 0.0f, 1.0f);
+                int ir = immortal ? 0xFF : 0xEB;
+                int ig = immortal ? 0xE6 : 0xF3;
+                int ib = immortal ? 0xA2 : 0xDF;
+                out = blendOver(out, argb(Math.round(205 * softInner), ir, ig, ib));
             }
         }
         return out;
     }
 
     private static int meridianColor(PlayerCultivationData data, float pulse) {
-        int alpha = Math.round((data.meditating() ? 132 : 70) + pulse * 36);
+        int alpha = Math.round((data.meditating() ? 78 : 42) + pulse * 20);
         int base = switch (data.realm().level()) {
             case 0 -> data.rootTested() ? 0x268C7E : 0x7A7266;
             case 1 -> 0x20889C;
@@ -573,6 +735,16 @@ public final class MeridianDantianRenderer {
             case 4 -> 0xB89852;
             default -> 0xC99A2E;
         };
+        if (data.rootTested()) {
+            float[] elem = PixelSphereRenderer.ELEMENT_SOFT_RGB[data.rootClassification().dominant().index()];
+            int br = (base >>> 16) & 0xFF;
+            int bg = (base >>> 8) & 0xFF;
+            int bb = base & 0xFF;
+            int tr = Math.round(Mth.lerp(0.28f, br, elem[0] * 210.0f));
+            int tg = Math.round(Mth.lerp(0.28f, bg, elem[1] * 210.0f));
+            int tb = Math.round(Mth.lerp(0.28f, bb, elem[2] * 210.0f));
+            base = (tr << 16) | (tg << 8) | tb;
+        }
         return (alpha << 24) | (base & 0x00FFFFFF);
     }
 
@@ -602,6 +774,9 @@ public final class MeridianDantianRenderer {
             } else {
                 lines.add(Component.literal("灵脉已开，坐上【蒲团】即可吐纳引气").withStyle(ChatFormatting.GRAY));
             }
+            if (data.canSeeSpiritRoots()) {
+                lines.add(buildRootSummaryLine(data));
+            }
         } else {
             lines.add(Component.literal("境界：").withStyle(ChatFormatting.GRAY)
                     .append(data.realm().displayName())
@@ -612,11 +787,32 @@ public final class MeridianDantianRenderer {
                         data.foundationStability(), data.bodyTemper())).withStyle(ChatFormatting.GREEN));
             }
             if (data.canSeeSpiritRoots()) {
-                BodyElement.RootClassification rc = data.rootClassification();
-                lines.add(Component.literal("主灵脉：").withStyle(ChatFormatting.GRAY).append(rc.grade().displayName()));
+                lines.add(buildRootSummaryLine(data));
             }
         }
         return lines;
+    }
+
+    private static Component buildRootSummaryLine(PlayerCultivationData data) {
+        BodyElement.RootClassification rc = data.rootClassification();
+        int[] weights = BodyElement.toArray(data.spiritRoots());
+        var line = Component.literal("主灵脉：").withStyle(ChatFormatting.GRAY)
+                .append(rc.grade().displayName())
+                .append(Component.literal("（").withStyle(ChatFormatting.DARK_GRAY));
+        boolean first = true;
+        for (int i = 0; i < 5; i++) {
+            if (weights[i] >= BodyElement.EFFECTIVE_ROOT_THRESHOLD) {
+                if (!first) {
+                    line.append(Component.literal("·").withStyle(ChatFormatting.DARK_GRAY));
+                }
+                line.append(BodyElement.fromIndex(i).displayName());
+                first = false;
+            }
+        }
+        if (first) {
+            line.append(rc.dominant().displayName());
+        }
+        return line.append(Component.literal("）").withStyle(ChatFormatting.DARK_GRAY));
     }
 
     private static void drawVein(GuiGraphics gg, int x0, int y0, int x1, int y1, int coreCol, int glowCol) {
@@ -657,6 +853,20 @@ public final class MeridianDantianRenderer {
 
     private static int argb(int a, int r, int g, int b) {
         return (Mth.clamp(a, 0, 255) << 24) | (r << 16) | (g << 8) | b;
+    }
+
+    private static int packRgb(float r, float g, float b) {
+        return (Mth.clamp(Math.round(r * 255.0f), 0, 255) << 16)
+                | (Mth.clamp(Math.round(g * 255.0f), 0, 255) << 8)
+                | Mth.clamp(Math.round(b * 255.0f), 0, 255);
+    }
+
+    private static float wrapAngle(float a) {
+        float twoPi = (float) (Math.PI * 2.0);
+        a = a % twoPi;
+        if (a > Math.PI) a -= twoPi;
+        if (a < -Math.PI) a += twoPi;
+        return a;
     }
 
     private static int argbToAbgr(int argb) {
