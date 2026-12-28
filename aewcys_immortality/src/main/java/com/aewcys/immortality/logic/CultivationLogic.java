@@ -962,7 +962,7 @@ public final class CultivationLogic {
                     false, 0f, data.foundationGrade(), data.goldenCoreGrade());
         }
         boolean ready = realm == CultivationRealm.MORTAL
-                ? data.cultivationXp() >= 60.0 || data.lifecycle().breakthroughBoostTier() >= 1
+                ? data.cultivationXp() >= 100.0 || data.lifecycle().breakthroughBoostTier() >= 1
                 : data.subStage() >= 3 && data.cultivationXp() >= realm.xpRequiredForSubStage(3);
         CultivationRealm target = realm.next();
         float baseChance = Math.max(0.30f, 0.85f - realm.level() * 0.08f);

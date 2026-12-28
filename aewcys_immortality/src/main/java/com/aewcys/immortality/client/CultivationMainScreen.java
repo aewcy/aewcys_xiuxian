@@ -320,29 +320,37 @@ public class CultivationMainScreen extends Screen {
         int gapX = 5;
         int availW = Math.max(160, this.rightW - 20);
         int count = realm >= 3 ? 3 : (realm >= 2 ? 2 : 1);
-        int btnW = Mth.clamp((availW - gapX * (count - 1)) / count, 64, 108);
         int btnH = 15;
-        int rowW = btnW * count + gapX * (count - 1);
-        int bx = this.rightX + (this.rightW - rowW) / 2;
-        int by = this.rightY + this.rightH - 22;
 
         long nowTick = this.minecraft != null && this.minecraft.level != null ? this.minecraft.level.getGameTime() : 0L;
         CultivationLogic.BreakthroughPreview bp = CultivationLogic.computeBreakthroughPreview(d, nowTick);
+        int pct = Math.round(bp.finalChance() * 100.0f);
+        String verb = realm == 0 ? "冲击炼气" : "冲击破境";
         String breakLabel;
         if (bp.isApex()) {
             breakLabel = "仙途圆满";
         } else if (bp.ready()) {
-            breakLabel = String.format("%s · %d%%", realm == 0 ? "冲击炼气" : "冲击破境",
-                    Math.round(bp.finalChance() * 100.0f));
+            breakLabel = String.format("%s（成功率 %d%%）", verb, pct);
         } else {
-            breakLabel = realm == 0 ? "冲击炼气" : "冲击破境";
+            breakLabel = verb;
         }
+        int otherW = count == 1 ? 0 : (count == 2
+                ? Mth.clamp((availW - gapX) / 3, 48, 64)
+                : Mth.clamp((availW - gapX * 2) / 4, 44, 56));
+        int maxBreakW = count == 1 ? availW : Math.max(76, availW - (otherW + gapX) * (count - 1));
+        int breakW = Mth.clamp(this.font.width(breakLabel) + 20, count == 1 ? 108 : 88, maxBreakW);
+        if (bp.ready() && this.font.width(breakLabel) + 8 > breakW) {
+            breakLabel = String.format("%s·成%d%%", verb, pct);
+        }
+        int rowW = breakW + (count - 1) * (otherW + gapX);
+        int bx = this.rightX + (this.rightW - rowW) / 2;
+        int by = this.rightY + this.rightH - 22;
         this.breakBtnX = bx;
         this.breakBtnY = by;
-        this.breakBtnW = btnW;
+        this.breakBtnW = breakW;
         this.breakBtnH = btnH;
         XianxiaWidgets.XianxiaButton breakBtn = new XianxiaWidgets.XianxiaButton(
-                bx, by, btnW, btnH,
+                bx, by, breakW, btnH,
                 Component.literal(breakLabel),
                 XianxiaWidgets.ButtonStyle.CRIMSON_GOLD,
                 btn -> PacketDistributor.sendToServer(new CultivationActionPayload(CultivationActionPayload.Action.ATTEMPT_BREAKTHROUGH))
@@ -350,19 +358,19 @@ public class CultivationMainScreen extends Screen {
         breakBtn.active = d.canCultivate();
         this.addRenderableWidget(breakBtn);
 
-        int nextIdx = 1;
+        int nextX = bx + breakW + gapX;
         if (realm >= 3) {
             this.addRenderableWidget(new XianxiaWidgets.XianxiaButton(
-                    bx + nextIdx * (btnW + gapX), by, btnW, btnH,
+                    nextX, by, otherW, btnH,
                     Component.literal(d.qiShieldEnabled() ? "灵盾:开" : "灵盾:关"),
                     d.qiShieldEnabled() ? XianxiaWidgets.ButtonStyle.JADE : XianxiaWidgets.ButtonStyle.SUBTLE,
                     btn -> PacketDistributor.sendToServer(new CultivationActionPayload(CultivationActionPayload.Action.TOGGLE_QI_SHIELD))
             ));
-            nextIdx++;
+            nextX += otherW + gapX;
         }
         if (realm >= 2) {
             this.addRenderableWidget(new XianxiaWidgets.XianxiaButton(
-                    bx + nextIdx * (btnW + gapX), by, btnW, btnH,
+                    nextX, by, otherW, btnH,
                     Component.literal("神通调控"),
                     XianxiaWidgets.ButtonStyle.JADE,
                     btn -> {
@@ -755,7 +763,7 @@ public class CultivationMainScreen extends Screen {
                 + " → " + bp.targetRealm().displayName().getString()).withStyle(net.minecraft.ChatFormatting.GOLD));
         if (!bp.ready()) {
             if (bp.currentRealm() == CultivationRealm.MORTAL) {
-                tips.add(Component.literal(String.format("未就绪：引气需满 60（当前 %.0f）或服开脉丹", d.cultivationXp()))
+                tips.add(Component.literal(String.format("未就绪：引气需满 100（当前 %.0f）或服开脉丹", d.cultivationXp()))
                         .withStyle(net.minecraft.ChatFormatting.YELLOW));
             } else if (d.subStage() < 3) {
                 tips.add(Component.literal("未就绪：需先打坐/服丹晋入【圆满】小阶")
